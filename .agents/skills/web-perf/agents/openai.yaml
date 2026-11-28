@@ -1,0 +1,3 @@
+interface:
+  display_name: "Web Perf"
+  short_description: "Audit Core Web Vitals and loading performance"

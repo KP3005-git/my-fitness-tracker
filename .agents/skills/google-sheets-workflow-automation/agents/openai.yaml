@@ -1,0 +1,3 @@
+interface:
+  display_name: "Google Sheets Workflow"
+  short_description: "Automate Google Sheets and Apps Script workflows"
