@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { fieldKey, records, save } from '../src/storage.js';
-import { configureSync, enrollSet, scheduleSync, sessionSyncStatus } from '../src/sync.js';
+import { configureSync, enrollSet, scheduleSync, sessionSyncStatus, syncNow } from '../src/sync.js';
 
-test('an offline unilateral set gets one stable delivery ID and retries its original values', async (t) => {
+test('Sync now bypasses backoff, sends latest values and preserves the Set ID across offline edits and removal', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 50000 });
   const original = Object.getOwnPropertyDescriptor(navigator, 'onLine');
   let online = false;
@@ -16,10 +16,10 @@ test('an offline unilateral set gets one stable delivery ID and retries its orig
   });
   const attempts = [];
   t.mock.method(globalThis, 'fetch', async (_url, opts) => {
-    const { set } = JSON.parse(opts.body);
-    attempts.push(set);
+    const { set, revision } = JSON.parse(opts.body);
+    attempts.push({ set, revision });
     if (attempts.length === 1) throw new Error('Lost acknowledgement');
-    return Response.json({ ok: true, id: set.id });
+    return Response.json({ ok: true, id: set.id, revision });
   });
   const date = '2026-11-27',
     key = '["","curl"]';
@@ -50,11 +50,32 @@ test('an offline unilateral set gets one stable delivery ID and retries its orig
   await advance(0);
   assert.match(sessionSyncStatus(date), /1 failed/);
   save([[slot('left'), '9'], ...enrollSet(date, key, 0)]);
-  await advance(2000);
-  assert.deepEqual(attempts[0], attempts[1]);
-  assert.equal(attempts[0].reps, 'R: 10 / L: 8');
-  assert.match(sessionSyncStatus(date), /1 edited after sync/);
+  save([[fieldKey(date, 'lift', key, 'notes'), 'Latest note']]);
+  assert.equal(await syncNow('2026-11-28'), 'No sets to sync.');
+  assert.equal(attempts.length, 1);
+  assert.equal(await syncNow(date), '1 synced');
+  assert.equal(attempts[1].set.id, attempts[0].set.id);
+  assert.equal(attempts[1].set.reps, 'R: 10 / L: 9');
+  assert.equal(attempts[1].set.notes, 'Latest note');
+  assert.ok(attempts[1].revision > attempts[0].revision);
+  assert.match(sessionSyncStatus(date), /1 synced/);
+
+  online = false;
+  save([[slot('left'), '11'], ...enrollSet(date, key, 0)]);
+  assert.match(sessionSyncStatus(date), /edited · pending sync/);
+  assert.match(await syncNow(), /queued for reconnect/);
+  assert.equal(attempts.length, 2);
+  online = true;
+  scheduleSync();
+  await advance(0);
+  assert.equal(attempts[2].set.reps, 'R: 10 / L: 11');
+  assert.equal(attempts[2].set.id, attempts[1].set.id);
+  assert.match(sessionSyncStatus(date), /1 synced/);
+
+  save([[slot('left'), ''], [slot('right'), ''], ...enrollSet(date, key, 0)]);
+  assert.equal(await syncNow(), '1 synced');
+  assert.deepEqual(attempts[3].set, { id: attempts[2].set.id, date, removed: true });
   scheduleSync();
   await advance(60000);
-  assert.equal(attempts.length, 2);
+  assert.equal(attempts.length, 4);
 });

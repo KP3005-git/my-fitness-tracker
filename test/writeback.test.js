@@ -20,6 +20,7 @@ const head = [
   'Notes',
   'Set digest',
   'Set ID',
+  'Coach formula',
 ];
 
 test('Log writer requires the key, locks the append, acknowledges retries and preserves historical rows', () => {
@@ -37,6 +38,12 @@ test('Log writer requires the key, locks the append, acknowledges retries and pr
     getRange(row, col) {
       return {
         getDisplayValues: () => [head],
+        getValues: () => [records[row - 1].map((value) => value === '=10+1' ? 11 : value)],
+        getFormulas: () => [records[row - 1].map((value) => value === '=10+1' ? value : '')],
+        setValues([values]) {
+          assert(locks.held);
+          records[row - 1] = Array.from(values);
+        },
         getDisplayValue: () => records[row - 1][col - 1],
         createTextFinder(id) {
           return {
@@ -96,8 +103,8 @@ test('Log writer requires the key, locks the append, acknowledges retries and pr
     reps: 10,
     notes: '=a note',
   };
-  const send = (set, password = key) =>
-    env.doPost({ postData: { contents: JSON.stringify({ key: password, set }) } });
+  const send = (set, password = key, revision) =>
+    env.doPost({ postData: { contents: JSON.stringify({ key: password, set, revision }) } });
   assert.equal(send(set, 'wrong').ok, false);
   assert.equal(records.length, 2);
   assert.equal(send(set).id, set.id);
@@ -111,10 +118,10 @@ test('Log writer requires the key, locks the append, acknowledges retries and pr
     send({ ...set, id: 'titan:' + JSON.stringify([date, lift, 2]), reps: 8, weight: 30 }).ok,
     true,
   );
-  const csv = [head, ...records.slice(2)]
+  const exportLog = () => [head, ...records.slice(2)]
     .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
     .join('\n');
-  const [accepted] = parseTab('log', csv, {}).entries;
+  const [accepted] = parseTab('log', exportLog(), {}).entries;
   assert.deepEqual(accepted.reps, [10, 8]);
   assert.deepEqual(
     accepted.setDetails.map((s) => s.weightLb),
@@ -126,4 +133,23 @@ test('Log writer requires the key, locks the append, acknowledges retries and pr
   const combined = mergeHistory([accepted], [partial]);
   assert.equal(combined.length, 1);
   assert.deepEqual(combined[0].reps, [10, 8]);
+  records[2][head.indexOf('PR?')] = 'Yes';
+  records[2][head.indexOf('Coach formula')] = '=10+1';
+  const update = { ...set, reps: 12, weight: 35, notes: 'Updated' };
+  assert.equal(send(update, key, 100).revision, 100);
+  assert.equal(send(update, key, 100).ok, true);
+  assert.equal(send(set, key, 99).ok, false);
+  assert.equal(send(set).ok, false);
+  assert.equal(records.length, 4);
+  assert.equal(records[2][head.indexOf('PR?')], 'Yes');
+  assert.equal(records[2][head.indexOf('Coach formula')], '=10+1');
+  assert.deepEqual(parseTab('log', exportLog(), {}).entries[0].reps, [12, 8]);
+
+  assert.equal(send({ id: set.id, date, removed: true }, key, 101).ok, true);
+  assert.equal(records[2][head.indexOf('Notes')], 'Removed in tracker');
+  assert.deepEqual(parseTab('log', exportLog(), {}).entries[0].reps, [8]);
+  assert.equal(send(update, key, 100).ok, false);
+  assert.equal(send(update, key, 102).ok, true);
+  assert.equal(records.length, 4);
+  assert.deepEqual(parseTab('log', exportLog(), {}).entries[0].reps, [12, 8]);
 });

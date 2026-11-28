@@ -22,7 +22,9 @@ import { fieldKey, save, openStore, readSessions, fetchFeed } from './storage.js
 import { movementFor } from './movement.js';
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
-import { configureSync, enrollSet, scheduleSync, sessionSyncStatus, startSync, syncSettings } from './sync.js';
+import {
+  configureSync, currentLog, enrollSet, hasSessionSync, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
+} from './sync.js';
 import { sheetFeed } from './sheet.js';
 import { trainingPhoto } from './training-photo.js';
 
@@ -83,7 +85,7 @@ function recompute() {
       const row = toLocalRow(d, '', item);
       if (row) locals.push(row);
     }
-  history = mergeHistory(feed.log?.entries || [], locals);
+  history = mergeHistory(currentLog(feed.log?.entries || []), locals);
 }
 let sheetStatus = '', latest = null;
 function displayBanners() {
@@ -364,8 +366,7 @@ function workoutView() {
       esc(program.warmup.instructions) + '</p></details>'
     : '';
   const chip = '<div class="progress-chip" aria-live="polite"></div>';
-  const sync = '<div class="sync-line"><span id="sync-state" role="status"></span>' +
-    button('sync-settings', 'Sync settings', '', 'text-btn') + '</div>';
+  const sync = syncLine(date, true);
   return hero + chip + sync + directive + brief + '<div class="workout-layout">' + plan + rail + '</div>';
 }
 function exerciseCard(ex, i) {
@@ -770,6 +771,7 @@ function historyView() {
                 'text-btn',
                 'data-date="' + esc(e.date) + '"',
               ) +
+              (hasSessionSync(e.date) ? syncLine(e.date) : '') +
               '</article>',
           )
           .join('') +
@@ -1080,8 +1082,20 @@ async function doExport(action) {
     }
   }
 }
+const syncingSessions = new Set();
+function syncLine(session, todayView = false) {
+  const scope = todayView ? '' : session;
+  return '<div class="sync-line"><span data-sync-state="' + esc(session) + '" role="status">' +
+    esc(sessionSyncStatus(session)) + '</span>' +
+    button('sync-now', 'Sync now', '', 'text-btn',
+      'data-scope="' + esc(scope) + '"' + (syncingSessions.has(scope) ? ' disabled' : '')) +
+    (todayView ? button('sync-settings', 'Sync settings', '', 'text-btn') : '') + '</div>';
+}
 function refreshSyncStatus() {
-  if ($('#sync-state')) $('#sync-state').textContent = sessionSyncStatus(date);
+  for (const status of document.querySelectorAll('[data-sync-state]'))
+    status.textContent = sessionSyncStatus(status.dataset.syncState);
+  for (const control of document.querySelectorAll('[data-action="sync-now"]'))
+    control.disabled = syncingSessions.has(control.dataset.scope);
 }
 function syncDialog() {
   const {url,key} = syncSettings();
@@ -1274,6 +1288,18 @@ document.addEventListener('click', async (e) => {
         changeDay(act === 'open-sample' ? sampleDate : today());
         window.scrollTo(0, 0);
         break;
+      case 'sync-now': {
+        const scope = btn.dataset.scope;
+        syncingSessions.add(scope);
+        refreshSyncStatus();
+        try {
+          tell(await syncNow(scope || undefined));
+        } finally {
+          syncingSessions.delete(scope);
+          refreshSyncStatus();
+        }
+        break;
+      }
       case 'sync-settings':
         syncDialog();
         break;
