@@ -11,7 +11,10 @@ test('documented workout rows form an ordered workout, superset and abs block', 
   assert.equal(day.blocks[1].rounds, 3);
   assert.equal(day.blocks[1].items[1].weightLb, null);
   assert.equal(day.abs.items[0].reps, '30 sec');
-  assert.throws(() => parseTab('workouts', csv.replace(',3,pair,',',2,pair,'), {}));
+  const quality = {};
+  const partial = parseTab('workouts', csv.replace(',3,pair,',',2,pair,'), {},quality);
+  assert.equal(quality.skipped,1);
+  assert.equal(partial['2030-04-02'].blocks[1].items.length,1);
   assert.throws(() => parseTab('workouts', '<html>Sign in</html>', {}));
 });
 

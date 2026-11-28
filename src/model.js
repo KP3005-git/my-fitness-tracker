@@ -238,6 +238,13 @@ export function toLocalRow(date, split, lift) {
     key: meta.key,
   };
 }
+export function summarizeSets(details, unilateral) {
+  details.sort((a,b) => a.set - b.set);
+  const weights = new Set(details.map(s => s.weightLb));
+  return {sets:details.length, weightLb:weights.size === 1 ? details[0].weightLb : null, setDetails:details,
+    reps:unilateral ? {right:details.map(s => s.right).filter(count),left:details.map(s => s.left).filter(count)}
+      : details.map(s => s.reps)};
+}
 export function detailsOf(e) {
   if (e.setDetails) return e.setDetails;
   const uni = !Array.isArray(e.reps);
@@ -273,7 +280,13 @@ export function sameLift(a, b) {
 export function mergeHistory(entries, local) {
   const rows = entries.map((e) => ({ ...e, source: 'TITAN' }));
   for (const draft of local) {
-    const canon = rows.find((e) => e.source === 'TITAN' && !e.synced && sameLift(e, draft));
+    const auto = rows.findIndex(e => e.source === 'TITAN' && e.date === draft.date && e.key && e.key === draft.key);
+    if (auto >= 0 && !sameLift(rows[auto],draft)) {
+      const sets = new Map([...detailsOf(rows[auto]), ...detailsOf(draft)].map(s => [s.set,s]));
+      rows[auto] = {...draft, ...summarizeSets([...sets.values()], !Array.isArray(draft.reps))};
+      continue;
+    }
+    const canon = auto >= 0 ? rows[auto] : rows.find((e) => e.source === 'TITAN' && !e.key && !e.synced && sameLift(e, draft));
     if (canon) {
       canon.synced = true;
       canon.local = draft;

@@ -21,7 +21,7 @@ Open [the local tracker](http://127.0.0.1:4173/my-fitness-tracker/). The server 
 2. The starter includes two animated equipment placeholders. To install TITAN’s demo library, copy `illustrations/`, `video/`, `ATTRIBUTION.md`, and `licenses/` from `/workspace/exercise-demos/` into `demos/`. Keep the two starter license texts and `placeholders/`. Use the openly licensed GIFs as regular Git files. Keep personal clips outside the repository.
 3. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. Push this project to `main`. If you already pushed, run **Actions → Deploy to GitHub Pages → Run workflow** after enabling Pages.
 4. After the workflow succeeds, open `https://<YOUR_GITHUB_USERNAME>.github.io/my-fitness-tracker/` in iPhone Safari. Tap **Share → Add to Home Screen** and enable **Open as Web App** if offered.
-5. Launch from the home screen while online. Open a programmed date and wait for **Offline ready**. Turn on airplane mode, log a set, close and reopen the app, then verify the reps and use **Share to TITAN → Copy text** or **JSON**. The rest timer uses elapsed time. Keep the screen awake for its alert.
+5. Launch from the home screen while online. Open a programmed date and wait for **Offline ready**. Turn on airplane mode, log a set, close and reopen the app, then verify the reps and use **Share to TITAN → Copy text** or **JSON**. During rest the tracker requests a screen wake lock. The timer shows “Keeping screen awake” when the browser grants it. On iPhone, Safari or the Home Screen app can release or deny a lock when backgrounded or in a power-saving state. Keep the tracker visible for the alert. On return, the countdown uses elapsed time and requests a new lock if rest is still running.
 
 The prepared project folder has a local `main` branch. For a freshly extracted source ZIP, first run `git init -b main`, `git add .`, and `git commit -m "Add My Fitness Tracker"`. After copying additional demos, commit those files too. Replace the username placeholder in these commands:
 
@@ -55,9 +55,17 @@ Commit the JSON and push to `main`. The build indexes dated workout files and av
 - Workout export contains the selected date’s device entries. History export includes accepted and unsynced rows for the chosen date. Identical date, exercise ID, loads and reps reconcile into one synced record. TITAN’s committed history stays read-only.
 - Copy or share the text summary, download/share JSON, or download a sheet-compatible CSV. With varying loads, compact text and CSV list loads in set order. JSON preserves exact set numbers, per-set weights, partial unilateral sets, and side notes in `setDetails`.
 - Weight charts use the heaviest recorded set per session. Volume sums load × reps across logged sets and both sides. An unknown working load leaves a gap. Only TITAN changes the programmed next targets.
-- Bodyweight, soreness, notes and in-progress logs live on this device. Share an export to hand entries back to TITAN. Keep important exports before clearing website data or changing phones.
+- Bodyweight, soreness and abs check-ins stay on this device and are included in the manual session export. **Share to TITAN** is also the backup for lift data. Keep important exports before clearing website data or changing phones.
 
-**Possible later: device-side GitHub sync.** Browser-held tokens can be exposed to scripts or someone with device access. Any future token must be fine-grained, restricted to this repo, and never committed. v1 uses manual exports.
+## Automatic Log sync
+
+1. Open the TITAN Lift Log workbook with your Google account. On the **Log** tab, append two headers, **Set ID** and **Set digest**, to the right of the existing columns. Leave historical rows untouched.
+2. Open **Extensions → Apps Script** and add the contents of [Code.gs](apps-script/Code.gs). In **Project Settings → Script properties**, add a property named `TITAN_SYNC_KEY`. Use a long, unique random value from your password manager. Keep it out of the sheet and repository.
+3. Choose **Deploy → New deployment → Web app**, execute as **Me**, and grant access to **Anyone** so the installed tracker can POST without signing in. Authorize the deployment from your account and copy the URL ending in `/exec`. The script checks the shared key before accessing the Log. [Google's web app deployment guide](https://developers.google.com/apps-script/guides/web)
+4. On the phone, open **Today → Sync settings**. Enter the deployment URL and shared key and save. Enter a set and watch the session status move from pending to synced. Both sides must have reps for a unilateral set. Check the new row on **Log**. Anyone who can read the sheet can read its lift notes.
+5. To check offline operation, log another set in airplane mode. Reconnect with the tracker open, or reopen it later. The pending set retries automatically. If the connection drops after an append, the endpoint acknowledges the original set ID. A failed request retries with backoff up to five minutes. Check the URL, shared key and Log headers if failures persist.
+
+The tracker queues slots entered or edited after this update, including before setup. Previously untouched device history can still be shared manually. After a brief pause in set entry, the app sends the current reps, load, load note and lift/side notes. The Log is append-only. Later corrections are marked on the phone and can be sent using **Share to TITAN**. Clear both settings to pause automatic writes. To revoke a device, rotate the script property and update the devices that should keep access.
 
 <details>
 <summary>Artwork sources and image prompt</summary>

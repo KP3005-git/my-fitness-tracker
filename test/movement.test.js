@@ -10,7 +10,7 @@ test('sheet override reaches the card; variants use exact mappings or the placeh
   const catalog = await json('exercises.json'), map = await json('demos.json');
   const files = new Set(Object.values(map).map(d => d.src));
   const csv = await readFile(new URL('../docs/workouts-example.csv', import.meta.url), 'utf8');
-  const program = parseTab('workouts', csv.replace(/,deadlift\n/, ',https://example.org/demo.gif\n'), catalog)['2030-04-02'];
+  const program = parseTab('workouts', csv.replace(/,deadlift\r?\n/, ',https://example.org/demo.gif\n'), catalog)['2030-04-02'];
   const ex = blocksFor(program,catalog)[0].items[0];
   const demo = (exercise, demoOverride) => movementFor({...exercise,demoOverride},catalog,map,files).src;
   assert.equal(demo(ex,ex.demoOverride), 'https://example.org/demo.gif');
