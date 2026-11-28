@@ -69,8 +69,10 @@ let activeTimer = null,
   tick,
   toastTimeout;
 const knownDemos = new Set(demoFiles);
+import { motivationView } from './motivation.js';
+
 const route = () =>
-  ['history', 'targets', 'attribution'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+  ['history', 'targets', 'motivation', 'attribution'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 const daySession = (d = date) => sessions?.get(d) || { lifts: new Map(), check: {}, soreness: new Map() };
 const splitAt = (d) =>
   (d === date && program?.split) ||
@@ -228,7 +230,7 @@ function setupNavigation() {
 }
 
 function renderNav() {
-  $('#nav').innerHTML = ['today', 'history', 'targets']
+  $('#nav').innerHTML = ['today', 'history', 'targets', 'motivation']
     .map(
       (k) =>
         '<a title="' + k[0].toUpperCase() + k.slice(1) + '" href="#' +
@@ -248,6 +250,7 @@ function render() {
   renderNav();
   displayBanners();
   if (!ready) return;
+  if (route() === 'motivation' && $('#page .motivation')) return;
   $('#page').innerHTML =
     route() === 'history'
       ? historyView()
@@ -255,9 +258,9 @@ function render() {
         ? targetsView()
         : route() === 'attribution'
           ? creditsView()
-          : workoutView();
+          : route() === 'motivation' ? motivationView() : workoutView();
   document.title =
-    { today: 'Workout', history: 'History', targets: 'Next Targets', attribution: 'Attribution' }[route()] +
+    { today: 'Workout', history: 'History', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[route()] +
     ' · My Fitness Tracker';
   if (route() === 'history') requestAnimationFrame(drawCharts);
   if (route() === 'today') updateProgress();

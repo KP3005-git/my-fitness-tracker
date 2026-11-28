@@ -1,4 +1,5 @@
 const paths = {
+  motivation: '<path d="M4 16v-4a8 8 0 0 1 16 0v4M4 13h3v7H4zm13 0h3v7h-3z"/>',
   today: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m3 0h2"/>',
   history: '<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/>',
   targets: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
