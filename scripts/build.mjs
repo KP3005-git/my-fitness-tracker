@@ -39,7 +39,7 @@ await writeFile(
   'export const demoFiles = ' + JSON.stringify(demos) + ';\nexport const demoMap = ' +
     await readFile(path.join(root, 'data/demos.json'), 'utf8') + ';\n',
 );
-const shell = files.filter((name) => (!name.startsWith('data/') || name.startsWith('data/weekly/')) && !demos.includes(name));
+const shell = files.filter((name) => (!name.startsWith('data/') || name.startsWith('data/weekly/') || name === 'data/motivation.json') && !demos.includes(name));
 const template = await readFile(path.join(root, 'scripts/sw-template.js'), 'utf8');
 const hash = createHash('sha256').update(template);
 for (const file of files) hash.update(file).update(await readFile(path.join(dist, file)));

@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEMA_VERSION, validDocument } from '../src/model.js';
 
+import { activeMedia } from '../src/media-links.js';
+
 const defaultData = fileURLToPath(new URL('../data/', import.meta.url));
 
 function check(file, data) {
@@ -11,6 +13,11 @@ function check(file, data) {
   const day = week.findIndex(key => file === 'weekly/' + key + '.json');
   const date = day >= 0 ? '2000-01-0' + (day + 3) : workout?.[1];
   const kind = date ? 'workout' : /^(exercises|log|targets|meta|dates)\.json$/.exec(file)?.[1];
+  if (file === 'motivation.json') {
+    if (!Array.isArray(data) || !data.length || activeMedia(data).length !== data.length)
+      throw new Error('invalid motivation starter list');
+    return;
+  }
   if (file === 'demos.json') {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid demo mapping');
     for (const [id, item] of Object.entries(data)) {

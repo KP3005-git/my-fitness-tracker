@@ -26,6 +26,7 @@ import {
   configureSync, currentLog, enrollSet, hasSessionSync, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
 } from './sync.js';
 import { sheetFeed } from './sheet.js';
+import { mountMotivation } from './motivation.js';
 import { trainingPhoto } from './training-photo.js';
 
 const $ = (s) => document.querySelector(s);
@@ -69,7 +70,6 @@ let activeTimer = null,
   tick,
   toastTimeout;
 const knownDemos = new Set(demoFiles);
-import { motivationView } from './motivation.js';
 
 const route = () =>
   ['history', 'targets', 'motivation', 'attribution'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
@@ -258,7 +258,8 @@ function render() {
         ? targetsView()
         : route() === 'attribution'
           ? creditsView()
-          : route() === 'motivation' ? motivationView() : workoutView();
+          : route() === 'motivation' ? '<article class="motivation"></article>' : workoutView();
+  if (route() === 'motivation') mountMotivation($('#page .motivation'));
   document.title =
     { today: 'Workout', history: 'History', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[route()] +
     ' · My Fitness Tracker';
@@ -343,11 +344,15 @@ function workoutView() {
           (b.group ? '</section>' : ''),
       )
       .join('') +
-    `<section class="motivation-quotes"><h2>Between sets</h2>
+    (program?.quote?.text
+      ? coachMessage('Between sets', '<blockquote class="titan-quote">' + esc(program.quote.text) +
+          '</blockquote><p>' + esc(program.quote.author || 'TITAN') +
+          (program.quote.author && program.quote.author !== 'TITAN' ? ' · Selected by TITAN' : '') + '</p>')
+      : `<section class="motivation-quotes"><h2>Between sets</h2>
       <blockquote>“On the days the bar feels heavy, showing up still counts.”</blockquote>
       <blockquote>“Leave one good rep in your memory. Come back and build on it.”</blockquote>
       <blockquote>“Write down today’s weight. Someday it’ll be your warm-up.”</blockquote>
-    </section>` +
+    </section>`) +
     checkinView() +
     '</section>';
   const rail =
@@ -1415,6 +1420,10 @@ window.addEventListener('online', () => {
   if (ready) loadDay(false);
 });
 window.addEventListener('offline', setConnection);
+for (const event of ['online', 'offline']) window.addEventListener(event, () => {
+  const page = $('#page .motivation');
+  if (page) mountMotivation(page);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) scheduleSync();
   else {
