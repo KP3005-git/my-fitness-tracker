@@ -1,4 +1,4 @@
-import { lookup, validDate, validDocument } from './model.js';
+import { lookup, validDate, validDocument, summarizeSets } from './model.js';
 import { cached, remember } from './storage.js';
 
 const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
@@ -15,34 +15,44 @@ function check(condition, message) {
 
 function parseCSV(text, kind) {
   const rows = [];
-  let row = [], cell = '', quoted = false;
+  let row = [], cell = '', quoted = false, start = 0;
   text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  for (let i = 0; i < text.length; i++) {
+  for (let i = 0; i <= text.length; i++) {
     const c = text[i];
-    if (c === '"') {
+    const invalidClose = c === '"' && !['"',',','\n',undefined].includes(text[i + 1]);
+    if (quoted && (i === text.length || invalidClose)) {
+      // An unterminated field can consume every following record. Drop its
+      // physical line and resume at the next one when the CSV cannot close.
+      rows.push(null);
+      const nextLine = text.indexOf('\n', start);
+      if (nextLine < 0) break;
+      i = nextLine;
+      start = i + 1;
+      row = []; cell = ''; quoted = false;
+    } else if (c === '"' && (quoted || !cell)) {
       if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
       else quoted = !quoted;
-    } else if (!quoted && (c === ',' || c === '\n')) {
+    } else if (!quoted && (c === ',' || c === '\n' || i === text.length)) {
       row.push(cell.trim());
       cell = '';
-      if (c === '\n') { rows.push(row); row = []; }
+      if (c !== ',') { rows.push(row); row = []; start = i + 1; }
     } else cell += c;
   }
-  check(!quoted, 'Incomplete CSV');
-  row.push(cell.trim());
-  rows.push(row);
   const head = rows.shift();
-  check(required[kind].every(name => head.includes(name)), 'Wrong tab or missing headers');
-  return rows.filter(r => r.some(Boolean)).map(r => {
-    check(r.length <= head.length, 'Too many columns');
-    return Object.fromEntries(head.map((name, i) => [name, r[i] || '']));
-  });
+  check(head && required[kind].every(name => head.includes(name)), 'Wrong tab or missing headers');
+  return rows.filter(r => !r || r.some(Boolean)).map(r =>
+    r && r.length <= head.length ? Object.fromEntries(head.map((name, i) => [name, r[i] || ''])) : null);
 }
 
 function num(s) {
   if (s == null || s === '') return null;
   check(/^\d+(?:\.\d+)?$/.test(s), 'Expected a nonnegative number');
-  return Number(s);
+  const value = Number(s);
+  check(Number.isFinite(value), 'Number out of range');
+  return value;
+}
+function loadNumber(value) {
+  return num(value?.trim().replace(/\s*(?:lbs?|pounds?)(?:\s*per side)?\.?$/i, '').trim());
 }
 function dateOf(value) {
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
@@ -64,13 +74,13 @@ function logEntry(r, catalog) {
   let reps = sides ? {right:counts(sides[1]),left:counts(sides[2])} :
     counts(raw.replace('(not reported)', '').replace(/ (?:each arm|\(assumed\))$/, ''));
   if (/each arm$/.test(raw)) reps = {right:reps,left:reps};
-  if (/^Single-leg extension \((RIGHT|LEFT)/i.test(name)) {
+  if (Array.isArray(reps) && /^Single-leg extension \((RIGHT|LEFT)/i.test(name)) {
     reps = /RIGHT/i.test(name) ? {right:reps,left:[]} : {right:[],left:reps};
   }
-  let loads = r.Weight.split('/').map(v => num(v.trim().replace(/\s*lbs?(?: per side)?$/i, '')));
+  let loads = r.Weight.split('/').map(loadNumber);
   const top = r['Hit Top of Range?'], pr = r['PR?'].toLowerCase();
   const entry = {date:dateOf(r.Date), day:r.Day, exercise:name, exerciseId:exerciseId(name,catalog),
-    sets:num(r.Sets), reps, weightLb:loads[0], weightNote:note,
+    sets:num(r.Sets.replace(/\s*sets?$/i, '')), reps, weightLb:loads[0], weightNote:note,
     hitTopOfRange:top ? /^(yes|true|1|y)\b/i.test(top) : null,
     pr:!pr || /^(no|false|baseline|0|n)$/.test(pr) ? null : /weight\+rep/.test(pr) ? 'weight+rep' :
       /weight/.test(pr) ? 'weight' : /^rep/.test(pr) ? 'rep' : 'yes',
@@ -82,6 +92,12 @@ function logEntry(r, catalog) {
       loads = [...Array(reps.length-1).fill(loads[0]), loads[1]];
     check(Array.isArray(reps) && reps.length === loads.length, 'Missing per-set loads');
     entry.setDetails = loads.map((weightLb,i) => ({set:i+1,weightLb,reps:reps[i]}));
+  }
+  if (r['Set ID']?.startsWith('titan:')) {
+    const [date,key,set] = JSON.parse(r['Set ID'].slice(6));
+    check(date === entry.date && typeof key === 'string' && Number.isInteger(set) && set > 0, 'Invalid Set ID');
+    entry.key = key;
+    entry.setNumber = set;
   }
   return entry;
 }
@@ -101,74 +117,138 @@ function targets(rows, catalog) {
   return [...byId.values()];
 }
 
-function workouts(rows, catalog) {
-  const dates = Object.create(null);
-  for (const r of rows) (dates[dateOf(r.Date)] ??= []).push(r);
-  for (const [date, day] of Object.entries(dates)) {
-    const workout = {schemaVersion:1,date,blocks:[]}, groups = new Map(), orders = new Set();
-    for (const r of day.sort((a,b) => num(a.Order) - num(b.Order))) {
-      const order = num(r.Order);
-      check(Number.isInteger(order) && !orders.has(order), 'Missing or duplicate Order');
-      orders.add(order);
-      for (const [key,col] of [['title','Title'],['split','Split'],['coachNote','Coach Note'],['progressionRule','Progression Rule']])
-        if (r[col]) workout[key] = r[col];
-      if (r.Minutes) workout.estimatedMinutes = num(r.Minutes);
-      if (r['Warm-up'] || r['Warm-up Min']) workout.warmup = {instructions:r['Warm-up'],durationMin:num(r['Warm-up Min'])};
-      if (r.Abs) workout.abs = JSON.parse(r.Abs);
-      const id = r['Block ID'], type = r['Block Type'].toLowerCase();
-      check(id && ['exercise','superset','circuit'].includes(type), 'Invalid block');
-      const item = {id:r['Item ID'] || (type==='exercise' ? id : r['Exercise ID'] || exerciseId(r.Exercise,catalog)),
-        exerciseId:r['Exercise ID'] || exerciseId(r.Exercise,catalog),name:r.Exercise,
-        sets:num(r.Sets),repMin:num(r['Rep Min']),repMax:num(r['Rep Max']),weightLb:num(r['Weight lb'])};
-      for (const [key,col] of [['weightNote','Weight Note'],['laterality','Laterality'],['rir','RIR'],['cues','Cues'],['swap','Swap'],['lastSession','Last Session'],['goal','Goal'],['demo','Demo']])
-        if (r[col]) item[key] = r[col];
-      const restSec = num(r['Rest Sec']);
-      if (type === 'exercise') {
-        check(!groups.has(id), 'Duplicate block');
-        groups.set(id,item);
-        workout.blocks.push({...item,type,restSec});
-      } else {
-        if (!groups.has(id)) {
-          const block = {id,type,rounds:num(r.Rounds),restSec,items:[]};
-          groups.set(id,block); workout.blocks.push(block);
-        }
-        const block = groups.get(id);
-        check(block.type === type && !block.items.some(x => x.id === item.id), 'Conflicting group items');
-        block.items.push(item);
-      }
+function workoutRow(r, catalog) {
+  const date = dateOf(r.Date), order = num(r.Order);
+  check(Number.isInteger(order), 'Missing Order');
+  const fields = {};
+  for (const [key,col] of [['title','Title'],['split','Split'],['coachNote','Coach Note'],['progressionRule','Progression Rule']])
+    if (r[col]) fields[key] = r[col];
+  if (r.Minutes) fields.estimatedMinutes = num(r.Minutes);
+  if (r['Warm-up'] || r['Warm-up Min']) fields.warmup = {instructions:r['Warm-up'],durationMin:num(r['Warm-up Min'])};
+  if (r.Abs) fields.abs = JSON.parse(r.Abs);
+  const id = r['Block ID'], type = r['Block Type'].toLowerCase();
+  check(id && ['exercise','superset','circuit'].includes(type), 'Invalid block');
+  const exercise = r['Exercise ID'] || exerciseId(r.Exercise,catalog);
+  const item = {id:r['Item ID'] || (type === 'exercise' ? id : exercise), exerciseId:exercise, name:r.Exercise,
+    sets:num(r.Sets), repMin:num(r['Rep Min']), repMax:num(r['Rep Max']), weightLb:loadNumber(r['Weight lb'])};
+  for (const [key,col] of [['weightNote','Weight Note'],['laterality','Laterality'],['rir','RIR'],['cues','Cues'],['swap','Swap'],['lastSession','Last Session'],['goal','Goal'],['demo','Demo']])
+    if (r[col]) item[key] = r[col];
+  const restSec = num(r['Rest Sec']);
+  const block = type === 'exercise' ? {...item,type,restSec} : {id,type,rounds:num(r.Rounds),restSec,items:[item]};
+  check(validDocument('workout',{schemaVersion:1,date,...fields,blocks:[block]},date), 'Invalid workout row');
+  return {date, order, fields, id, block};
+}
+
+function workouts(rows, skipped) {
+  const days = Object.create(null), groups = new Map(), orders = new Set();
+  for (const {date,order,fields,id,block} of rows.sort((a,b) => a.order - b.order)) {
+    const orderKey = JSON.stringify([date,order]), blockKey = JSON.stringify([date,id]);
+    const group = groups.get(blockKey);
+    if (orders.has(orderKey) || (group && (!block.items || group.type !== block.type ||
+        group.items.some(x => x.id === block.items[0].id)))) {
+      skipped();
+      continue;
     }
-    check(validDocument('workout',workout,date), 'Invalid workout');
-    dates[date] = workout;
+    orders.add(orderKey);
+    const day = days[date] ??= {schemaVersion:1,date,blocks:[]};
+    Object.assign(day, fields);
+    if (group) group.items.push(block.items[0]);
+    else { groups.set(blockKey,block); day.blocks.push(block); }
   }
-  return dates;
+  return days;
 }
 
-export function parseTab(kind, text, catalog) {
-  const rows = parseCSV(text,kind);
-  if (kind === 'workouts') return workouts(rows,catalog);
-  const data = {schemaVersion:1};
-  if (kind === 'log') {
-    const entries = rows.map(r => logEntry(r,catalog));
-    data.entries = [...new Map(entries.map(e => [JSON.stringify(e),e])).values()];
-  } else data.targets = targets(rows,catalog);
-  check(validDocument(kind,data), 'Invalid ' + kind);
-  return data;
+export function parseTab(kind, text, catalog, quality = {}) {
+  quality.skipped = 0;
+  quality.missing = 0;
+  const skipped = () => quality.skipped++;
+  const rows = [];
+  for (const row of parseCSV(text,kind)) {
+    try {
+      check(row, 'Malformed CSV row');
+      if (kind === 'workouts') rows.push(workoutRow(row,catalog));
+      else if (kind === 'log') {
+        if (!row.Sets || !row.Weight) quality.missing++;
+        const entry = logEntry(row,catalog);
+        check(validDocument('log',{schemaVersion:1,entries:[entry]}), 'Invalid log row');
+        rows.push(entry);
+      } else {
+        exerciseId(row.Exercise.replace(/\s*\(updated [^)]+\)$/i, ''),catalog);
+        rows.push(row);
+      }
+    } catch { skipped(); }
+  }
+  if (kind === 'workouts') return workouts(rows,skipped);
+  if (kind === 'targets') return {schemaVersion:1,targets:targets(rows,catalog)};
+  return {schemaVersion:1,entries:groupLoggedSets([...new Map(rows.map(e => [JSON.stringify(e),e])).values()])};
 }
 
-export async function sheetFeed(kind, catalog) {
+function groupLoggedSets(entries) {
+  const result = [], groups = new Map();
+  for (const row of entries) {
+    if (!row.setNumber) { result.push(row); continue; }
+    const id = JSON.stringify([row.date,row.key]);
+    if (!groups.has(id)) {
+      const group = {...row,setDetails:[]};
+      groups.set(id,group);
+      result.push(group);
+    }
+    const group = groups.get(id);
+    const uni = !Array.isArray(row.reps);
+    group.setDetails.push({set:row.setNumber, weightLb:row.weightLb, reps:uni ? null : row.reps[0],
+      right:uni ? row.reps.right[0] : null, left:uni ? row.reps.left[0] : null});
+    if (row.notes) group.notes = row.notes;
+  }
+  for (const group of groups.values()) {
+    Object.assign(group, summarizeSets(group.setDetails, !Array.isArray(group.reps)));
+    delete group.setNumber;
+  }
+  return result;
+}
+
+export async function sheetFeed(kind, catalog, bundled) {
   const key = 'sheet/' + sheet + '/' + kind;
   try {
     const base = 'https://docs.google.com/spreadsheets/d/' + sheet;
     const gid = tabs[kind];
-    const options = {credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5500)};
-    // The export endpoint preserves mixed numeric/text columns such as "Weight".
-    // Some browsers cannot follow its cross-origin download redirect.
-    let response;
-    try { response = await fetch(base + '/export?format=csv&gid=' + gid, options); } catch {}
-    if (!response?.ok || response.headers.get('content-type')?.includes('text/html'))
-      response = await fetch(base + '/gviz/tq?tqx=out:csv&headers=1&gid=' + gid, options);
-    check(response.ok, 'Sheet unavailable');
-    const value = {data:parseTab(kind,await response.text(),catalog),at:Date.now()};
+    const options = () => ({credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5500)});
+    const quality = {};
+    let data, gviz = false;
+    async function read(path) {
+      const response = await fetch(base + path, options());
+      check(response.ok && !response.headers.get('content-type')?.includes('text/html'), 'Sheet unavailable');
+      const text = await response.text();
+      if (kind !== 'workouts' && !text.trim()) {
+        quality.skipped = quality.missing = 0;
+        return kind === 'log' ? {schemaVersion:1,entries:[]} : {schemaVersion:1,targets:[]};
+      }
+      return parseTab(kind, text, catalog, quality);
+    }
+    try { data = await read('/export?format=csv&gid=' + gid); }
+    catch {
+      gviz = true;
+      data = await read('/gviz/tq?tqx=out:csv&headers=1&gid=' + gid);
+    }
+    const warnings = [];
+    const label = {workouts:'Workouts',log:'Log',targets:'Targets'}[kind];
+    if (quality.skipped) warnings.push(label + ' skipped ' + quality.skipped + ' invalid row' + (quality.skipped === 1 ? '.' : 's.'));
+    const incomplete = gviz && kind === 'log' && quality.missing > 0;
+    if (incomplete) warnings.push('Google’s fallback Log feed has ' + quality.missing +
+      (quality.missing === 1 ? ' row' : ' rows') + ' with a blank weight or set count.');
+    const list = kind === 'log' ? 'entries' : kind === 'targets' ? 'targets' : null;
+    const empty = list && !data[list].length;
+    if (empty || incomplete) {
+      const old = await cached(key);
+      if (old?.data[list]?.length && (empty || !old.incomplete)) {
+        warnings.push(empty ? label + ' returned no usable rows. Showing the saved copy.' : 'Showing the saved Log.');
+        return {...old, warning:[old.warning, ...warnings].filter(Boolean).join(' ')};
+      }
+      if (empty && bundled?.[list]?.length) {
+        warnings.push(label + ' returned no usable rows. Showing the tracker file.');
+        return {data:bundled,source:'file',warning:warnings.join(' ')};
+      }
+    }
+    const value = {data,at:Date.now(),warning:warnings.join(' '),incomplete};
     await remember(key,value);
     return {...value,live:true};
   } catch {

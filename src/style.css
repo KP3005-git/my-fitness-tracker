@@ -1804,3 +1804,15 @@ dialog {
   height: clamp(4.5rem, 16vw, 7rem);
   border-radius: 0.75rem;
 }
+
+.sync-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  font-size: .88rem;
+}
+.sync-line button { flex-shrink: 0; }
+#sync-form label { display: grid; gap: 4px; margin: 12px 0; }
+#sync-form input { width: 100%; }

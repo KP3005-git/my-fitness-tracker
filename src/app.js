@@ -22,6 +22,7 @@ import { fieldKey, save, openStore, readSessions, fetchFeed } from './storage.js
 import { movementFor } from './movement.js';
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
+import { configureSync, enrollSet, scheduleSync, sessionSyncStatus, startSync, syncSettings } from './sync.js';
 import { sheetFeed } from './sheet.js';
 import { trainingPhoto } from './training-photo.js';
 
@@ -84,13 +85,13 @@ function recompute() {
     }
   history = mergeHistory(feed.log?.entries || [], locals);
 }
-let sheetStatus = '';
+let sheetStatus = '', latest = null;
 function displayBanners() {
   const messages = [...new Set([deviceNotice, ...notices].filter(Boolean))]
     .map((s) => '<p>' + esc(s) + '</p>')
     .join('');
-  const sample = route() === 'today' && date !== feed.meta?.latestWorkoutDate && validDate(feed.meta?.latestWorkoutDate) && feed.meta?.message
-    ? button('open-latest', esc(feed.meta.message), 'today', 'secondary sample-banner')
+  const sample = route() === 'today' && latest && date !== latest.date
+    ? button('open-latest', esc(latest.label), 'today', 'secondary sample-banner')
     : '';
   $('#banners').innerHTML = messages + sample + (sheetStatus ? '<small class="sheet-status">' + esc(sheetStatus) + '</small>' : '');
 }
@@ -128,8 +129,14 @@ async function loadDay(reset = true) {
   const results = await Promise.all(specs.map(([k, p]) => fetchFeed(k, p, d)));
   if (token !== serial) return;
   const [plans, log, targets] = await Promise.all(['workouts','log','targets'].map(kind =>
-    sheetFeed(kind, results[1].data || {})));
+    sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind])));
   if (token !== serial) return;
+  const sheetDate = Object.keys(plans?.data || {}).sort().at(-1);
+  const repoDate = (results[5].data?.dates || []).filter(v => v !== sampleDate).sort().at(-1);
+  const latestDate = sheetDate || repoDate || results[4].data?.latestWorkoutDate;
+  let latestWorkout = plans?.data[latestDate] || (latestDate === d && results[0].data);
+  if (repoDate && !latestWorkout && !sheetDate)
+    latestWorkout = (await fetchFeed('workout','data/workouts/' + repoDate + '.json',repoDate)).data;
   if (plans?.data[d]) results[0] = {data: plans.data[d]};
   if (plans) results[5] = {data: {schemaVersion:1, dates:[...new Set([
     ...(results[5].data?.dates || []), ...Object.keys(plans.data)])].sort().reverse()}};
@@ -148,8 +155,17 @@ async function loadDay(reset = true) {
     if (token !== serial) return;
     feed = Object.fromEntries(specs.map(([k], i) => [k, results[i].data]));
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
-    notices = [...results, weekly].map((r) => r?.notice).filter(Boolean);
-    const tabs = [plans,log,targets].filter(Boolean);
+    latest = validDate(latestDate) ? {date:latestDate,label:
+      latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
+        ? [showDate(latestDate,{weekday:'short',month:'short',day:'numeric'}),latestWorkout?.title || latestWorkout?.split].filter(Boolean).join(' · ')
+        : feed.meta.message} : null;
+    recompute();
+    setupProgram(reset);
+    const hasWorkout = program || lifts.length;
+    notices = [...results, weekly].map((r,i) =>
+      hasWorkout && (i === 0 || i === results.length) && r?.unavailable ? '' : r?.notice).filter(Boolean);
+    for (const tab of [plans,log,targets]) if (tab?.warning) notices.push(tab.warning);
+    const tabs = [plans,log,targets].filter(t => t && t.source !== 'file');
     const live = tabs.filter(tab => tab.live);
     const time = tabs.length && new Date(Math.min(...tabs.map(tab => tab.at))).toLocaleString([], {
       month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -157,9 +173,7 @@ async function loadDay(reset = true) {
       live.length === 3 ? 'Synced from sheet at ' + time :
       !live.length && tabs.length === 3 ? 'Cached sheet data from ' + time :
       'Partial sheet sync · ' + [plans,log,targets].map((t,i) =>
-        ['Workouts','Log','Targets'][i] + ': ' + (t?.live ? 'live' : t ? 'cached' : 'tracker file')).join(' · ');
-    recompute();
-    setupProgram(reset);
+        ['Workouts','Log','Targets'][i] + ': ' + (t?.live ? 'live' : t && t.source !== 'file' ? 'cached' : 'tracker file')).join(' · ');
     ready = true;
     render();
   };
@@ -331,7 +345,7 @@ function workoutView() {
     title('Sets I’m tracking', 'chart') +
     '<div class="progress-line"><div><strong id="completed">0</strong><span> / <b id="planned">—</b> sets logged</span></div><span class="percent" id="percent"></span></div><div class="save-note">' +
     icon('shield') +
-    'Logs stay on this device</div></section>' +
+    'Saved on this device</div></section>' +
     (program?.warmup
       ? '<section class="panel warm-panel"><div class="panel-row">' +
         title('Warm-up', 'warm') +
@@ -350,7 +364,9 @@ function workoutView() {
       esc(program.warmup.instructions) + '</p></details>'
     : '';
   const chip = '<div class="progress-chip" aria-live="polite"></div>';
-  return hero + chip + directive + brief + '<div class="workout-layout">' + plan + rail + '</div>';
+  const sync = '<div class="sync-line"><span id="sync-state" role="status"></span>' +
+    button('sync-settings', 'Sync settings', '', 'text-btn') + '</div>';
+  return hero + chip + sync + directive + brief + '<div class="workout-layout">' + plan + rail + '</div>';
 }
 function exerciseCard(ex, i) {
   const log = daySession().lifts.get(ex.key) || { slots: {} },
@@ -629,6 +645,7 @@ function updateProgress() {
       );
   }
   if (!$('#completed')) return;
+  refreshSyncStatus();
   $('.check-share').hidden = done === 0;
   $('#completed').textContent = done;
   const planned = unspecified ? '—' : total;
@@ -954,7 +971,7 @@ function flushUpdate() {
     }
   }, 0);
 }
-document.addEventListener('focusout', flushUpdate);
+document.addEventListener('focusout', () => { flushUpdate(); scheduleSync(300); });
 $('#dialog').addEventListener('close', flushUpdate);
 function demoDialog(ex) {
   const d = demoInfo(ex);
@@ -1063,6 +1080,44 @@ async function doExport(action) {
     }
   }
 }
+function refreshSyncStatus() {
+  if ($('#sync-state')) $('#sync-state').textContent = sessionSyncStatus(date);
+}
+function syncDialog() {
+  const {url,key} = syncSettings();
+  dialog('Sheet sync', '<form id="sync-form"><p>Completed sets and lift notes go to the Log tab. Anyone with access to the sheet can read them.</p>' +
+    '<label>Apps Script web app URL<input id="sync-url" type="url" autocomplete="off" value="' + esc(url) + '"></label>' +
+    '<label>Shared key<input id="sync-key" type="password" autocomplete="off" value="' + esc(key) + '"></label>' +
+    '<p>Clear both fields to pause. Pending sets stay on this device.</p><button class="primary" type="submit">Save settings</button></form>');
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'sync-form') return;
+  e.preventDefault();
+  try {
+    configureSync($('#sync-url').value,$('#sync-key').value);
+    $('#dialog').close();
+    refreshSyncStatus();
+  } catch (err) { tell(err.message); }
+});
+
+async function keepScreenAwake(timer) {
+  if (!timer || timer.finished || timer.lock || timer.requesting || document.hidden || !navigator.wakeLock) return;
+  timer.requesting = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (activeTimer !== timer || timer.finished || document.hidden) { await lock.release(); return; }
+    timer.lock = lock;
+    $('#wake-status').textContent = 'Keeping screen awake';
+    lock.addEventListener('release', () => {
+      timer.lock = null;
+      if (activeTimer === timer && !timer.finished) $('#wake-status').textContent = 'Keep the screen awake';
+    });
+  } catch { /* The elapsed-time countdown also works without a wake lock. */ }
+  finally { timer.requesting = false; }
+}
+function releaseScreen(timer) {
+  timer?.lock?.release().catch(() => {});
+}
 function timerPaint() {
   if (!activeTimer) {
     $('#timer').hidden = true;
@@ -1074,6 +1129,8 @@ function timerPaint() {
   $('#timer-label').textContent = remaining ? 'Rest · ' + activeTimer.name : 'Rest complete';
   if (!remaining && !activeTimer.finished) {
     activeTimer.finished = true;
+    releaseScreen(activeTimer);
+    $('#wake-status').textContent = '';
     clearInterval(tick);
     $('#timer').classList.add('finished');
     navigator.vibrate?.([150, 80, 150]);
@@ -1099,14 +1156,16 @@ function startTimer(ex) {
     }
   } catch {}
   clearInterval(tick);
+  releaseScreen(activeTimer);
   activeTimer = { end: Date.now() + ex.restSec * 1000, name: ex.name };
   $('#timer').classList.remove('finished');
   $('#timer').innerHTML =
     icon('timer') +
-    '<div><b id="timer-label" role="status"></b><small>Keep the screen awake</small></div><strong id="time-left" role="timer"></strong>' +
+    '<div><b id="timer-label" role="status"></b><small id="wake-status">Keep the screen awake</small></div><strong id="time-left" role="timer"></strong>' +
     button('stop-rest', '', 'close', 'icon-btn', 'aria-label="Dismiss rest timer"');
   timerPaint();
   tick = setInterval(timerPaint, 200);
+  keepScreenAwake(activeTimer);
 }
 function writeLift(i, field, value, slot, defaultWeight) {
   const ex = lifts[i],
@@ -1116,7 +1175,9 @@ function writeLift(i, field, value, slot, defaultWeight) {
   if (defaultWeight !== undefined && local?.slots[slot]?.weight === undefined)
     pairs.push([fieldKey(date, 'lift', ex.key, 'weight', slot), defaultWeight]);
   pairs.push([fieldKey(date, 'lift', ex.key, field, slot ?? null), value]);
+  if (slot != null) pairs.push(...enrollSet(date,ex.key,slot));
   save(pairs);
+  scheduleSync(1000);
 }
 function handleInput(e) {
   const el = e.target,
@@ -1205,13 +1266,16 @@ document.addEventListener('click', async (e) => {
         break;
       case 'open-latest':
         location.hash = 'today';
-        changeDay(feed.meta.latestWorkoutDate);
+        if (latest) changeDay(latest.date);
         break;
       case 'open-today':
       case 'open-sample':
         location.hash = 'today';
         changeDay(act === 'open-sample' ? sampleDate : today());
         window.scrollTo(0, 0);
+        break;
+      case 'sync-settings':
+        syncDialog();
         break;
       case 'dates':
         datesDialog();
@@ -1232,6 +1296,7 @@ document.addEventListener('click', async (e) => {
         break;
       case 'stop-rest':
         clearInterval(tick);
+        releaseScreen(activeTimer);
         activeTimer = null;
         timerPaint();
         break;
@@ -1312,12 +1377,16 @@ function setConnection() {
 }
 window.addEventListener('online', () => {
   setConnection();
+  scheduleSync();
   if (ready) loadDay(false);
 });
 window.addEventListener('offline', setConnection);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
+  if (document.hidden) scheduleSync();
+  else {
     timerPaint();
+    keepScreenAwake(activeTimer);
+    scheduleSync();
     if (ready && followToday && date !== today()) {
       changeDay(today());
     } else if (ready) loadDay(false);
@@ -1347,6 +1416,7 @@ async function init() {
       }
     },
   );
+  startSync(refreshSyncStatus);
   await loadDay();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', setConnection);

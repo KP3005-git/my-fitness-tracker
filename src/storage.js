@@ -148,6 +148,7 @@ export function readSessions() {
   const sessions = new Map();
   for (const [key, value] of records) {
     const [date, group, lift, field, slot] = JSON.parse(key);
+    if (!['lift','sore','check'].includes(group)) continue;
     if (!sessions.has(date)) sessions.set(date, { lifts: new Map(), check: {}, soreness: new Map() });
     const s = sessions.get(date);
     if (group === 'check') {
@@ -245,6 +246,7 @@ export async function fetchFeed(kind, path, date) {
       return { data: null, notice: '', missing: true };
     return {
       data: null,
+      unavailable: !failure,
       notice: failure || 'No cached ' + (kind === 'dates' ? 'workout calendar' : kind) + ' available.',
     };
   } finally {
