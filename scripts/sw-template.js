@@ -34,9 +34,25 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(shell);
-        return (
-          (await cache.match(appPage ? absolute('index.html') : req, { ignoreSearch: true })) || fetch(req)
-        );
+        const hit = await cache.match(appPage ? absolute('index.html') : req, { ignoreSearch: true });
+        if (!hit) return fetch(req);
+        const range = req.headers.get('Range');
+        if (!range || !relative.startsWith('assets/motivation/')) return hit;
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+        if (!match || (!match[1] && !match[2])) return hit;
+        const blob = await hit.blob();
+        const start = match[1] ? Number(match[1]) : Math.max(0, blob.size - Number(match[2]));
+        const end = match[1] && match[2] ? Math.min(Number(match[2]), blob.size - 1) : blob.size - 1;
+        if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + blob.size } });
+        return new Response(blob.slice(start, end + 1), {
+          status: 206,
+          headers: {
+            'Accept-Ranges': 'bytes',
+            'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
+            'Content-Length': String(end - start + 1),
+            'Content-Type': blob.type,
+          },
+        });
       })(),
     );
   } else if (/^demos\/.*\.(gif|webp|png|jpe?g|avif)$/i.test(relative)) {
