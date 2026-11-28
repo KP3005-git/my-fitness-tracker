@@ -1825,7 +1825,7 @@ dialog {
   font-display: swap;
 }
 .motivation { padding: clamp(1rem, 3vw, 2.5rem) 0; color: var(--white); }
-.motivation h1, .motivation h2, .motivation blockquote { font-family: 'Tracker Condensed', var(--body); }
+.motivation h1, .motivation h2, .motivation-quotes h2, .motivation-quotes blockquote { font-family: 'Tracker Condensed', var(--body); }
 .motivation h1 { margin: 0 0 1.2rem; font-size: clamp(3rem, 8vw, 6rem); line-height: .98; }
 .motivation h2 { margin: 0 0 .75rem; font-size: 1.75rem; }
 .motivation-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); }
@@ -1838,5 +1838,5 @@ dialog {
 .motivation-track p { margin: .2rem 0 .55rem; color: var(--muted); }
 .motivation-track audio { width: 100%; min-width: 0; }
 .motivation-quotes { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.25rem; }
-.motivation blockquote { margin: .7rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.2; }
+.motivation-quotes blockquote { margin: .7rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.2; }
 @media (max-width: 760px) { .motivation-grid { grid-template-columns: 1fr; } }

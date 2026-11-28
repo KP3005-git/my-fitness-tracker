@@ -21,10 +21,5 @@ export function motivationView() {
         </div>`).join('')}
       </section>
     </div>
-    <section class="motivation-quotes"><h2>Between sets</h2>
-      <blockquote>“On the days the bar feels heavy, showing up still counts.”</blockquote>
-      <blockquote>“Leave one good rep in your memory. Come back and build on it.”</blockquote>
-      <blockquote>“Write down today’s weight. Someday it’ll be your warm-up.”</blockquote>
-    </section>
   </article>`;
 }
