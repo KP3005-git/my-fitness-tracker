@@ -344,15 +344,6 @@ function workoutView() {
           (b.group ? '</section>' : ''),
       )
       .join('') +
-    (program?.quote?.text
-      ? coachMessage('Between sets', '<blockquote class="titan-quote">' + esc(program.quote.text) +
-          '</blockquote><p>' + esc(program.quote.author || 'TITAN') +
-          (program.quote.author && program.quote.author !== 'TITAN' ? ' · Selected by TITAN' : '') + '</p>')
-      : `<section class="motivation-quotes"><h2>Between sets</h2>
-      <blockquote>“On the days the bar feels heavy, showing up still counts.”</blockquote>
-      <blockquote>“Leave one good rep in your memory. Come back and build on it.”</blockquote>
-      <blockquote>“Write down today’s weight. Someday it’ll be your warm-up.”</blockquote>
-    </section>`) +
     checkinView() +
     '</section>';
   const rail =
@@ -637,6 +628,29 @@ function checkinView() {
     '</div></section>'
   );
 }
+const setQuotes = [
+  'On the days the bar feels heavy, showing up still counts.',
+  'Leave one good rep in your memory. Come back and build on it.',
+  'Write down today’s weight. Someday it’ll be your warm-up.',
+];
+
+function showSetQuote(logger, row, quoteIndex) {
+  const previous = logger.querySelector('.set-quote');
+  if (!row) {
+    previous?.remove();
+    return;
+  }
+  if (previous && row.nextElementSibling === previous) return;
+  previous?.remove();
+  const quote = program?.quote;
+  const author = quote?.author || 'TITAN';
+  const byline = quote?.text && author !== 'TITAN' ? author + ' · Selected by TITAN' : 'TITAN';
+  row.insertAdjacentHTML('afterend',
+    '<aside class="set-quote"><img src="' + esc(titanPhoto) + '" alt="" width="28" height="28">' +
+    '<div><small>Between sets · ' + esc(byline) + '</small><blockquote>' +
+    esc(quote?.text || setQuotes[quoteIndex % setQuotes.length]) + '</blockquote></div></aside>');
+}
+
 function updateProgress() {
   let total = 0,
     done = 0,
@@ -652,11 +666,18 @@ function updateProgress() {
     done += complete.length;
     const mark = document.querySelector('[data-save="' + i + '"]');
     if (mark) mark.textContent = complete.length + (e.sets != null ? ' / ' + e.sets : '') + ' logged';
-    for (const badge of document.querySelectorAll('[data-set^="' + i + '-"]'))
-      badge.classList.toggle(
-        'done',
-        complete.some(([idx]) => badge.dataset.set === i + '-' + idx),
-      );
+    if (!mark) continue;
+    const logged = new Set(complete.map(([slot]) => Number(slot)));
+    const logger = mark.closest('.logger');
+    const badges = logger.querySelectorAll('.set-index');
+    let gap = -1;
+    badges.forEach((badge, slot) => {
+      const finished = logged.has(slot);
+      badge.classList.toggle('done', finished);
+      const nextSet = slot + 1 < badges.length ? !logged.has(slot + 1) : e.sets == null;
+      if (finished && nextSet) gap = slot;
+    });
+    showSetQuote(logger, badges[gap]?.closest('.set-row'), i + gap);
   }
   if (!$('#completed')) return;
   refreshSyncStatus();

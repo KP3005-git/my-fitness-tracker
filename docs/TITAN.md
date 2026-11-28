@@ -70,7 +70,7 @@ Run `node scripts/validate-data.mjs` before committing. Push to main to deploy t
 
 ### Daily quote and Motivation Media
 
-On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today displays the quote under **Between sets** and saves it with the dated workout. A blank author credits TITAN. A blank quote uses the usual three quotes.
+On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today displays the quote between set entries after a set is logged and saves it with the dated workout. A blank author credits TITAN. A blank quote cycles through the three fallback quotes across sets.
 
 On **Motivation Media**, use one public post per row. Use the full post URL copied from the browser and these headers:
 

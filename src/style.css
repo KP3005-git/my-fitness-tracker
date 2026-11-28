@@ -1825,7 +1825,7 @@ dialog {
   font-display: swap;
 }
 .motivation { padding: clamp(1rem, 3vw, 2.5rem) 0; color: var(--white); }
-.motivation h1, .motivation h2, .motivation-quotes h2, .motivation-quotes blockquote { font-family: 'Tracker Condensed', var(--body); }
+.motivation h1, .motivation h2 { font-family: 'Tracker Condensed', var(--body); }
 .motivation h1 { margin: 0 0 1.2rem; font-size: clamp(3rem, 8vw, 6rem); line-height: .98; }
 .motivation h2 { margin: 0 0 .75rem; font-size: 1.75rem; }
 .media-section { margin: 1.5rem 0 2.5rem; }
@@ -1844,7 +1844,7 @@ dialog {
 .media-frame.audio { height: 152px; }
 .media-status { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.titan-quote { margin: .5rem 0; font: 700 clamp(1.3rem, 2.4vw, 1.8rem)/1.2 'Tracker Condensed', var(--body); overflow-wrap: anywhere; }
-.coach-message:has(.titan-quote) > div { min-width: 0; overflow-wrap: anywhere; }
-.motivation-quotes { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.25rem; }
-.motivation-quotes blockquote { margin: .7rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.2; }
+.set-quote { display: flex; align-items: flex-start; gap: .6rem; margin: .4rem 0 .65rem; padding: .55rem .7rem; border-left: 2px solid var(--accent); background: var(--panel); overflow-wrap: anywhere; }
+.set-quote img { flex: none; border-radius: 50%; object-fit: cover; }
+.set-quote small { color: var(--muted); }
+.set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }
