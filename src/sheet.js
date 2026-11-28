@@ -161,6 +161,7 @@ function workouts(rows, skipped) {
 export function parseTab(kind, text, catalog, quality = {}) {
   quality.skipped = 0;
   quality.missing = 0;
+  quality.removed = 0;
   const skipped = () => quality.skipped++;
   const rows = [];
   for (const row of parseCSV(text,kind)) {
@@ -168,6 +169,10 @@ export function parseTab(kind, text, catalog, quality = {}) {
       check(row, 'Malformed CSV row');
       if (kind === 'workouts') rows.push(workoutRow(row,catalog));
       else if (kind === 'log') {
+        if (row['Set ID']?.startsWith('titan:') && row.Sets === '0' && !row['Reps (per set)']) {
+          quality.removed++;
+          continue;
+        }
         if (!row.Sets || !row.Weight) quality.missing++;
         const entry = logEntry(row,catalog);
         check(validDocument('log',{schemaVersion:1,entries:[entry]}), 'Invalid log row');
@@ -236,7 +241,7 @@ export async function sheetFeed(kind, catalog, bundled) {
     if (incomplete) warnings.push('Google’s fallback Log feed has ' + quality.missing +
       (quality.missing === 1 ? ' row' : ' rows') + ' with a blank weight or set count.');
     const list = kind === 'log' ? 'entries' : kind === 'targets' ? 'targets' : null;
-    const empty = list && !data[list].length;
+    const empty = list && !data[list].length && !(quality.removed && !quality.skipped);
     if (empty || incomplete) {
       const old = await cached(key);
       if (old?.data[list]?.length && (empty || !old.incomplete)) {

@@ -59,13 +59,15 @@ Commit the JSON and push to `main`. The build indexes dated workout files and av
 
 ## Automatic Log sync
 
+For an existing deployment, replace the script with the current [Code.gs](apps-script/Code.gs) in the workbook's Apps Script project. Open **Deploy → Manage deployments**, edit the existing web app deployment, select **New version**, then click **Deploy**. The existing **/exec** URL, shared key, and Log headers still apply.
+
 1. Open the TITAN Lift Log workbook with your Google account. On the **Log** tab, append two headers, **Set ID** and **Set digest**, to the right of the existing columns. Leave historical rows untouched.
 2. Open **Extensions → Apps Script** and add the contents of [Code.gs](apps-script/Code.gs). In **Project Settings → Script properties**, add a property named `TITAN_SYNC_KEY`. Use a long, unique random value from your password manager. Keep it out of the sheet and repository.
 3. Choose **Deploy → New deployment → Web app**, execute as **Me**, and grant access to **Anyone** so the installed tracker can POST without signing in. Authorize the deployment from your account and copy the URL ending in `/exec`. The script checks the shared key before accessing the Log. [Google's web app deployment guide](https://developers.google.com/apps-script/guides/web)
 4. On the phone, open **Today → Sync settings**. Enter the deployment URL and shared key and save. Enter a set and watch the session status move from pending to synced. Both sides must have reps for a unilateral set. Check the new row on **Log**. Anyone who can read the sheet can read its lift notes.
 5. To check offline operation, log another set in airplane mode. Reconnect with the tracker open, or reopen it later. The pending set retries automatically. If the connection drops after an append, the endpoint acknowledges the original set ID. A failed request retries with backoff up to five minutes. Check the URL, shared key and Log headers if failures persist.
 
-The tracker queues slots entered or edited after this update, including before setup. Previously untouched device history can still be shared manually. After a brief pause in set entry, the app sends the current reps, load, load note and lift/side notes. The Log is append-only. Later corrections are marked on the phone and can be sent using **Share to TITAN**. Clear both settings to pause automatic writes. To revoke a device, rotate the script property and update the devices that should keep access.
+The tracker queues slots entered or edited after this update, including before setup. Previously untouched device history can still be shared manually. After a brief pause in set entry, the app sends the current reps, load, load note and lift/side notes. Edits update the same Log row by Set ID, including edits queued offline. Clearing a set marks its row **Removed in tracker**, sets **Sets** to 0, and clears its reps. Re-entering the set restores the same row. **Sync now** on Today tries every queued set immediately. In History, it retries the selected session's sets. Clear both settings to pause automatic writes. To revoke a device, rotate the script property and update the devices that should keep access.
 
 <details>
 <summary>Artwork sources and image prompt</summary>
