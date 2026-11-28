@@ -1086,10 +1086,10 @@ const syncingSessions = new Set();
 function syncLine(session, todayView = false) {
   const scope = todayView ? '' : session;
   return '<div class="sync-line"><span data-sync-state="' + esc(session) + '" role="status">' +
-    esc(sessionSyncStatus(session)) + '</span>' +
+    esc(sessionSyncStatus(session)) + '</span><div class="sync-actions">' +
     button('sync-now', 'Sync now', '', 'text-btn',
       'data-scope="' + esc(scope) + '"' + (syncingSessions.has(scope) ? ' disabled' : '')) +
-    (todayView ? button('sync-settings', 'Sync settings', '', 'text-btn') : '') + '</div>';
+    (todayView ? button('sync-settings', 'Sync settings', '', 'text-btn') : '') + '</div></div>';
 }
 function refreshSyncStatus() {
   for (const status of document.querySelectorAll('[data-sync-state]'))

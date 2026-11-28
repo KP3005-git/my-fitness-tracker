@@ -1813,7 +1813,7 @@ dialog {
   margin: 8px 0;
   font-size: .88rem;
 }
-.sync-line [data-sync-state] { flex: 1 1 12rem; }
-.sync-line button { flex-shrink: 0; }
+.sync-line [data-sync-state] { flex: 1 1 8rem; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 #sync-form label { display: grid; gap: 4px; margin: 12px 0; }
 #sync-form input { width: 100%; }
