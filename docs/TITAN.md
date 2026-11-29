@@ -9,7 +9,7 @@ For anonymous access, open the workbook, choose **Share → General access → A
 **Workouts header row** (one exercise per row):
 
 ```text
-Date | Title | Order | Block ID | Block Type | Rounds | Exercise | Exercise ID | Item ID | Sets | Rep Min | Rep Max | Weight lb | Weight Note | Rest Sec | RIR | Laterality | Cues | Swap | Warm-up | Warm-up Min | Abs | Coach Note | Split | Minutes | Progression Rule | Last Session | Goal | Demo
+Date | Title | Order | Block ID | Block Type | Rounds | Exercise | Exercise ID | Item ID | Sets | Rep Min | Rep Max | Weight lb | Weight Note | Rest Sec | RIR | Laterality | Cues | Swap | Warm-up | Warm-up Min | Abs | Coach Note | Split | Minutes | Progression Rule | Last Session | Goal | Demo | Quote | Quote Author
 ```
 
 Add the optional **Demo** header immediately after Goal. Set it to a mapped exercise ID, a local image path such as `demos/library/leg-extension.gif`, or a full HTTPS image/GIF URL. Leave it blank for automatic matching. The [per-exercise credits](../demos/CREDITS.md) list the bundled assets.
@@ -67,3 +67,15 @@ For an accepted set, append a row to `entries` in `data/log.json`, for example `
 For a target update, replace the row for that exercise in `targets` in `data/targets.json`, for example `{"exerciseId":"deadlift","name":"Barbell deadlift","nextWeightLb":100,"targetSets":3,"targetReps":"6-8","rule":"Reach 3x8 before increasing"}`. Set `nextWeightText` for ranges, per-side loads, or other display details and update it whenever the load changes. Both feed roots require numeric `schemaVersion: 1`.
 
 Run `node scripts/validate-data.mjs` before committing. Push to main to deploy through Pages. Actions validates every push and pull request and blocks deployment if validation fails.
+
+### Daily quote and Motivation Media
+
+On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today displays the quote between set entries after a set is logged and saves it with the dated workout. A blank author credits TITAN. A blank quote cycles through the three fallback quotes across sets.
+
+On **Motivation Media**, use one public post per row. Use the full post URL copied from the browser and these headers:
+
+| URL | Type | Title | Active | Added |
+| --- | --- | --- | --- | --- |
+| https://www.youtube.com/shorts/C-FWsRSLNQM | pre-set | Split jerk · Get off your toes | Y | 2026-11-28 |
+
+Use `walk-in` for longer listening and `pre-set` for short clips. Set Active to `N` to hide a row. Added is optional. The page reads this tab by name each time you open it. Supported URLs include TikTok videos, Instagram posts or reels, YouTube videos or Shorts, Spotify tracks, albums, playlists or episodes, and SoundCloud tracks or sets. Use full post URLs for shortened TikTok and Instagram share links. Playback uses each provider’s player and can depend on region, account and embedding settings. Offline, the tracker shows the last saved list or the bundled starter picks.

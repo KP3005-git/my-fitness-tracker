@@ -1825,18 +1825,26 @@ dialog {
   font-display: swap;
 }
 .motivation { padding: clamp(1rem, 3vw, 2.5rem) 0; color: var(--white); }
-.motivation h1, .motivation h2, .motivation-quotes h2, .motivation-quotes blockquote { font-family: 'Tracker Condensed', var(--body); }
+.motivation h1, .motivation h2 { font-family: 'Tracker Condensed', var(--body); }
 .motivation h1 { margin: 0 0 1.2rem; font-size: clamp(3rem, 8vw, 6rem); line-height: .98; }
 .motivation h2 { margin: 0 0 .75rem; font-size: 1.75rem; }
-.motivation-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); }
-.motivation video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: .75rem; background: black; }
-.motivation details { margin: .6rem 0; color: var(--muted); }
-.motivation-track { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-bottom: 1.25rem; }
-.motivation-track h3, .motivation-track p { margin: 0; }
-.motivation-track span { color: var(--accent); font-size: .88rem; }
-.motivation-track p, .motivation-track audio { grid-column: 1 / -1; }
-.motivation-track p { margin: .2rem 0 .55rem; color: var(--muted); }
-.motivation-track audio { width: 100%; min-width: 0; }
-.motivation-quotes { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.25rem; }
-.motivation-quotes blockquote { margin: .7rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.2; }
-@media (max-width: 760px) { .motivation-grid { grid-template-columns: 1fr; } }
+.media-section { margin: 1.5rem 0 2.5rem; }
+.media-heading, .media-actions { display: flex; align-items: center; gap: 1rem; }
+.media-heading { justify-content: space-between; padding-bottom: .6rem; border-bottom: 2px solid var(--accent); }
+.media-heading h2, .media-pick h3, .media-provider { margin: 0; }
+.media-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.media-pick { min-width: 0; padding: 1rem 0; overflow-wrap: anywhere; }
+.media-provider { color: var(--accent); font-size: .9rem; }
+.media-actions { flex-wrap: wrap; margin-top: .6rem; }
+.media-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.media-actions button, .media-heading button { min-height: 44px; }
+.media-frame { display: block; width: 100%; margin: .8rem auto 0; border: 0; border-radius: .6rem; background: var(--panel); }
+.media-frame.vertical { aspect-ratio: 9/16; max-width: 22rem; }
+.media-frame.wide { aspect-ratio: 16/9; }
+.media-frame.audio { height: 152px; }
+.media-status { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.set-quote { display: flex; align-items: flex-start; gap: .6rem; margin: .4rem 0 .65rem; padding: .55rem .7rem; border-left: 2px solid var(--accent); background: var(--panel); overflow-wrap: anywhere; }
+.set-quote img { flex: none; border-radius: 50%; object-fit: cover; }
+.set-quote small { color: var(--muted); }
+.set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }

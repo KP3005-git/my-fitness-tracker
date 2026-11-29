@@ -1,9 +1,10 @@
 import { lookup, validDate, validDocument, summarizeSets } from './model.js';
 import { cached, remember } from './storage.js';
 
-const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
+export const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
 const tabs = { workouts: 261126, log: 1048944897, targets: 867416185 };
 const required = {
+  motivation: ['URL', 'Type', 'Title', 'Active'],
   workouts: ['Date', 'Order', 'Exercise', 'Block ID', 'Block Type'],
   log: ['Date', 'Day', 'Exercise', 'Weight', 'Weight Note', 'Sets', 'Reps (per set)', 'Hit Top of Range?', 'PR?', 'Notes'],
   targets: ['Exercise', 'Next Weight', 'Target Sets x Reps', 'Rule'],
@@ -13,7 +14,7 @@ function check(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function parseCSV(text, kind) {
+export function parseCSV(text, kind) {
   const rows = [];
   let row = [], cell = '', quoted = false, start = 0;
   text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -123,6 +124,7 @@ function workoutRow(r, catalog) {
   const fields = {};
   for (const [key,col] of [['title','Title'],['split','Split'],['coachNote','Coach Note'],['progressionRule','Progression Rule']])
     if (r[col]) fields[key] = r[col];
+  if (r.Quote) fields.quote = {text: r.Quote, author: r['Quote Author'] || ''};
   if (r.Minutes) fields.estimatedMinutes = num(r.Minutes);
   if (r['Warm-up'] || r['Warm-up Min']) fields.warmup = {instructions:r['Warm-up'],durationMin:num(r['Warm-up Min'])};
   if (r.Abs) fields.abs = JSON.parse(r.Abs);
