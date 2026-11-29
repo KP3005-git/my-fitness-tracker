@@ -1,3 +1,4 @@
+import { platePlan, plateSizes } from './plates.js';
 import {
   today,
   showDate,
@@ -539,6 +540,7 @@ function exerciseCard(ex, i) {
     (hasTimer ? '<span>Timer</span>' : '') +
     '</div>' +
     rows +
+    button('plates', 'Plate calculator', '', 'text-btn', 'data-i="' + i + '"') +
     (ex.sets == null ? button('add-set', 'Add set', 'plus', 'text-btn', 'data-i="' + i + '"') : '') +
     sideNotes +
     '<details class="guidance log-notes"><summary>' +
@@ -948,6 +950,27 @@ function dialog(name, body) {
     '<p id="dialog-status" role="status"></p>';
   if (!$('#dialog').open) $('#dialog').showModal();
 }
+function plateDialog(weight) {
+  dialog('Plate calculator',
+    '<label>Target including bar (lb)<input id="plate-target" type="number" step="any" inputmode="decimal"></label>' +
+    '<label>Empty bar (lb)<input id="plate-bar" type="number" step="any" inputmode="decimal" value="45"></label>' +
+    '<p>Plate sizes (lb) · ' + plateSizes.join(', ') + '</p><p id="plate-result" role="status"></p>');
+  const target = $('#plate-target'), bar = $('#plate-bar');
+  target.value = weight;
+  function update() {
+    const plan = platePlan(target.valueAsNumber, bar.valueAsNumber);
+    const result = $('#plate-result');
+    if (plan.error) {
+      result.textContent = plan.error;
+      return;
+    }
+    const load = plan.plates.map(({ count, size }) => count + ' × ' + size + ' lb').join(' + ');
+    result.textContent = (plan.next == null ? '' : 'Closest loadable totals are ' + plan.total + ' and ' + plan.next + ' lb. ') +
+      'For ' + plan.total + ' lb: ' + (load ? 'load ' + load + ' on each side.' : 'use the empty bar.');
+  }
+  target.oninput = bar.oninput = update;
+  update();
+}
 function availableDates() {
   return [
     ...new Set(
@@ -1300,6 +1323,9 @@ document.addEventListener('click', async (e) => {
         }
         break;
       }
+      case 'plates':
+        plateDialog(btn.closest('.logger').querySelector('[data-field="weight"]').value);
+        break;
       case 'demo':
         demoDialog(ex);
         break;
