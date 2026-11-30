@@ -45,11 +45,11 @@ test('the Avatar hash opens the profile and History links to it with a compact s
       case 'Avatar Config':
         return new Response('Key,Value\nbodyweightLb,210\nheightIn,74\nwaistIn,' + waist);
       case '1048944897':
-        return new Response('Date,Day,Exercise,Weight,Weight Note,Sets,Reps (per set),Hit Top of Range?,PR?,Notes\n' +
+        return new Response('Date,Day,Exercise,Weight,Weight Note,Sets,Reps (per set),Hit Top of Range?,PR?,Notes,Set ID\n' +
           '2026-11-30,Chest,Bench press,165,,1,8,,,\n' + log);
       case '261126':
         return new Response('Date,Order,Exercise,Block ID,Block Type,Abs\n' +
-          '2026-12-01,1,Bench press,bench,exercise,"{""items"":[{""name"":""Plank"",""reps"":""30 sec""}]}"');
+          '2026-12-01,1,Bench press,bench,exercise,"{""items"":[{""exerciseId"":""hanging-knee-raise"",""name"":""Knee raises"",""reps"":""10–15""},{""name"":""Plank"",""reps"":""30 sec""}]}"');
       default:
         return new Response(null, {status:404});
     }
@@ -85,7 +85,12 @@ test('the Avatar hash opens the profile and History links to it with a compact s
     await rendered;
   };
   waist = '';
-  log = '2026-12-01,Chest,Bench press,175,,1,8,,,\n2026-12-01,Chest,Plank,,,1,30,,,';
+  const absLog = (name, note, reps, key) =>
+    '2026-12-01,Chest,' + name + ',,' + note + ',1,' + reps + ',,,,"' +
+    ('titan:' + JSON.stringify(['2026-12-01', key, 1])).replaceAll('"', '""') + '"';
+  log = '2026-12-01,Chest,Bench press,175,,1,8,,,\n' +
+    absLog('Plank', 'seconds', 30, 'abs:plank') + '\n' +
+    absLog('Knee raises', '', 12, 'abs:hanging-knee-raise');
   await refresh();
   assert.match(page.innerHTML, /Strength 35 <span[^>]*aria-label="up 5"/);
   assert.match(page.innerHTML, /Body 100 <span[^>]*aria-label="up 24"/);
@@ -106,4 +111,14 @@ test('the Avatar hash opens the profile and History links to it with a compact s
   await refresh();
   assert.match(page.innerHTML, /locks the portrait/);
   assert.doesNotMatch(page.innerHTML, /% toward/);
+
+  location.hash = '#today';
+  window.dispatchEvent(new Event('hashchange'));
+  const finisher = page.innerHTML.indexOf('<h2>Abs finisher</h2>');
+  assert.ok(finisher > page.innerHTML.indexOf('aria-label="Bench press set 1 reps"'));
+  const abs = page.innerHTML.slice(finisher);
+  assert.equal([...abs.matchAll(/aria-label="Knee raises set \d+ reps"/g)].length, 3);
+  assert.equal([...abs.matchAll(/aria-label="Plank set \d+ seconds"/g)].length, 3);
+  assert.match(abs, /<span>Sec<\/span>/);
+  assert.match(abs, /data-check="absDone"/);
 });

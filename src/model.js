@@ -179,6 +179,26 @@ export function blocksFor(workout, catalog) {
     return items.length ? [{ ...block, group, items }] : [];
   });
 }
+export const isAbsKey = (key) => typeof key === 'string' && key.startsWith('abs:');
+
+export function absItems(abs, catalog) {
+  return (abs?.items || []).filter(item => item.name?.trim() || item.exerciseId?.trim()).map(item => {
+    const ref = lookup(item, catalog);
+    const timed = /(?:^|[^a-z])(?:s|secs?|seconds?|mins?|minutes?)\b/i.test(String(item.reps ?? ''));
+    return {
+      ...ref,
+      key: 'abs:' + (item.exerciseId?.trim() || normalize(item.name).replaceAll(' ', '-')),
+      exerciseId: ref.id,
+      name: item.name?.trim() || ref.name || ref.id,
+      sets: abs.rounds ?? 3,
+      reps: item.reps,
+      restSec: abs.restSec ?? null,
+      laterality: 'bilateral',
+      weightLb: null,
+      weightNote: timed ? 'seconds' : null,
+    };
+  });
+}
 export const range = (e) =>
   e.repMin == null
     ? e.repMax == null
