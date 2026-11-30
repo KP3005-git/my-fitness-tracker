@@ -70,7 +70,7 @@ Run `node scripts/validate-data.mjs` before committing. Push to main to deploy t
 
 ## Daily Avatar profile
 
-Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Size. **History** shows a compact Level, Strength, and Size summary that links to the profile.
+Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Size. **History** shows the same numbers in a compact summary that links to the profile. The tracker compares the displayed numbers with the last ones shown on this device and adds an up or down arrow when they change. This also applies to fallback scores and decay.
 
 In TITAN Lift Log - Kaelen, use **Avatar**, **Avatar Config**, and **Avatar Standards** to provide the daily scores. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
 
