@@ -4,6 +4,7 @@ import { cached, remember } from './storage.js';
 export const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
 const tabs = { workouts: 261126, log: 1048944897, targets: 867416185 };
 const required = {
+  coachComments: ['Date', 'Day', 'Comment', 'Author'],
   coachingVideos: ['Exercise ID', 'Video URL', 'Title', 'Source'],
   motivation: ['URL', 'Type', 'Title', 'Active'],
   avatar: ['Date'],
