@@ -68,6 +68,78 @@ For a target update, replace the row for that exercise in `targets` in `data/tar
 
 Run `node scripts/validate-data.mjs` before committing. Push to main to deploy through Pages. Actions validates every push and pull request and blocks deployment if validation fails.
 
+## Daily History avatar
+
+After the avatar change merges, add **Avatar**, **Avatar Config**, and **Avatar Standards** to TITAN Lift Log - Kaelen. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
+
+### Avatar
+
+```text
+Date | Strength | Size | Level | XP | Bodyweight lb | Age | Notes | Stage | Source
+```
+
+Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. History uses the newest valid date through today in the tracker’s Indianapolis time zone. For duplicate dates, the last row for that date wins. Strength and Size are numbers from 0 to 100, Level is an integer of at least 1, and XP is a number from 0 to 99. The tracker uses these values as written, with rounded Strength, Size, and XP labels. Include the bodyweight used for the score. Age and Notes are optional. Use a short Notes entry for scoring judgments or intentional overrides.
+
+Leave Stage blank to use Size and its usual portrait crossfade, or set it to `lean`, `lean-built`, `built`, `built-king`, or `king` to show that portrait. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. History labels a stale score.
+
+### Avatar Config
+
+```text
+Key | Value | Notes
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| bodyweightLb | 210 | Reference bodyweight for the sheet standards and the first fallback when a row lacks bodyweight |
+| age | 26 | Age used for the daily score |
+| sex | male | Profile documentation for the standards |
+| windowDays | 28 | Lookback from the latest logged date for Strength and Size |
+| strengthGraceDays | 21 | Full days of idle grace for Strength |
+| strengthDailyLoss | 0.003 | Fraction of Strength lost per day after grace |
+| sizeGraceDays | 56 | Full days of idle grace for Size |
+| sizeDailyLoss | 0.0015 | Fraction of Size lost per day after grace |
+| weeklyVolume | 45000 | Weekly Size volume target in lb × reps |
+| weeklySessions | 4 | Weekly Size session target |
+| volumeShare | 0.7 | Weight on volume in Size |
+| pointsPerLevel | 5 | Points needed per level |
+| minLiftsForStrength | 2 | Below this, still score and note the small sample in Notes |
+| staleDays | 3 | Maximum age of a sheet score in days |
+
+Keep bodyweight in **Avatar Config** and on **each Avatar row**. The phone check-in is device-local. The app ignores unknown Config keys.
+
+### Avatar Standards
+
+```text
+Exercise ID | Name | Kind | Beginner | Novice | Intermediate | Advanced | Elite | Weight | In Strength | Notes
+```
+
+Use catalog IDs and `barbell` or `machine` for Kind. Enter the five ascending e1RM tiers in pounds for the configured bodyweight and sex. Use a nonnegative contribution Weight and set In Strength to `Y` for included lifts. Blank tiers, a zero Weight, or `N` exclude a lift. The tracker uses the seed tiers below when a standards table is unavailable. These are the issue's Strength Level tiers for a 210 lb adult male.
+
+| Exercise ID | Name | Kind | Beginner | Novice | Intermediate | Advanced | Elite | Weight | In Strength | Notes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| bench-press | Barbell bench press | barbell | 153 | 199 | 254 | 315 | 380 | 1 | Y | |
+| barbell-incline-bench | Barbell incline bench press | barbell | 138 | 179 | 228 | 283 | 340 | 1 | Y | |
+| deadlift | Barbell deadlift | barbell | 239 | 312 | 398 | 494 | 596 | 1 | Y | |
+| seated-barbell-shoulder-press | Seated barbell shoulder press | barbell | 91 | 123 | 163 | 207 | 254 | 1 | Y | Standing press tiers until seated standards are available |
+| lat-pull-down | Lat pulldown | machine | 121 | 161 | 210 | 264 | 322 | 0.5 | Y | Cable stack |
+| close-grip-bench-press | Close-grip bench press | barbell | | | | | | 0 | N | Overlaps bench |
+| hack-squat | Hack squat | machine | | | | | | 0 | N | Requires its own machine tiers |
+| leg-press | Leg press | machine | | | | | | 0 | N | Requires its own machine tiers |
+
+### Scoring and daily workflow
+
+1. After merge, create the three tabs with the headers above. Fill Config and seed Standards at 210 lb until bodyweight is confirmed. When bodyweight changes enough to retune the tiers, update Config and Standards together.
+2. Each morning or after that day’s lifts are logged, recompute the scores below. Update today’s Avatar row if it exists, or append it. Keep prior days. Set Source to `titan` and add the bodyweight and age used. If you override a score or progression value, explain it in Notes. On the first row, explain the one-time level drop from the move to bodyweight-relative Strength.
+
+Apply this formula for the daily row. The tracker uses the same calculation for fallback, with local unsynced sets included in its Log history.
+
+1. Use the intended Avatar bodyweight, Config `bodyweightLb`, or the latest device check-in, in that order. If all three are blank, use 210 lb and note the default. Use the Avatar or Config age for the daily record. Scoring leaves the age factor at 1, including under age 40.
+2. Find the latest logged date through today. Keep sets whose date is fewer than `windowDays` before it. Use positive logged loads and reps, and take each eligible lift’s best Epley e1RM, `weightLb × (1 + reps / 30)`. Omit missing lifts from the average. Use exact exercise IDs. Hack squat, leg press, and belt squat need their own machine tiers. A unilateral lift needs its own tiers and uses the best per-side e1RM.
+3. Compare `e1RM / bodyweightLb` to the tier loads divided by their reference bodyweight. The reference is the Config bodyweight for sheet standards, or 210 lb for the seed table. Linearly interpolate between zero (0), Beginner (10), Novice (25), Intermediate (50), Advanced (75), and Elite (90). Above Elite, use `min(100, 90 + 10 × (ratio − eliteRatio) / (0.15 × eliteRatio))`.
+4. Take the weighted mean of the available lift scores and multiply by `(1 − strengthDailyLoss) ** max(0, idleDays − strengthGraceDays)`. Idle days are calendar days since the latest logged date. If fewer than `minLiftsForStrength` lifts contribute, record that in Notes.
+5. Set `weeks = windowDays / 7`. Divide window volume (sum of lb × reps) by `weeks × weeklyVolume`, and distinct training dates by `weeks × weeklySessions`. Cap each ratio at 1. Size is `100 × (volumeShare × volumeRatio + (1 − volumeShare) × sessionRatio)`, multiplied by `(1 − sizeDailyLoss) ** max(0, idleDays − sizeGraceDays)`.
+6. Set `points = (Strength + Size) / 2`, Level to `1 + floor(points / pointsPerLevel)`, and XP to `floor(100 × (points % pointsPerLevel) / pointsPerLevel)`. Write the results to today’s Avatar row.
+
 ### Daily quote and Motivation Media
 
 On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today displays the quote between set entries after a set is logged and saves it with the dated workout. A blank author credits TITAN. A blank quote cycles through the three fallback quotes across sets.

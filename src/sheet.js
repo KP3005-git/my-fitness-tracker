@@ -5,6 +5,9 @@ export const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
 const tabs = { workouts: 261126, log: 1048944897, targets: 867416185 };
 const required = {
   motivation: ['URL', 'Type', 'Title', 'Active'],
+  avatar: ['Date', 'Strength', 'Size', 'Level', 'XP'],
+  avatarConfig: ['Key', 'Value'],
+  avatarStandards: ['Exercise ID', 'Kind', 'Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite', 'Weight', 'In Strength'],
   workouts: ['Date', 'Order', 'Exercise', 'Block ID', 'Block Type'],
   log: ['Date', 'Day', 'Exercise', 'Weight', 'Weight Note', 'Sets', 'Reps (per set)', 'Hit Top of Range?', 'PR?', 'Notes'],
   targets: ['Exercise', 'Next Weight', 'Target Sets x Reps', 'Rule'],

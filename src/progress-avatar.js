@@ -1,13 +1,13 @@
-import { trainingStats } from './training-stats.js';
+import { daysBetween, rules, trainingStats } from './training-stats.js';
 
 // Stages are ordered by their starting Size. For the original three stages,
 // keep Lean, Built, and King at 0, 40, and 80.
 export const avatarStages = [
-  { minSize: 0, image: 'assets/avatar/stage-lean.webp' },
-  { minSize: 20, image: 'assets/avatar/stage-lean-built.webp' },
-  { minSize: 40, image: 'assets/avatar/stage-built.webp' },
-  { minSize: 60, image: 'assets/avatar/stage-built-king.webp' },
-  { minSize: 80, image: 'assets/avatar/stage-king.webp' },
+  { id: 'lean', minSize: 0, image: 'assets/avatar/stage-lean.webp' },
+  { id: 'lean-built', minSize: 20, image: 'assets/avatar/stage-lean-built.webp' },
+  { id: 'built', minSize: 40, image: 'assets/avatar/stage-built.webp' },
+  { id: 'built-king', minSize: 60, image: 'assets/avatar/stage-built-king.webp' },
+  { id: 'king', minSize: 80, image: 'assets/avatar/stage-king.webp' },
 ];
 
 export function selectAvatarStage(size, stages = avatarStages) {
@@ -18,10 +18,23 @@ export function selectAvatarStage(size, stages = avatarStages) {
   return { current, next, blend };
 }
 
-export function progressAvatar(history, date, stages = avatarStages) {
-  const stats = trainingStats(history, date);
-  if (!stats) return '<section class="panel"><h2>Training profile</h2><p>Log your first set to reveal your training avatar.</p></section>';
-  const { current, next, blend } = selectAvatarStage(stats.size, stages);
+export function progressAvatar(history, date, stages = avatarStages,
+  {rows, config, standards, deviceBodyweightLb} = {}) {
+  const row = rows?.reduce((latest, score) =>
+    score.date <= date && (!latest || score.date >= latest.date) ? score : latest, null);
+  const stale = row && daysBetween(date, row.date) > (config?.staleDays ?? rules.staleDays);
+  const sheetScore = stale ? null : row;
+  const bodyweightLb = row?.bodyweightLb ?? config?.bodyweightLb ?? deviceBodyweightLb;
+  const stats = sheetScore ?? trainingStats(history, date, {config, standards, bodyweightLb});
+  const staleNote = stale ? '<small>Sheet score is stale.</small>' : '';
+  if (!stats) return '<section class="panel"><h2>Training profile</h2><p>Log your first set to reveal your training avatar.</p>' +
+    staleNote + '</section>';
+  const override = sheetScore?.stage && stages.find(stage => stage.id === sheetScore.stage);
+  const { current, next, blend } = override ? {current: override, blend: 0} : selectAvatarStage(stats.size, stages);
+  const coachNote = sheetScore?.notes
+    ? '<small>' + sheetScore.notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
+    : '';
+  const weightNote = !sheetScore && bodyweightLb == null ? '<small>Strength uses a default bodyweight of 210 lb.</small>' : '';
   const bar = (name, value) => '<label>' + name + ' · ' + Math.round(value) +
     '<progress value="' + value + '" max="100"></progress></label>';
   return `<section class="panel training-profile">
@@ -34,6 +47,7 @@ export function progressAvatar(history, date, stages = avatarStages) {
       ${bar('Strength', stats.strength)}
       ${bar('Size', stats.size)}
       ${bar('XP to next level', stats.xp)}
+      ${staleNote}${coachNote}${weightNote}
     </div>
   </section>`;
 }
