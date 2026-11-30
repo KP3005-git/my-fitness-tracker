@@ -92,3 +92,11 @@ test('full weeks keep increasing the streak until 1.5x and an empty week resets 
     assert.equal(stats(history, date).streak, streak);
   }
 });
+
+test('a planned exercise counts when the log matches either its sheet Exercise ID or its name match', () => {
+  const date = XP_START_DATE;
+  const history = [lift(date, 'barbell-incline-bench'), lift(date, 'incline-dumbbell-press')];
+  const planned = ids => ({plannedExercises:{[date]:ids}});
+  assert.equal(stats(history, date, planned(['barbell-incline-bench', ['hammer-strength-incline-press', 'incline-dumbbell-press']])).xp, 125);
+  assert.equal(stats(history, date, planned(['barbell-incline-bench', ['hammer-strength-incline-press']])).xp, 100);
+});

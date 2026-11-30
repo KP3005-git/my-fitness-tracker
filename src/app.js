@@ -177,8 +177,10 @@ async function loadDay(reset = true) {
     const catalog = feed.exercises || {};
     const plannedExercises = Object.fromEntries(Object.entries(plans?.data || {}).map(([day, workout]) => [
       day, [
-        ...blocksFor(workout, catalog).flatMap(block => block.items.map(item => item.exerciseId)),
-        ...(workout.abs?.items || []).map(item => lookup(item, catalog).id),
+        // Log rows are keyed by exercise name, so accept the name match or the sheet's Exercise ID.
+        ...blocksFor(workout, catalog).flatMap(block => block.items.map(item =>
+          [item.exerciseId, lookup({name:item.name}, catalog).id])),
+        ...(workout.abs?.items || []).map(item => [lookup(item, catalog).id, lookup({name:item.name}, catalog).id]),
       ],
     ]));
     feed.avatar = {...avatar, plannedExercises, xpHistory};

@@ -52,7 +52,7 @@ export function avatarXP(rows, asOf, plannedExercises) {
     }
     if (date < XP_START_DATE) continue;
     const planned = plannedExercises?.[date];
-    const full = planned?.length && planned.every(id => exercises.has(id));
+    const full = planned?.length && planned.every(ids => [ids].flat().some(id => exercises.has(id)));
     const week = mondayOf(date);
     const sessions = weeks.get(week) ?? {xp: 0, weekdays: 0};
     sessions.xp += full ? 125 : 100;
