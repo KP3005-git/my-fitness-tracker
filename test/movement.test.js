@@ -38,3 +38,43 @@ test('blank sheet IDs resolve equipment abbreviations, punctuation, and triceps 
     assert.equal(movementFor(exercise,catalog,map,new Set()).src,map[id].src);
   }
 });
+
+test('dumbbell press names and sheet IDs resolve to the correct dumbbell demos', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const files = new Set(Object.values(map).map(demo => demo.src));
+  const date = '2026-11-30';
+  const header = 'Date,Title,Order,Block ID,Block Type,Exercise,Item ID,Exercise ID,Demo';
+  const card = (name, givenId = '', override = '') => {
+    const csv = header + '\n' + [date,'Push',3,'press','exercise',name,'db-incline',givenId,override].join(',');
+    return blocksFor(parseTab('workouts',csv,catalog)[date],catalog)[0].items[0];
+  };
+  const demo = exercise => movementFor(exercise,catalog,map,files).src;
+  const hammerId = 'hammer-strength-incline-press';
+  const variants = [
+    ['dumbbell-bench-press', ['DB press', 'DB bench press', 'Flat DB bench press', 'Dumbbell bench press']],
+    ['incline-dumbbell-press', ['Incline DB press', 'Incline dumbbell press']],
+    ['seated-dumbbell-shoulder-press', ['Seated DB shoulder press', 'DB shoulder press', 'Dumbbell shoulder press']],
+  ];
+
+  assert.equal(demo(card('Incline DB press',hammerId)), 'demos/library/incline-dumbbell-press.gif');
+  for (const [id,names] of variants) {
+    const expected = 'demos/library/' + id + '.gif';
+    for (const name of names) {
+      assert.equal(card(name).exerciseId,id,name);
+      assert.equal(demo(card(name)),expected,name);
+      assert.equal(demo(card(name,id)),expected,name);
+      for (const wrongId of [hammerId, 'machine-chest-press', 'bench-press', 'iso-lateral-shoulder-press']) {
+        assert.equal(demo(card(name,wrongId)),expected,name + ' with ' + wrongId);
+      }
+    }
+  }
+
+  const incline = card('Incline DB press',hammerId);
+  assert.equal(incline.exerciseId,hammerId);
+  assert.equal(demo(card('DB press','incline-dumbbell-press')),map['incline-dumbbell-press'].src);
+  assert.equal(demo(card('Incline DB press',hammerId,'https://example.org/explicit.gif')), 'https://example.org/explicit.gif');
+  assert.equal(demo(card('Incline DB press',hammerId,hammerId)),map[hammerId].src);
+  assert.equal(demo(card('Hammer Strength incline press',hammerId)),map[hammerId].src);
+  assert.equal(demo(card('Uncataloged DB press variation',hammerId)),map[hammerId].src);
+});
