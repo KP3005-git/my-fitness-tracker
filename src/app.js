@@ -34,6 +34,7 @@ import { mountMotivation } from './motivation.js';
 import { restIndex, setQuoteOrder } from './set-quotes.js';
 import { trainingPhoto } from './training-photo.js';
 import { createStatChanges } from './stat-changes.js';
+import { loadCoachComments, recentCoachComments } from './coach-comments.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
@@ -133,6 +134,7 @@ async function loadDay(reset = true) {
   const token = ++serial,
     d = date;
   const avatarSheets = loadAvatarSheets();
+  const coachComments = loadCoachComments();
   const specs = [
     ['workout', 'data/workouts/' + d + '.json'],
     ['exercises', 'data/exercises.json'],
@@ -143,11 +145,12 @@ async function loadDay(reset = true) {
   ];
   const results = await Promise.all(specs.map(([k, p]) => fetchFeed(k, p, d)));
   if (token !== serial) return;
-  const [[plans, log, targets], avatar, coachingVideos] = await Promise.all([
+  const [[plans, log, targets], avatar, coachingVideos, comments] = await Promise.all([
     Promise.all(['workouts','log','targets'].map(kind =>
       sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind]))),
     avatarSheets,
     loadCoachingVideos(results[1].data || {}),
+    coachComments,
   ]);
   if (token !== serial) return;
   const sheetDate = Object.keys(plans?.data || {}).sort().at(-1);
@@ -185,6 +188,7 @@ async function loadDay(reset = true) {
     ]));
     feed.avatar = {...avatar, plannedExercises, xpHistory};
     feed.coachingVideos = coachingVideos;
+    feed.coachComments = comments;
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
     latest = validDate(latestDate) ? {date:latestDate,label:
       latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
@@ -322,6 +326,28 @@ function coachText(message) {
   return '<p>' + esc(message) + '</p>';
 }
 
+function coachCommentText(row) {
+  return coachText(row.comment) + (row.author ? '<p class="muted">' + esc(row.author) + '</p>' : '');
+}
+
+function coachTake(day, waiting = false) {
+  const row = feed.coachComments?.get(day);
+  if (row) return coachMessage("Coach's Take", coachCommentText(row));
+  return waiting && feed.coachComments?.size
+    ? coachMessage("Coach's Take", coachText("Coach's take lands after your workout"))
+    : '';
+}
+
+function recentCoachTakes() {
+  const rows = recentCoachComments(feed.coachComments);
+  if (!rows.length) return '';
+  return '<details class="panel recent-coach-comments"><summary>Recent coach comments</summary><ul>' +
+    rows.map(row => '<li><h3>' +
+      esc(showDate(row.date, {month: 'short', day: 'numeric', year: 'numeric'})) +
+      (row.day ? ' · ' + esc(row.day) : '') + '</h3>' + coachCommentText(row) + '</li>').join('') +
+    '</ul></details>';
+}
+
 function workoutView(indicator) {
   const heading = program?.title || (lifts.length ? 'Saved workout' : 'Rest day');
   const photo = trainingPhoto(program, lifts);
@@ -408,7 +434,8 @@ function workoutView(indicator) {
     : '';
   const chip = '<div class="progress-chip" aria-live="polite"></div>';
   const sync = syncLine(date, true);
-  return hero + chip + sync + directive + dailyQuote + brief + '<div class="workout-layout">' + plan + rail + '</div>';
+  return hero + chip + sync + directive + coachTake(date, date === today() && !!feed.workout) +
+    dailyQuote + brief + '<div class="workout-layout">' + plan + rail + '</div>';
 }
 function setSlotCount(ex, log) {
   return Math.min(1000, Math.max(
@@ -774,7 +801,7 @@ function historyView(indicator) {
     (!rows.length
       ? '<section class="panel empty"><h2>No logged lifts yet</h2><p>Your first logged set will appear here.</p>' +
         button('open-today', 'Open today’s workout', 'today', 'primary') + '</section>'
-      : select +
+      : select + coachTake(rows[0].date) +
         '<div class="charts">' +
         [
           ['weight', 'Working weight', 'lb'],
@@ -843,7 +870,8 @@ function historyView(indicator) {
               '</article>',
           )
           .join('') +
-        '</div>')
+        '</div>') +
+    recentCoachTakes()
   );
 }
 function drawCharts() {
