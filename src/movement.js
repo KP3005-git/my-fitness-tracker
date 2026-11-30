@@ -1,4 +1,10 @@
-import { lookup } from './model.js';
+import { lookup, normalize } from './model.js';
+
+const dumbbellPresses = new Set([
+  'dumbbell-bench-press',
+  'incline-dumbbell-press',
+  'seated-dumbbell-shoulder-press',
+]);
 
 export function movementFor(ex, catalog, mapping, files) {
   const fallback = ex.laterality === 'unilateral' ? 'demos/placeholders/dumbbell.gif' : 'demos/placeholders/plates.gif';
@@ -6,7 +12,16 @@ export function movementFor(ex, catalog, mapping, files) {
   const entry = key => Object.hasOwn(mapping,key) ? mapping[key] : null;
   const local = override.replace(/^\.?\/(?=demos\/)/,'');
   const named = lookup({name:ex.name},catalog).id;
-  const id = Object.hasOwn(catalog?.exercises || {},named) ? named : ex.exerciseId;
+  const exercises = catalog?.exercises || {};
+  let id = Object.hasOwn(exercises,named) ? named : ex.exerciseId;
+  if (dumbbellPresses.has(named) && /\b(db|dumbbell)\b/.test(normalize(ex.name)) &&
+      Object.hasOwn(exercises,ex.exerciseId)) {
+    const given = exercises[ex.exerciseId];
+    const incompatible = ex.exerciseId === 'iso-lateral-shoulder-press' ||
+      /\b(machine|hammer strength|barbell)\b/.test(normalize(ex.exerciseId + ' ' + given.name));
+    // Correct the demo only. The sheet ID still identifies the logged exercise.
+    id = incompatible ? named : ex.exerciseId;
+  }
   let matched = entry(override);
   if (!matched && files.has(local)) matched = Object.values(mapping).find(item => item.src === local) || {src:local};
   if (!matched && /^https:\/\//i.test(override)) {

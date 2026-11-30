@@ -253,5 +253,20 @@
     "src": "demos/library/plank.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "dumbbell-bench-press": {
+    "src": "demos/library/dumbbell-bench-press.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "incline-dumbbell-press": {
+    "src": "demos/library/incline-dumbbell-press.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "seated-dumbbell-shoulder-press": {
+    "src": "demos/library/seated-dumbbell-shoulder-press.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }

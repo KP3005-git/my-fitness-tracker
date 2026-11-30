@@ -50,6 +50,9 @@ All mapped demos are served from this repository. Free Exercise DB sequences alt
 | reverse-pec-deck | [reverse-pec-deck.gif](library/reverse-pec-deck.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Machine_Flyes) | Unlicense |
 | cable-lateral-raise | [cable-lateral-raise.gif](library/cable-lateral-raise.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Low-Pulley_Deltoid_Raise) | Unlicense |
 | plank | [plank.gif](library/plank.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Plank) | Unlicense |
+| dumbbell-bench-press | [dumbbell-bench-press.gif](library/dumbbell-bench-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Bench_Press) | Unlicense |
+| incline-dumbbell-press | [incline-dumbbell-press.gif](library/incline-dumbbell-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Press) | Unlicense |
+| seated-dumbbell-shoulder-press | [seated-dumbbell-shoulder-press.gif](library/seated-dumbbell-shoulder-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Shoulder_Press) | Unlicense |
 
 Licenses: [Unlicense](licenses/Unlicense.txt) and [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
 

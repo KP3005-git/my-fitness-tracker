@@ -37,6 +37,9 @@ MOVES = {
     "reverse-pec-deck": "Reverse_Machine_Flyes",
     "cable-lateral-raise": "Standing_Low-Pulley_Deltoid_Raise",
     "plank": "Plank",
+    "dumbbell-bench-press": "Dumbbell_Bench_Press",
+    "incline-dumbbell-press": "Incline_Dumbbell_Press",
+    "seated-dumbbell-shoulder-press": "Dumbbell_Shoulder_Press",
 }
 
 if __name__ == "__main__":

@@ -507,6 +507,46 @@
       "demo": "demos/library/plank.gif",
       "attribution": "Free Exercise DB contributors",
       "license": "Unlicense"
+    },
+    "dumbbell-bench-press": {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell bench press",
+      "aliases": [
+        "DB press",
+        "DB bench press",
+        "Flat DB bench press"
+      ],
+      "demo": "demos/library/dumbbell-bench-press.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Chest",
+      "laterality": "bilateral"
+    },
+    "incline-dumbbell-press": {
+      "id": "incline-dumbbell-press",
+      "name": "Incline dumbbell press",
+      "aliases": [
+        "Incline DB press"
+      ],
+      "demo": "demos/library/incline-dumbbell-press.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Chest",
+      "laterality": "bilateral"
+    },
+    "seated-dumbbell-shoulder-press": {
+      "id": "seated-dumbbell-shoulder-press",
+      "name": "Seated dumbbell shoulder press",
+      "aliases": [
+        "Seated DB shoulder press",
+        "DB shoulder press",
+        "Dumbbell shoulder press"
+      ],
+      "demo": "demos/library/seated-dumbbell-shoulder-press.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral"
     }
   }
 }
