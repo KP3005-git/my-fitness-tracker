@@ -1,6 +1,6 @@
 # My Fitness Tracker
 
-A mobile workout log for TITAN’s programming. Open Today at the rack, enter reps, and tap Rest. Each input saves on the device. History combines TITAN’s accepted records with your local sets. Next Targets shows TITAN’s current prescription and your latest logged performance.
+A mobile workout log for TITAN’s programming. Open Today at the rack, enter reps, and tap Rest. Each input saves on the device. History combines TITAN’s accepted records with your local sets and links to Kaelen’s full profile on Avatar. Next Targets shows TITAN’s current prescription and your latest logged performance.
 
 ## Run locally
 

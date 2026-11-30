@@ -68,9 +68,11 @@ For a target update, replace the row for that exercise in `targets` in `data/tar
 
 Run `node scripts/validate-data.mjs` before committing. Push to main to deploy through Pages. Actions validates every push and pull request and blocks deployment if validation fails.
 
-## Daily History avatar
+## Daily Avatar profile
 
-After the avatar change merges, add **Avatar**, **Avatar Config**, and **Avatar Standards** to TITAN Lift Log - Kaelen. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
+Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Size. **History** shows a compact Level, Strength, and Size summary that links to the profile.
+
+In TITAN Lift Log - Kaelen, use **Avatar**, **Avatar Config**, and **Avatar Standards** to provide the daily scores. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
 
 ### Avatar
 
@@ -78,9 +80,9 @@ After the avatar change merges, add **Avatar**, **Avatar Config**, and **Avatar 
 Date | Strength | Size | Level | XP | Bodyweight lb | Age | Notes | Stage | Source
 ```
 
-Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. History uses the newest valid date through today in the tracker’s Indianapolis time zone. For duplicate dates, the last row for that date wins. Strength and Size are numbers from 0 to 100, Level is an integer of at least 1, and XP is a number from 0 to 99. The tracker uses these values as written, with rounded Strength, Size, and XP labels. Include the bodyweight used for the score. Age and Notes are optional. Use a short Notes entry for scoring judgments or intentional overrides.
+Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. The tracker uses the newest valid date through today in its Indianapolis time zone. For duplicate dates, the last row for that date wins. Strength and Size are numbers from 0 to 100, Level is an integer of at least 1, and XP is a number from 0 to 99. The tracker uses these values as written, with rounded Strength, Size, and XP labels. Include the bodyweight used for the score. Age and Notes are optional. Use a short Notes entry for scoring judgments or intentional overrides.
 
-Leave Stage blank to select and crossfade portraits using a weighted average of Strength and Size. With equal weights, Strength 29 and Size 61 give a progress score of 45, so History shows `built` with a 25% crossfade toward `built-king`. Set Stage to `lean`, `lean-built`, `built`, `built-king`, or `king` on a fresh row to show that portrait without a crossfade. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. History labels a stale score.
+Leave Stage blank to select and crossfade portraits using a weighted average of Strength and Size. With equal weights, Strength 29 and Size 61 give a progress score of 45, so Avatar shows Built and 25% progress toward Built King. Set Stage to `lean`, `lean-built`, `built`, `built-king`, or `king` on a fresh row to lock the portrait to that stage. The Avatar page labels the lock and hides next-stage progress while it is active. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. Avatar labels a stale score.
 
 ### Avatar Config
 
@@ -132,7 +134,7 @@ Use catalog IDs and `barbell` or `machine` for Kind. Enter the five ascending e1
 
 ### Scoring and daily workflow
 
-1. After merge, create the three tabs with the headers above. Fill Config and seed Standards at 210 lb until bodyweight is confirmed. When bodyweight changes enough to retune the tiers, update Config and Standards together.
+1. If needed, create the three tabs with the headers above. Fill Config and seed Standards at 210 lb until bodyweight is confirmed. When bodyweight changes enough to retune the tiers, update Config and Standards together.
 2. Each morning or after that day’s lifts are logged, recompute the scores below. Update today’s Avatar row if it exists, or append it. Keep prior days. Set Source to `titan` and add the bodyweight and age used. If you override a score or progression value, explain it in Notes. On the first row, explain the one-time level drop from the move to bodyweight-relative Strength.
 
 Apply this formula for the daily row. The tracker uses the same calculation for fallback, with local unsynced sets included in its Log history.

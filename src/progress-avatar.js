@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { daysBetween, rules, trainingStats } from './training-stats.js';
 
 // minSize is the existing stage threshold field. It now applies to progress.
@@ -33,7 +34,7 @@ export function selectAvatarStage(progress, stages = avatarStages) {
   return { current, next, blend };
 }
 
-export function progressAvatar(history, date, stages = avatarStages,
+function avatarProfile(history, date, stages,
   {rows, config, standards, deviceBodyweightLb} = {}) {
   const row = rows?.reduce((latest, score) =>
     score.date <= date && (!latest || score.date >= latest.date) ? score : latest, null);
@@ -41,30 +42,59 @@ export function progressAvatar(history, date, stages = avatarStages,
   const sheetScore = stale ? null : row;
   const bodyweightLb = row?.bodyweightLb ?? config?.bodyweightLb ?? deviceBodyweightLb;
   const stats = sheetScore ?? trainingStats(history, date, {config, standards, bodyweightLb});
-  const staleNote = stale ? '<small>Sheet score is stale.</small>' : '';
-  if (!stats) return '<section class="panel"><h2>Training profile</h2><p>Log your first set to reveal your training avatar.</p>' +
-    staleNote + '</section>';
   const override = sheetScore?.stage && stages.find(stage => stage.id === sheetScore.stage);
-  const { current, next, blend } = override
+  const portrait = stats && (override
     ? {current: override, blend: 0}
-    : selectAvatarStage(portraitProgress(stats, config), stages);
-  const coachNote = sheetScore?.notes
-    ? '<small>' + sheetScore.notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
+    : selectAvatarStage(portraitProgress(stats, config), stages));
+  return {stats, portrait, override, stale, notes: sheetScore?.notes, defaultBodyweight: !sheetScore && bodyweightLb == null};
+}
+
+const levelBadge = level => `<span class="training-level">Level ${level}</span>`;
+const stageName = stage => stage.id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+const bar = (name, value) => '<label>' + name + ' · ' + Math.round(value) +
+  '<progress value="' + value + '" max="100"></progress></label>';
+
+export function progressAvatar(history, date, stages = avatarStages, options) {
+  const {stats, portrait, override, stale, notes, defaultBodyweight} = avatarProfile(history, date, stages, options);
+  const staleNote = stale ? '<small>Sheet score is stale.</small>' : '';
+  if (!stats) return '<section class="panel training-empty"><h1>Avatar</h1><p>Log your first set to reveal your training avatar.</p>' +
+    staleNote + '</section>';
+  const {current, next, blend} = portrait;
+  const coachNote = notes
+    ? '<small>' + notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
     : '';
-  const weightNote = !sheetScore && bodyweightLb == null ? '<small>Strength uses a default bodyweight of 210 lb.</small>' : '';
-  const bar = (name, value) => '<label>' + name + ' · ' + Math.round(value) +
-    '<progress value="' + value + '" max="100"></progress></label>';
+  const weightNote = defaultBodyweight ? '<small>Strength uses a default bodyweight of 210 lb.</small>' : '';
+  const stageProgress = override ? '<p>The Avatar sheet locks the portrait to this stage.</p>'
+    : next ? `<label>${Math.min(99, Math.round(blend * 100))}% toward ${stageName(next)}
+        <progress value="${blend}" max="1"></progress></label>`
+      : '<p>Final portrait stage reached.</p>';
   return `<section class="panel training-profile">
-    <div class="training-portrait" aria-hidden="true">
-      <img src="./${current.image}" width="864" height="1152" alt="">
+    <div class="training-portrait">
+      <img src="./${current.image}" width="864" height="1152" alt="Kaelen at the ${stageName(current)} stage">
       ${blend > 0 ? `<img class="training-portrait-next" src="./${next.image}" width="864" height="1152" alt="" style="opacity:${blend}">` : ''}
     </div>
-    <div>
-      <h2>Kaelen <span class="training-level">Level ${stats.level}</span></h2>
+    <div class="training-details">
+      <h1>Kaelen ${levelBadge(stats.level)}</h1>
+      ${bar('XP to next level', stats.xp)}
       ${bar('Strength', stats.strength)}
       ${bar('Size', stats.size)}
-      ${bar('XP to next level', stats.xp)}
+      <section class="training-stage">
+        <h2>Portrait stage <strong>${stageName(current)}</strong></h2>
+        ${stageProgress}
+      </section>
       ${staleNote}${coachNote}${weightNote}
     </div>
   </section>`;
+}
+
+export function avatarSummary(history, date, stages = avatarStages, options) {
+  const {stats} = avatarProfile(history, date, stages, options);
+  return `<a class="panel training-summary" href="#avatar">
+    ${icon('avatar')}
+    <div>
+      <div class="training-summary-title"><strong>Kaelen</strong> ${stats ? levelBadge(stats.level) : ''}</div>
+      ${stats ? `<small>Strength ${Math.round(stats.strength)} · Size ${Math.round(stats.size)}</small>` : ''}
+    </div>
+    <span class="training-summary-action">View avatar</span>
+  </a>`;
 }
