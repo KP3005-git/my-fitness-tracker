@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5BA0FF"/>
+      <stop offset="55%" stop-color="#2B6BFF"/>
+      <stop offset="100%" stop-color="#1538D8"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A62F5"/>
+      <stop offset="100%" stop-color="#102EC4"/>
+    </linearGradient>
+    <style type="text/css">
+      @font-face {
+        font-family: "BarlowC";
+        src: url("file:///workspace/fitness-tracker-app-icon/assets/fonts/BarlowCondensed-Bold.ttf");
+      }
+    </style>
+  </defs>
+  <path d="M6 78 L6 58 L16 26 L32 52 L50 9 L68 52 L84 26 L94 58 L94 78 Z"
+        fill="url(#blue)" stroke="#E2B44A" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="6" y="63.5" width="88" height="19.5" rx="3.2"
+        fill="url(#band)" stroke="#E2B44A" stroke-width="2.7"/>
+  <circle cx="16" cy="26" r="3.6" fill="#F6D56A" stroke="#C4922A" stroke-width="0.8"/>
+  <circle cx="50" cy="9" r="4.5" fill="#F8DC74" stroke="#C4922A" stroke-width="0.9"/>
+  <circle cx="84" cy="26" r="3.6" fill="#F6D56A" stroke="#C4922A" stroke-width="0.8"/>
+</svg>
