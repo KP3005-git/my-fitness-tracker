@@ -1,4 +1,4 @@
-import { lookup, validDate, validDocument, summarizeSets } from './model.js';
+import { isAbsKey, lookup, validDate, validDocument, summarizeSets } from './model.js';
 import { cached, remember } from './storage.js';
 
 export const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
@@ -180,8 +180,8 @@ export function parseTab(kind, text, catalog, quality = {}) {
           quality.removed++;
           continue;
         }
-        if (!row.Sets || !row.Weight) quality.missing++;
         const entry = logEntry(row,catalog);
+        if (!row.Sets || (!row.Weight && !isAbsKey(entry.key))) quality.missing++;
         check(validDocument('log',{schemaVersion:1,entries:[entry]}), 'Invalid log row');
         rows.push(entry);
       } else {

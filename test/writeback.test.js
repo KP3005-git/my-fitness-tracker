@@ -152,4 +152,17 @@ test('Log writer requires the key, locks the append, acknowledges retries and pr
   assert.equal(send(update, key, 102).ok, true);
   assert.equal(records.length, 4);
   assert.deepEqual(parseTab('log', exportLog(), {}).entries[0].reps, [12, 8]);
+
+  const plank = {
+    ...set, id: 'titan:' + JSON.stringify([date, 'abs:plank', 1]),
+    exercise: 'Plank', reps: 35, weight: null, weightNote: 'seconds', notes: '',
+  };
+  assert.equal(send(plank, key, 103).ok, true);
+  assert.equal(records[4][head.indexOf('Weight')], '');
+  const quality = {};
+  const abs = parseTab('log', exportLog(), {}, quality).entries.find(row => row.key === 'abs:plank');
+  assert.equal(quality.missing, 0);
+  assert.equal(abs.weightLb, null);
+  assert.equal(abs.weightNote, 'seconds');
+  assert.deepEqual(abs.reps, [35]);
 });

@@ -98,3 +98,15 @@ test('missing and blank waist use BMI with plateau, tapers and clamps', () => {
 test('Strength is capped at 100 for lifts beyond the elite range', () => {
   assert.equal(trainingStats([{...row, weightLb:1000}], row.date).strength, 100);
 });
+
+test('Abs finishers do not contribute to Strength or reset its inactivity clock', () => {
+  const asOf = '2026-01-26';
+  const plank = {date:asOf, exerciseId:'plank', key:'abs:plank', weightLb:25, reps:[40]};
+  const standards = [
+    {exerciseId:'bench-press', tiers:[153, 199, 254, 315, 380], weight:1},
+    {exerciseId:'plank', tiers:[20, 40, 60, 80, 100], weight:1},
+  ];
+  const opts = {standards};
+  assert.equal(trainingStats([plank], asOf, opts).strength, 0);
+  assert.equal(trainingStats([row, plank], asOf, opts).strength, trainingStats([row], asOf, opts).strength);
+});

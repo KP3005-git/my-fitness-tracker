@@ -1,4 +1,4 @@
-import { detailsOf, validDate } from './model.js';
+import { detailsOf, isAbsKey, validDate } from './model.js';
 import { avatarXP } from './avatar-xp.js';
 
 export const rules = {
@@ -51,7 +51,7 @@ function loggedRows(history, asOf) {
   return history.filter(row => row && validDate(row.date) && row.date <= asOf &&
     (Array.isArray(row.setDetails) || Array.isArray(row.reps) ||
       (Array.isArray(row.reps?.left) && Array.isArray(row.reps?.right))))
-    .map(row => ({date: row.date, exerciseId: row.exerciseId, sets: detailsOf(row), setCount: row.sets}))
+    .map(row => ({date: row.date, exerciseId: row.exerciseId, key: row.key, sets: detailsOf(row), setCount: row.sets}))
     .filter(row => row.sets.length || row.setCount > 0);
 }
 
@@ -92,7 +92,7 @@ export function trainingStats(history, asOf, {config, standards, plannedExercise
   const xpRows = xpHistory === history ? rows : loggedRows(xpHistory, asOf);
   return {
     ...avatarXP(xpRows, asOf, plannedExercises),
-    strength: strengthScore(rows, asOf, settings, standards),
+    strength: strengthScore(rows.filter(row => !isAbsKey(row.key)), asOf, settings, standards),
     body: bodyScore(settings),
     needsWaist: !positive(settings.waistIn),
   };

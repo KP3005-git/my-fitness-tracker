@@ -6,6 +6,8 @@ import {
   showDate,
   validDate,
   blocksFor,
+  absItems,
+  isAbsKey,
   lookup,
   range,
   clockText,
@@ -122,13 +124,17 @@ function tell(s) {
 }
 function setupProgram(reset) {
   blocks = blocksFor(program, feed.exercises);
+  const abs = absItems(program?.abs, feed.exercises);
   const stored = daySession().lifts;
-  const keys = new Set(blocks.flatMap((b) => b.items.map((l) => l.key)));
+  const keys = new Set([...blocks.flatMap(b => b.items), ...abs].map(item => item.key));
   const extra = [...stored.values()].filter((s) => s.meta && !keys.has(s.meta.key)).map((s) => s.meta);
-  if (extra.length) blocks.push({ group: true, type: 'Saved on device', items: extra });
+  const extraLifts = extra.filter(ex => !isAbsKey(ex.key));
+  if (extraLifts.length) blocks.push({ group: true, type: 'Saved on device', items: extraLifts });
+  const finishers = [...abs, ...extra.filter(ex => isAbsKey(ex.key))];
+  if (finishers.length) blocks.push({ group: true, type: 'abs', items: finishers });
   for (const b of blocks) b.items = b.items.map((ex) => ({ ...ex, ...stored.get(ex.key)?.meta }));
   lifts = blocks.flatMap((b) => b.items);
-  if (reset) expanded = new Set(lifts[0] ? [lifts[0].key] : []);
+  if (reset) expanded = new Set([lifts[0], ...finishers].filter(Boolean).map(ex => ex.key));
 }
 async function loadDay(reset = true) {
   const token = ++serial,
@@ -183,7 +189,7 @@ async function loadDay(reset = true) {
         // Log rows are keyed by exercise name, so accept the name match or the sheet's Exercise ID.
         ...blocksFor(workout, catalog).flatMap(block => block.items.map(item =>
           [item.exerciseId, lookup({name:item.name}, catalog).id])),
-        ...(workout.abs?.items || []).map(item => [lookup(item, catalog).id, lookup({name:item.name}, catalog).id]),
+        ...absItems(workout.abs, catalog).map(item => [item.exerciseId, lookup({name:item.name}, catalog).id]),
       ],
     ]));
     feed.avatar = {...avatar, plannedExercises, xpHistory};
@@ -394,14 +400,16 @@ function workoutView(indicator) {
       .map(
         (b) =>
           (b.group
-            ? '<section class="group"><div class="group-head">' +
-              icon('layers') +
-              '<strong>' +
-              esc(b.type) +
-              '</strong>' +
-              (b.rounds != null ? '<span>' + esc(b.rounds) + ' rounds</span>' : '') +
-              (b.restSec != null ? '<span>' + clockText(b.restSec) + ' rest</span>' : '') +
-              '</div>'
+            ? b.type === 'abs'
+              ? '<section class="group"><div class="section-head"><h2>Abs finisher</h2></div>'
+              : '<section class="group"><div class="group-head">' +
+                icon('layers') +
+                '<strong>' +
+                esc(b.type) +
+                '</strong>' +
+                (b.rounds != null ? '<span>' + esc(b.rounds) + ' rounds</span>' : '') +
+                (b.restSec != null ? '<span>' + clockText(b.restSec) + ' rest</span>' : '') +
+                '</div>'
             : '') +
           b.items.map((ex) => exerciseCard(ex, lifts.indexOf(ex), indicator)).join('') +
           (b.group ? '</section>' : ''),
@@ -439,7 +447,7 @@ function workoutView(indicator) {
 }
 function setSlotCount(ex, log) {
   return Math.min(1000, Math.max(
-    ex.sets || 1,
+    isAbsKey(ex.key) ? ex.sets : ex.sets || 1,
     Number(log?.extraSets) || 0,
     ...Object.keys(log?.slots || {}).map((n) => Number(n) + 1),
   ));
@@ -448,12 +456,15 @@ function exerciseCard(ex, i, indicator) {
   const log = daySession().lifts.get(ex.key) || { slots: {} },
     on = expanded.has(ex.key),
     uni = ex.laterality === 'unilateral',
-    hasTimer = ex.restSec > 0;
+    hasTimer = ex.restSec > 0,
+    abs = isAbsKey(ex.key),
+    timed = abs && ex.weightNote === 'seconds';
+  const prescription = abs ? ex.reps ?? '—' : range(ex);
   const number = String(i + 1).padStart(2, '0');
   const tags = [
     ex.sets != null ? ex.sets + ' sets' : 'Sets open',
-    range(ex) + ' reps',
-    ex.weightLb == null ? 'Choose load' : ex.weightLb + ' lb',
+    abs ? prescription : prescription + ' reps',
+    abs ? 'Optional load' : ex.weightLb == null ? 'Choose load' : ex.weightLb + ' lb',
   ];
   const loadChange = indicator('today.weight:' + JSON.stringify([date, ex.key]), ex.weightLb);
   const header =
@@ -468,18 +479,18 @@ function exerciseCard(ex, i, indicator) {
     '</span></span><span class="chev">' +
     icon(on ? 'up' : 'down') +
     '</span></button>';
-  const cue = ex.cues || ex.weightNote || ex.goal ||
-    'Log the weight and reps you complete so I can track this lift.';
+  const cue = ex.cues || (!abs && ex.weightNote) || ex.goal ||
+    (abs ? 'Leave load blank for bodyweight.' : 'Log the weight and reps you complete so I can track this lift.');
   const directive = coachMessage('TITAN · Lift directive', coachText(cue) +
     (ex.rir == null ? '' : coachText('Reps in reserve · ' + ex.rir)));
   if (!on) return '<article class="lift-card">' + header + directive + '</article>';
   const stats = [
     ['Weight', ex.weightLb == null ? 'Open' : ex.weightLb, ex.weightLb == null ? '' : 'lb'],
-    ['Sets × reps', (ex.sets ?? '—') + ' × ' + range(ex), ''],
+    [timed ? 'Sets × time' : 'Sets × reps', (ex.sets ?? '—') + ' × ' + prescription, ''],
     ['Rest', ex.restSec == null ? '—' : clockText(ex.restSec), ''],
     ['RIR', ex.rir ?? '—', ''],
   ];
-  const previous = history.findLast((r) => r.date < date && r.exerciseId === ex.exerciseId);
+  const previous = history.findLast((r) => r.date < date && r.exerciseId === ex.exerciseId && isAbsKey(r.key) === abs);
   const previousLoad = previous && detailsOf(previous).findLast((set) => set.weightLb != null)?.weightLb;
   const gridClass = (uni ? ' uni' : '') + (hasTimer ? ' has-timer' : '');
   const last = ex.lastSession || (previous ? weightText(previous) + ' lb · ' + repText(previous) : '—');
@@ -525,11 +536,11 @@ function exerciseCard(ex, i, indicator) {
       '">' +
       String(s + 1).padStart(2, '0') +
       '</span>' +
-      fields('weight', s, 'weight in pounds', 'decimal', input.weight ?? previousLoad ?? ex.weightLb) +
+      fields('weight', s, 'weight in pounds', 'decimal', input.weight ?? (abs ? null : previousLoad ?? ex.weightLb)) +
       (uni
         ? fields('right', s, 'right reps', 'numeric', input.right) +
           fields('left', s, 'left reps', 'numeric', input.left)
-        : fields('reps', s, 'reps', 'numeric', input.reps)) +
+        : fields('reps', s, timed ? 'seconds' : 'reps', 'numeric', input.reps)) +
       (hasTimer
         ? button(
             'rest',
@@ -606,7 +617,7 @@ function exerciseCard(ex, i, indicator) {
     '</div></div><div class="set-labels' +
     gridClass +
     '"><span>Set</span><span>Load (lb)</span>' +
-    (uni ? '<span>Right</span><span>Left</span>' : '<span>Reps</span>') +
+    (uni ? '<span>Right</span><span>Left</span>' : timed ? '<span>Sec</span>' : '<span>Reps</span>') +
     (hasTimer ? '<span>Timer</span>' : '') +
     '</div>' +
     rows +
@@ -648,24 +659,7 @@ function checkinView() {
     (a
       ? '<label class="abs-check"><input type="checkbox" data-check="absDone" ' +
         (s.check.absDone ? 'checked' : '') +
-        '><span>Abs complete</span></label><details class="guidance"><summary>Abs block · ' +
-        (a.rounds == null ? 'Open rounds' : a.rounds + ' rounds') +
-        icon('down') +
-        '</summary><ul>' +
-        (a.items || [])
-          .map(
-            (v, i) =>
-              '<li>' +
-              esc(v.name || v.exerciseId) +
-              ' · ' +
-              esc(v.reps ?? '—') +
-              button('abs-demo', 'Demo', 'play', 'text-btn', 'data-i="' + i + '"') +
-              '</li>',
-          )
-          .join('') +
-        '</ul>' +
-        (a.restSec == null ? '' : '<p>Rest ' + clockText(a.restSec) + '</p>') +
-        '</details>'
+        '><span>Abs complete</span></label>'
       : '') +
     '<label class="bw">Bodyweight (lb)<input type="text" inputmode="decimal" data-check="bodyweightLb" placeholder="—" value="' +
     esc(s.check.bodyweightLb) +
@@ -702,7 +696,7 @@ function checkinView() {
 }
 function updateProgress() {
   const drafts = daySession().lifts;
-  const restCounts = lifts.map((ex) => ex.sets == null ? Infinity : setSlotCount(ex, drafts.get(ex.key)) - 1);
+  const restCounts = lifts.map((ex) => ex.sets == null ? Infinity : Math.max(0, setSlotCount(ex, drafts.get(ex.key)) - 1));
   const quotes = setQuoteOrder(date);
   let total = 0,
     done = 0,
@@ -837,7 +831,8 @@ function historyView(indicator) {
               esc(weightText(e)) +
               ' <small>lb</small></b><span>' +
               esc(repText(e)) +
-              ' reps</span></div><div class="flags">' +
+              (isAbsKey(e.key) && e.weightNote === 'seconds' ? ' sec' : ' reps') +
+              '</span></div><div class="flags">' +
               flags(e) +
               '</div><p class="muted">Volume ' +
               (volume(e) == null ? '—' : volume(e).toLocaleString('en-US') + ' lb × reps') +
@@ -996,7 +991,7 @@ function targetsView(indicator) {
     '<div class="target-grid">' +
     targets
       .map((t) => {
-        const last = history.findLast((e) => e.exerciseId === t.exerciseId);
+        const last = history.findLast((e) => e.exerciseId === t.exerciseId && !isAbsKey(e.key));
         const weightKey = 'targets.weight:' + t.exerciseId;
         const weight = t.nextWeightText
           ? targetPrescription(t.nextWeightText, targetWeightPattern, weightKey, indicator)
@@ -1449,11 +1444,6 @@ document.addEventListener('click', async (e) => {
       case 'watch-form':
         coachingVideoDialog(ex);
         break;
-      case 'abs-demo': {
-        const a = program.abs.items[i];
-        demoDialog({ ...lookup(a, feed.exercises), ...a });
-        break;
-      }
       case 'credits':
       case 'close':
         $('#dialog').close();
