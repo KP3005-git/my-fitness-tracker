@@ -1970,3 +1970,41 @@ dialog {
     to { box-shadow: 0 0 22px #e7bf7138; }
   }
 }
+
+.lift-media-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.watch-form-btn {
+  color: var(--accent);
+  font-size: 0.8rem;
+  padding-inline: 9px;
+  white-space: nowrap;
+}
+.logger-head:has(.watch-form-btn) > :first-child {
+  flex: none;
+}
+.lift-media-actions:has(.watch-form-btn) .movement-btn {
+  min-width: 0;
+  flex-wrap: nowrap;
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+.lift-media-actions:has(.watch-form-btn) .movement-btn img {
+  min-width: 0;
+}
+.coaching-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 0;
+  border-radius: 6px;
+}
+.coaching-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
