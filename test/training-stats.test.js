@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { epley, trainingStats } from '../src/training-stats.js';
+import { bodyScore, epley, trainingStats } from '../src/training-stats.js';
 const row = {date:'2026-01-01', exerciseId:'bench-press', weightLb:165, reps:[10,10]};
-test('score uses best estimated lift, actual set volume and distinct training dates', () => {
+test('Strength uses the best estimated lift and is zero without usable sets', () => {
   assert.equal(epley(150,10),200);
   const stats = trainingStats([row],row.date);
   assert.ok(Math.abs(stats.strength - (25 + 25 * (220 - 199) / (254 - 199))) < 1e-9);
-  assert.ok(Math.abs(stats.size - 100*(3300/180000*.7 + 1/16*.3)) < 1e-9);
-  assert.equal(trainingStats([],row.date),null);
-  assert.equal(trainingStats([{},null],row.date),null);
+  assert.equal(trainingStats([],row.date).strength,0);
+  assert.equal(trainingStats([{},null],row.date).strength,0);
 });
 
 test('165 × 8 bench at 210 lb scores about 30 and age 26 leaves it unchanged', () => {
@@ -41,24 +40,25 @@ test('machine squat-pattern lifts and unilateral rows without their own tiers ar
   extra.at(-1).reps = {left:[10], right:[10]};
   const stats = trainingStats([row, ...extra], row.date);
   assert.equal(stats.strength, trainingStats([row], row.date).strength);
-  assert.ok(stats.size > trainingStats([row], row.date).size);
+  assert.equal(stats.body, trainingStats([row], row.date).body);
 });
-test('strength and size hold, then decay independently and recover on return', () => {
+test('Strength holds then decays and recovers on return while Body stays constant', () => {
   const score = date => trainingStats([row],date);
   const baseline = score(row.date), week = score('2026-01-08'), four = score('2026-01-29'), ten = score('2026-03-12');
   assert.deepEqual(week,baseline);
   assert.ok(four.strength < baseline.strength && four.strength > baseline.strength*.95);
-  assert.equal(four.size,baseline.size);
-  assert.ok(ten.strength < four.strength && ten.size < four.size);
+  assert.equal(four.body,baseline.body);
+  assert.ok(ten.strength < four.strength);
+  assert.equal(ten.body,baseline.body);
   assert.deepEqual(trainingStats([row,{...row,date:'2026-03-12'}],'2026-03-12'),baseline);
 });
 
-test('Config can override each grace period and daily loss', () => {
+test('Config can override the Strength grace period and daily loss', () => {
   const config = {strengthGraceDays:3, strengthDailyLoss:0.05, sizeGraceDays:5, sizeDailyLoss:0.1};
   const base = trainingStats([row], row.date, {config});
   const idle = trainingStats([row], '2026-01-07', {config});
   assert.equal(idle.strength, base.strength * 0.95 ** 3);
-  assert.equal(idle.size, base.size * 0.9);
+  assert.equal(idle.body, base.body);
 });
 
 test('weighted standards use per-side e1RM and omit lifts without valid sets', () => {
@@ -74,4 +74,27 @@ test('weighted standards use per-side e1RM and omit lifts without valid sets', (
     {...row, exerciseId:'deadlift', weightLb:null},
   ];
   assert.equal(trainingStats(history, row.date, {standards}).strength, (100 + 0.5 * 25) / 1.5);
+});
+
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≈ ${expected}`);
+test('waist-to-height scoring uses the default height, tapers between cutoffs and clamps', () => {
+  for (const [ratio, score] of [[0.35, 100], [0.45, 100], [0.525, 50], [0.60, 0], [0.72, 0]]) {
+    near(bodyScore({heightIn: 100, waistIn: ratio * 100, bodyweightLb: 350}), score);
+  }
+  near(bodyScore({waistIn: 36, bodyweightLb: 208}), 75.67567567567568);
+});
+
+test('missing and blank waist use BMI with plateau, tapers and clamps', () => {
+  const bodyweight = bmi => bmi * 74 ** 2 / 703;
+  for (const [bmi, score] of [[14, 0], [18, 0], [20, 50], [22, 100], [25, 100],
+    [27, 100], [31, 50], [35, 0], [40, 0]]) {
+    near(bodyScore({heightIn: 74, bodyweightLb: bodyweight(bmi)}), score);
+    near(bodyScore({heightIn: 74, waistIn: '', bodyweightLb: bodyweight(bmi)}), score);
+  }
+  assert.equal(trainingStats([], row.date, {config:{waistIn:''}}).needsWaist, true);
+  assert.equal(trainingStats([], row.date, {config:{waistIn:36}}).needsWaist, false);
+});
+
+test('Strength is capped at 100 for lifts beyond the elite range', () => {
+  assert.equal(trainingStats([{...row, weightLb:1000}], row.date).strength, 100);
 });

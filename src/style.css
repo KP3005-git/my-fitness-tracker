@@ -1923,7 +1923,8 @@ dialog {
 .training-stage h2 { font-size: 1rem; }
 .training-stage h2 strong { margin-left: .35rem; color: var(--portrait-gold); }
 .training-stage p { margin-top: .5rem; color: var(--muted); }
-.training-profile progress {
+.training-profile progress,
+.training-summary progress {
   appearance: none;
   display: block;
   overflow: hidden;
@@ -1935,9 +1936,12 @@ dialog {
   background: #25334d;
   accent-color: var(--portrait-gold);
 }
-.training-profile progress::-webkit-progress-bar { background: #25334d; }
-.training-profile progress::-webkit-progress-value { border-radius: inherit; background: var(--portrait-fill); }
-.training-profile progress::-moz-progress-bar { border-radius: inherit; background: var(--portrait-fill); }
+.training-profile progress::-webkit-progress-bar,
+.training-summary progress::-webkit-progress-bar { background: #25334d; }
+.training-profile progress::-webkit-progress-value,
+.training-summary progress::-webkit-progress-value { border-radius: inherit; background: var(--portrait-fill); }
+.training-profile progress::-moz-progress-bar,
+.training-summary progress::-moz-progress-bar { border-radius: inherit; background: var(--portrait-fill); }
 .training-summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

@@ -1,52 +1,31 @@
 import { icon } from './icons.js';
-import { daysBetween, rules, trainingStats } from './training-stats.js';
+import { rules, trainingStats } from './training-stats.js';
 
-// minSize is the existing stage threshold field. It now applies to progress.
 export const avatarStages = [
-  { id: 'lean', minSize: 0, image: 'assets/avatar/stage-lean.webp' },
-  { id: 'lean-built', minSize: 20, image: 'assets/avatar/stage-lean-built.webp' },
-  { id: 'built', minSize: 40, image: 'assets/avatar/stage-built.webp' },
-  { id: 'built-king', minSize: 60, image: 'assets/avatar/stage-built-king.webp' },
-  { id: 'king', minSize: 80, image: 'assets/avatar/stage-king.webp' },
+  { id: 'lean', minimum: 0, image: 'assets/avatar/stage-lean.webp' },
+  { id: 'lean-built', minimum: 25, image: 'assets/avatar/stage-lean-built.webp' },
+  { id: 'built', minimum: 41, image: 'assets/avatar/stage-built.webp' },
+  { id: 'built-king', minimum: 61, image: 'assets/avatar/stage-built-king.webp' },
+  { id: 'king', minimum: 80, image: 'assets/avatar/stage-king.webp' },
 ];
 
-export const stageWeightDefaults = { stageStrengthWeight: 1, stageSizeWeight: 1 };
-
-function portraitProgress({strength, size}, config) {
-  const weight = key => {
-    const value = config?.[key];
-    return Number.isFinite(value) && value >= 0 ? value : stageWeightDefaults[key];
-  };
-  const strengthWeight = weight('stageStrengthWeight');
-  const sizeWeight = weight('stageSizeWeight');
-  const scale = Math.max(strengthWeight, sizeWeight);
-  if (scale === 0) return (strength + size) / 2;
-  const strengthPart = strengthWeight / scale;
-  const sizePart = sizeWeight / scale;
-  return (strength * strengthPart + size * sizePart) / (strengthPart + sizePart);
-}
-
 export function selectAvatarStage(progress, stages = avatarStages) {
-  const index = Math.max(0, stages.findLastIndex(stage => progress >= stage.minSize));
+  const index = Math.max(0, stages.findLastIndex(stage => progress >= stage.minimum));
   const current = stages[index];
   const next = stages[index + 1];
-  const blend = next ? Math.max(0, (progress - current.minSize) / (next.minSize - current.minSize)) : 0;
+  const blend = next ? Math.max(0, (progress - current.minimum) / (next.minimum - current.minimum)) : 0;
   return { current, next, blend };
 }
 
-function avatarProfile(history, date, stages,
-  {rows, config, standards, deviceBodyweightLb} = {}) {
-  const row = rows?.reduce((latest, score) =>
-    score.date <= date && (!latest || score.date >= latest.date) ? score : latest, null);
-  const stale = row && daysBetween(date, row.date) > (config?.staleDays ?? rules.staleDays);
-  const sheetScore = stale ? null : row;
-  const bodyweightLb = row?.bodyweightLb ?? config?.bodyweightLb ?? deviceBodyweightLb;
-  const stats = sheetScore ?? trainingStats(history, date, {config, standards, bodyweightLb});
-  const override = sheetScore?.stage && stages.find(stage => stage.id === sheetScore.stage);
-  const portrait = stats && (override
+function avatarProfile(history, date, stages, options = {}) {
+  const row = options.rows?.reduce((latest, entry) =>
+    entry.date <= date && (!latest || entry.date >= latest.date) ? entry : latest, null);
+  const stats = trainingStats(history, date, options);
+  const override = row?.stage && stages.find(stage => stage.id === row.stage);
+  const portrait = override
     ? {current: override, blend: 0}
-    : selectAvatarStage(portraitProgress(stats, config), stages));
-  return {stats, portrait, override, stale, notes: sheetScore?.notes, defaultBodyweight: !sheetScore && bodyweightLb == null};
+    : selectAvatarStage((2 * stats.strength + stats.body) / 3, stages);
+  return {stats, portrait, override, notes: row?.notes, defaultBodyweight: options.config?.bodyweightLb == null};
 }
 
 const levelBadge = (level, indicator) => `<span class="training-level">Level ${level}</span>${indicator('avatar.level', level)}`;
@@ -57,6 +36,11 @@ const score = (value, key, indicator) => {
 };
 const bar = (name, value, key, indicator) => '<label>' + name + ' · ' + score(value, key, indicator) +
   '<progress value="' + value + '" max="100"></progress></label>';
+const xpProgress = ({xp, nextLevelXP}, indicator, label) =>
+  `<small>${label} ${xp}${indicator('avatar.xp', xp)} / ${nextLevelXP}</small>
+  <progress aria-label="XP toward next level" value="${xp}" max="${nextLevelXP}"></progress>`;
+const streakText = ({streak}) => `Streak ${streak.toFixed(1)}x`;
+const waistHint = stats => stats.needsWaist ? '<small>Add waist for accuracy</small>' : '';
 const stageProgressText = ({next, blend}, indicator) => {
   const percent = Math.min(99, Math.round(blend * 100));
   return `${percent}%${indicator('avatar.stageProgress', percent)} toward ${stageName(next)}`;
@@ -64,15 +48,12 @@ const stageProgressText = ({next, blend}, indicator) => {
 const noIndicator = () => '';
 
 export function progressAvatar(history, date, stages = avatarStages, options, indicator = noIndicator) {
-  const {stats, portrait, override, stale, notes, defaultBodyweight} = avatarProfile(history, date, stages, options);
-  const staleNote = stale ? '<small>Sheet score is stale.</small>' : '';
-  if (!stats) return '<section class="panel training-empty"><h1>Avatar</h1><p>Log your first set to reveal your training avatar.</p>' +
-    staleNote + '</section>';
+  const {stats, portrait, override, notes, defaultBodyweight} = avatarProfile(history, date, stages, options);
   const {current, next, blend} = portrait;
   const coachNote = notes
     ? '<small>' + notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
     : '';
-  const weightNote = defaultBodyweight ? '<small>Strength uses a default bodyweight of 210 lb.</small>' : '';
+  const weightNote = defaultBodyweight ? `<small>Strength uses a default bodyweight of ${rules.bodyweightLb} lb.</small>` : '';
   const stageProgress = override ? '<p>The Avatar sheet locks the portrait to this stage.</p>'
     : next ? `<label>${stageProgressText(portrait, indicator)}
         <progress value="${blend}" max="1"></progress></label>`
@@ -84,27 +65,31 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
     </div>
     <div class="training-details">
       <h1>Kaelen ${levelBadge(stats.level, indicator)}</h1>
-      ${bar('XP to next level', stats.xp, 'xp', indicator)}
+      ${xpProgress(stats, indicator, 'XP to next level ·')}
+      <small>${streakText(stats)}</small>
       ${bar('Strength', stats.strength, 'strength', indicator)}
-      ${bar('Size', stats.size, 'size', indicator)}
+      ${bar('Body', stats.body, 'body', indicator)}
+      ${waistHint(stats)}
       <section class="training-stage">
         <h2>Portrait stage <strong>${stageName(current)}</strong></h2>
         ${stageProgress}
       </section>
-      ${staleNote}${coachNote}${weightNote}
+      ${coachNote}${weightNote}
     </div>
   </section>`;
 }
 
 export function avatarSummary(history, date, stages = avatarStages, options, indicator = noIndicator) {
   const {stats, portrait} = avatarProfile(history, date, stages, options);
-  const progress = portrait?.next ? ' · ' + stageProgressText(portrait, indicator) : '';
+  const progress = portrait.next ? ' · ' + stageProgressText(portrait, indicator) : '';
   return `<a class="panel training-summary" href="#avatar">
     ${icon('avatar')}
     <div>
-      <div class="training-summary-title"><strong>Kaelen</strong> ${stats ? levelBadge(stats.level, indicator) : ''}</div>
-      ${stats ? `<small>Strength ${score(stats.strength, 'strength', indicator)} · Size ${score(stats.size, 'size', indicator)}</small>
-      <small>XP ${score(stats.xp, 'xp', indicator)}${progress}</small>` : ''}
+      <div class="training-summary-title"><strong>Kaelen</strong> ${levelBadge(stats.level, indicator)}</div>
+      ${xpProgress(stats, indicator, 'XP')}
+      <small>${streakText(stats)}${progress}</small>
+      <small>Strength ${score(stats.strength, 'strength', indicator)} · Body ${score(stats.body, 'body', indicator)}</small>
+      ${waistHint(stats)}
     </div>
     <span class="training-summary-action">View avatar</span>
   </a>`;

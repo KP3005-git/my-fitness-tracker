@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { today } from '../src/model.js';
+import { readFile } from 'node:fs/promises';
 import { statChangesKey } from '../src/stat-changes.js';
 
 test('the Avatar hash opens the profile and History links to it with a compact summary', {timeout: 3000}, async t => {
@@ -31,13 +31,28 @@ test('the Avatar hash opens the profile and History links to it with a compact s
     t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
   }
   t.mock.method(globalThis, 'setInterval', () => {});
-  let scores = '29,61,10,50,210,26,,,titan';
+  t.mock.timers.enable({apis:['Date'], now:new Date('2026-12-01T12:00:00Z')});
+  let waist = '36';
+  let log = '2026-12-01,Chest,Bench press,165,,1,8,,,';
+  let stage = '';
+  const catalog = await readFile(new URL('../data/exercises.json', import.meta.url), 'utf8');
   t.mock.method(globalThis, 'fetch', async url => {
-    if (new URL(url).searchParams.get('sheet') === 'Avatar') {
-      return new Response('Date,Strength,Size,Level,XP,Bodyweight lb,Age,Notes,Stage,Source\n' +
-        today() + ',' + scores);
+    const {pathname, searchParams:params} = new URL(url);
+    if (pathname === '/data/exercises.json') return new Response(catalog);
+    switch (params.get('sheet') || params.get('gid')) {
+      case 'Avatar':
+        return new Response('Date,Notes,Stage\n2026-11-26,,' + stage);
+      case 'Avatar Config':
+        return new Response('Key,Value\nbodyweightLb,210\nheightIn,74\nwaistIn,' + waist);
+      case '1048944897':
+        return new Response('Date,Day,Exercise,Weight,Weight Note,Sets,Reps (per set),Hit Top of Range?,PR?,Notes\n' +
+          '2026-11-30,Chest,Bench press,165,,1,8,,,\n' + log);
+      case '261126':
+        return new Response('Date,Order,Exercise,Block ID,Block Type,Abs\n' +
+          '2026-12-01,1,Bench press,bench,exercise,"{""items"":[{""name"":""Plank"",""reps"":""30 sec""}]}"');
+      default:
+        return new Response(null, {status:404});
     }
-    return new Response(null, {status: 404});
   });
 
   const opened = nextRender();
@@ -48,42 +63,47 @@ test('the Avatar hash opens the profile and History links to it with a compact s
   assert.equal(document.pageTitle, 'Avatar · My Fitness Tracker');
   assert.match(nav.innerHTML, /href="#avatar" aria-current="page"/);
   assert.match(page.innerHTML, /stage-built\.webp/);
-  assert.match(page.innerHTML, /25% toward Built King/);
-  assert.match(page.innerHTML, /XP to next level · 50/);
-  assert.doesNotMatch(page.innerHTML, /stat-change/);
+  assert.match(page.innerHTML, /XP to next level · 100 \/ 500/);
+  assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="100" max="500">/);
+  assert.match(page.innerHTML, /Streak 1\.0x/);
+  assert.doesNotMatch(page.innerHTML, /stat-change|Add waist/);
 
   location.hash = '#history';
   window.dispatchEvent(new Event('hashchange'));
   assert.equal(document.pageTitle, 'History · My Fitness Tracker');
   assert.match(page.innerHTML, /<a class="panel training-summary" href="#avatar">/);
-  assert.match(page.innerHTML, /Level 10/);
-  assert.match(page.innerHTML, /Strength 29 · Size 61/);
-  assert.match(page.innerHTML, /XP 50 · 25% toward Built King/);
-  assert.doesNotMatch(page.innerHTML, /training-portrait|training-profile|<progress/);
+  assert.match(page.innerHTML, /Level 1<\/span>/);
+  assert.match(page.innerHTML, /Strength 30 · Body 76/);
+  assert.match(page.innerHTML, /XP 100 \/ 500/);
+  assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="100" max="500">/);
+  assert.match(page.innerHTML, /Streak 1\.0x/);
+  assert.doesNotMatch(page.innerHTML, /training-portrait|training-profile/);
 
   const refresh = async () => {
     const rendered = nextRender();
     window.dispatchEvent(new Event('online'));
     await rendered;
   };
-  scores = '32,59,11,50.2,210,26,,,titan';
+  waist = '';
+  log = '2026-12-01,Chest,Bench press,175,,1,8,,,\n2026-12-01,Chest,Plank,,,1,30,,,';
   await refresh();
-  assert.match(page.innerHTML, /Level 11<\/span> <span[^>]*aria-label="up 1">▲ \+1/);
-  assert.match(page.innerHTML, /Strength 32 <span[^>]*aria-label="up 3">▲ \+3/);
-  assert.match(page.innerHTML, /Size 59 <span[^>]*aria-label="down 2">▼ −2/);
-  assert.match(page.innerHTML, /XP 50 · 28% <span[^>]*aria-label="up 3">▲ \+3/);
+  assert.match(page.innerHTML, /Strength 35 <span[^>]*aria-label="up 5"/);
+  assert.match(page.innerHTML, /Body 100 <span[^>]*aria-label="up 24"/);
+  assert.match(page.innerHTML, /XP 175 <span[^>]*aria-label="up 75"/);
+  assert.match(page.innerHTML, /Add waist for accuracy/);
   const snapshot = JSON.parse(storage.get(statChangesKey));
-  assert.deepEqual(snapshot['avatar.strength'], {value: 32, delta: 3});
-  assert.deepEqual(snapshot['avatar.xp'], {value: 50, delta: 0});
+  assert.deepEqual(snapshot['avatar.strength'], {value:35, delta:5});
+  assert.deepEqual(snapshot['avatar.body'], {value:100, delta:24});
+  assert.deepEqual(snapshot['avatar.xp'], {value:175, delta:75});
 
   location.hash = '#avatar';
   window.dispatchEvent(new Event('hashchange'));
-  assert.match(page.innerHTML, /Strength · 32 <span[^>]*aria-label="up 3"/);
-  assert.match(page.innerHTML, /XP to next level · 50<progress value="50.2"/);
+  assert.match(page.innerHTML, /Strength · 35 <span[^>]*aria-label="up 5"/);
+  assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="175" max="500">/);
+  assert.match(page.innerHTML, /Add waist for accuracy/);
 
-  scores = '32,59,11,50.2,210,26,,built,titan';
+  stage = 'built';
   await refresh();
   assert.match(page.innerHTML, /locks the portrait/);
-  assert.doesNotMatch(page.innerHTML, /% toward|28%/);
-  assert.deepEqual(JSON.parse(storage.get(statChangesKey))['avatar.stageProgress'], {value: 28, delta: 3});
+  assert.doesNotMatch(page.innerHTML, /% toward/);
 });

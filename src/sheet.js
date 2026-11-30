@@ -6,7 +6,7 @@ const tabs = { workouts: 261126, log: 1048944897, targets: 867416185 };
 const required = {
   coachingVideos: ['Exercise ID', 'Video URL', 'Title', 'Source'],
   motivation: ['URL', 'Type', 'Title', 'Active'],
-  avatar: ['Date', 'Strength', 'Size', 'Level', 'XP'],
+  avatar: ['Date'],
   avatarConfig: ['Key', 'Value'],
   avatarStandards: ['Exercise ID', 'Kind', 'Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite', 'Weight', 'In Strength'],
   workouts: ['Date', 'Order', 'Exercise', 'Block ID', 'Block Type'],
