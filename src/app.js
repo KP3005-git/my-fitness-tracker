@@ -1,4 +1,5 @@
 import { platePlan, plateSizes } from './plates.js';
+import { progressAvatar } from './progress-avatar.js';
 import {
   today,
   showDate,
@@ -734,6 +735,7 @@ function historyView() {
     '</select></label>';
   return (
     heading('Lift history', rows.length ? button('export-history', 'Export history', 'share', 'primary') : '') +
+    progressAvatar(history, today()) +
     coachMessage('TITAN · Progress review', coachText(!rows.length
       ? 'Log your first set, Kaelen, and I’ll start tracking your working weight and volume.'
       : 'I’m tracking your working weight and estimated volume for ' +
