@@ -148,7 +148,7 @@ Apply this formula for the daily row. The tracker uses the same calculation for 
 
 ### Daily quote and Motivation Media
 
-On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today displays the quote between set entries after a set is logged and saves it with the dated workout. A blank author credits TITAN. A blank quote cycles through the three fallback quotes across sets.
+On **Workouts** (gid `261126`), put the optional **Quote** and **Quote Author** on the first exercise row for each date. Enter plain text, with the author's name in its own cell. For example, enter “Give this set your full attention.” in Quote and “TITAN” in Quote Author. Leave both blank on subsequent rows. Today shows the daily quote once near the coach note and saves it with the dated workout for offline use. A blank author credits TITAN. Leave Quote blank to omit the daily card. After a set is logged, the space under that lift’s directive shows a line from the built-in between-sets pool when another set remains. The workout date determines the pool order, which stays stable across reloads.
 
 On **Motivation Media**, use one public post per row. Use the full post URL copied from the browser and these headers:
 

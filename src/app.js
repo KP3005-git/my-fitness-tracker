@@ -30,6 +30,7 @@ import {
 } from './sync.js';
 import { sheetFeed } from './sheet.js';
 import { mountMotivation } from './motivation.js';
+import { restIndex, setQuoteOrder } from './set-quotes.js';
 import { trainingPhoto } from './training-photo.js';
 import { createStatChanges } from './stat-changes.js';
 
@@ -334,6 +335,11 @@ function workoutView(indicator) {
     (program?.progressionRule
       ? '<p><strong>Progression</strong> · ' + esc(program.progressionRule) + '</p>'
       : ''), true);
+  const quote = program?.quote;
+  const dailyQuote = String(quote?.text ?? '').trim()
+    ? coachMessage('Daily quote', '<blockquote>' + esc(quote.text) + '</blockquote>' +
+      coachText(String(quote.author ?? '').trim() || 'TITAN'))
+    : '';
   const plan =
     '<section class="plan"><div class="section-head"><h2>Workout plan</h2></div>' +
     (!program
@@ -389,7 +395,14 @@ function workoutView(indicator) {
     : '';
   const chip = '<div class="progress-chip" aria-live="polite"></div>';
   const sync = syncLine(date, true);
-  return hero + chip + sync + directive + brief + '<div class="workout-layout">' + plan + rail + '</div>';
+  return hero + chip + sync + directive + dailyQuote + brief + '<div class="workout-layout">' + plan + rail + '</div>';
+}
+function setSlotCount(ex, log) {
+  return Math.min(1000, Math.max(
+    ex.sets || 1,
+    Number(log?.extraSets) || 0,
+    ...Object.keys(log?.slots || {}).map((n) => Number(n) + 1),
+  ));
 }
 function exerciseCard(ex, i, indicator) {
   const log = daySession().lifts.get(ex.key) || { slots: {} },
@@ -437,11 +450,6 @@ function exerciseCard(ex, i, indicator) {
     ['Goal', ex.goal || '—'],
     ['Swap', ex.swap || '—'],
   ].filter(([, v]) => v);
-  const visibleSlots = Math.max(
-    ex.sets || 1,
-    Number(log.extraSets) || 0,
-    ...Object.keys(log.slots).map((n) => Number(n) + 1),
-  );
   const fields = (field, slot, label, inputmode, value) => {
     const name = esc(ex.name + ' set ' + (slot + 1) + ' ' + label);
     const stepButton = (direction, symbol, verb) =>
@@ -464,7 +472,7 @@ function exerciseCard(ex, i, indicator) {
     stepButton(1, '+', 'Increase') +
     '</div></div>';
   };
-  const slots = Array.from({ length: Math.min(visibleSlots, 1000) }, (_, s) => s);
+  const slots = Array.from({ length: setSlotCount(ex, log) }, (_, s) => s);
   const rows = slots.map((s) => {
     const input = log.slots[s] || {};
     return (
@@ -515,6 +523,9 @@ function exerciseCard(ex, i, indicator) {
   return (
     '<article class="lift-card open">' +
     header + directive +
+    '<div class="set-quote-slot" aria-live="polite"><aside class="set-quote" hidden><img src="' +
+    esc(titanPhoto) + '" alt="" width="28" height="28"><div><small>Between sets · TITAN</small>' +
+    '<blockquote></blockquote></div></aside></div>' +
     '<div class="lift-body" id="lift-' +
     i +
     '"><div class="lift-details"><div class="prescription">' +
@@ -648,35 +659,15 @@ function checkinView() {
     '</div></section>'
   );
 }
-const setQuotes = [
-  'On the days the bar feels heavy, showing up still counts.',
-  'Leave one good rep in your memory. Come back and build on it.',
-  'Write down today’s weight. Someday it’ll be your warm-up.',
-];
-
-function showSetQuote(logger, row, quoteIndex) {
-  const previous = logger.querySelector('.set-quote');
-  if (!row) {
-    previous?.remove();
-    return;
-  }
-  if (previous && row.nextElementSibling === previous) return;
-  previous?.remove();
-  const quote = program?.quote;
-  const author = quote?.author || 'TITAN';
-  const byline = quote?.text && author !== 'TITAN' ? author + ' · Selected by TITAN' : 'TITAN';
-  row.insertAdjacentHTML('afterend',
-    '<aside class="set-quote"><img src="' + esc(titanPhoto) + '" alt="" width="28" height="28">' +
-    '<div><small>Between sets · ' + esc(byline) + '</small><blockquote>' +
-    esc(quote?.text || setQuotes[quoteIndex % setQuotes.length]) + '</blockquote></div></aside>');
-}
-
 function updateProgress() {
+  const drafts = daySession().lifts;
+  const restCounts = lifts.map((ex) => ex.sets == null ? Infinity : setSlotCount(ex, drafts.get(ex.key)) - 1);
+  const quotes = setQuoteOrder(date);
   let total = 0,
     done = 0,
     unspecified = false;
   for (const [i, e] of lifts.entries()) {
-    const draft = daySession().lifts.get(e.key) || { slots: {} },
+    const draft = drafts.get(e.key) || { slots: {} },
       uni = e.laterality === 'unilateral';
     const complete = Object.entries(draft.slots).filter(([, s]) =>
       uni ? numeric(s.right) !== null && numeric(s.left) !== null : numeric(s.reps) !== null,
@@ -697,7 +688,11 @@ function updateProgress() {
       const nextSet = slot + 1 < badges.length ? !logged.has(slot + 1) : e.sets == null;
       if (finished && nextSet) gap = slot;
     });
-    showSetQuote(logger, badges[gap]?.closest('.set-row'), i + gap);
+    const card = logger.closest('.lift-card').querySelector('.set-quote');
+    const text = gap < 0 ? '' : quotes[restIndex(restCounts, i, gap) % quotes.length];
+    const quote = card.querySelector('blockquote');
+    if (quote.textContent !== text) quote.textContent = text;
+    card.hidden = !text;
   }
   if (!$('#completed')) return;
   refreshSyncStatus();
