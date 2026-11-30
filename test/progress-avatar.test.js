@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { avatarStages, progressAvatar, selectAvatarStage } from '../src/progress-avatar.js';
 import { loadAvatarSheets } from '../src/avatar-sheet.js';
 
-test('five default portraits start at the configured Size thresholds', () => {
+test('five default portraits start at the configured progress thresholds', () => {
   const expected = ['lean', 'lean-built', 'built', 'built-king', 'king'];
   assert.equal(avatarStages.length, expected.length);
 
@@ -19,6 +19,29 @@ test('five default portraits start at the configured Size thresholds', () => {
   });
   assert.ok(selectAvatarStage(59.9).blend > 0.99);
   assert.equal(selectAvatarStage(100).current, avatarStages[4]);
+});
+
+test('History blends Strength and Size for the portrait and honors fresh stage overrides', () => {
+  const date = '2026-11-26';
+  const row = {date, strength:29, size:61, level:10, xp:50};
+  const display = (config, stage) => progressAvatar([], date, undefined, {rows:[{...row, stage}], config});
+  const defaultPortrait = display();
+  assert.match(defaultPortrait, /stage-built\.webp/);
+  assert.match(defaultPortrait, /stage-built-king\.webp[^>]*opacity:0\.25"/);
+  assert.match(defaultPortrait, /Strength · 29<progress value="29"/);
+  assert.match(defaultPortrait, /Size · 61<progress value="61"/);
+  assert.match(defaultPortrait, /Level 10/);
+  assert.match(defaultPortrait, /XP to next level · 50<progress value="50"/);
+
+  const config = {stageStrengthWeight: 3, stageSizeWeight: 1};
+  assert.match(display(config), /stage-lean-built\.webp/);
+  assert.match(display(config), /stage-built\.webp[^>]*opacity:0\.85"/);
+  assert.equal(display({stageStrengthWeight: -1, stageSizeWeight: Infinity}), defaultPortrait);
+  assert.equal(display({stageStrengthWeight: 0, stageSizeWeight: 0}), defaultPortrait);
+
+  const explicit = display(config, 'king');
+  assert.match(explicit, /stage-king\.webp/);
+  assert.doesNotMatch(explicit, /training-portrait-next/);
 });
 
 test('blending also works with the three original portraits and custom thresholds', () => {
@@ -46,7 +69,7 @@ test('sheet data is read by name, cached, and used as written until stale', asyn
   ].join('\n');
   const csv = {
     'Avatar': avatar,
-    'Avatar Config': 'Key,Value,Notes\nstaleDays,4,\nbodyweightLb,190,\nunknown,123,',
+    'Avatar Config': 'Key,Value,Notes\nstaleDays,4,\nbodyweightLb,190,\nstageStrengthWeight,3,\nstageSizeWeight,1,\nunknown,123,',
     'Avatar Standards': [
       'Exercise ID,Name,Kind,Beginner,Novice,Intermediate,Advanced,Elite,Weight,In Strength,Notes',
       'bench-press,Bench,barbell,100,150,200,250,300,1,Y,',
@@ -69,7 +92,7 @@ test('sheet data is read by name, cached, and used as written until stale', asyn
   });
   const feeds = await loadAvatarSheets();
   assert.deepEqual(requested.sort(), ['Avatar', 'Avatar Config', 'Avatar Standards']);
-  assert.deepEqual(feeds.config, {staleDays:4, bodyweightLb:190});
+  assert.deepEqual(feeds.config, {staleDays:4, bodyweightLb:190, stageStrengthWeight:3, stageSizeWeight:1});
   assert.equal(feeds.standards[1].weight, 0);
   const history = [{date:'2026-10-01', exerciseId:'bench-press', weightLb:165, reps:[8]}];
   const display = (date, data = feeds, entries = history) => progressAvatar(entries, date, undefined, data);
@@ -82,8 +105,6 @@ test('sheet data is read by name, cached, and used as written until stale', asyn
   assert.match(fresh, /&lt;strong&gt;Level reset&lt;\/strong&gt;/);
   assert.doesNotMatch(fresh, /training-portrait-next|stale/);
   assert.equal(display('2026-11-29'), fresh);
-  assert.match(display('2026-11-29', {...feeds, rows:feeds.rows.map(row => ({...row, stage:''}))}),
-    /stage-built-king\.webp[^>]*opacity:0\.25/);
 
   const stale = display('2026-12-01');
   assert.match(stale, /Sheet score is stale/);

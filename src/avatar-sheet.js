@@ -1,4 +1,5 @@
 import { numeric, validDate } from './model.js';
+import { stageWeightDefaults } from './progress-avatar.js';
 import { parseCSV, sheet } from './sheet.js';
 import { cached, remember } from './storage.js';
 import { rules } from './training-stats.js';
@@ -29,7 +30,7 @@ const shareKeys = ['strengthDailyLoss', 'sizeDailyLoss', 'volumeShare'];
 function avatarConfig(rows) {
   const config = {};
   for (const row of rows) {
-    if (!row || !Object.hasOwn(rules, row.Key)) continue;
+    if (!row || !(Object.hasOwn(rules, row.Key) || Object.hasOwn(stageWeightDefaults, row.Key))) continue;
     const {Key: key, Value: raw} = row;
     if (key === 'sex') {
       if (raw) config.sex = raw;
