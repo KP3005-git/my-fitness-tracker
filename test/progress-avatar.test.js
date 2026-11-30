@@ -21,10 +21,10 @@ test('five default portraits start at the configured progress thresholds', () =>
   assert.equal(selectAvatarStage(100).current, avatarStages[4]);
 });
 
-test('History blends Strength and Size for the portrait and honors fresh stage overrides', () => {
+test('Avatar shows progress between portrait stages from the weighted Strength and Size blend', () => {
   const date = '2026-11-26';
   const row = {date, strength:29, size:61, level:10, xp:50};
-  const display = (config, stage) => progressAvatar([], date, undefined, {rows:[{...row, stage}], config});
+  const display = (config, scores = row) => progressAvatar([], date, undefined, {rows:[scores], config});
   const defaultPortrait = display();
   assert.match(defaultPortrait, /stage-built\.webp/);
   assert.match(defaultPortrait, /stage-built-king\.webp[^>]*opacity:0\.25"/);
@@ -32,16 +32,20 @@ test('History blends Strength and Size for the portrait and honors fresh stage o
   assert.match(defaultPortrait, /Size · 61<progress value="61"/);
   assert.match(defaultPortrait, /Level 10/);
   assert.match(defaultPortrait, /XP to next level · 50<progress value="50"/);
+  assert.match(defaultPortrait, /Portrait stage <strong>Built<\/strong>/);
+  assert.match(defaultPortrait, /25% toward Built King/);
 
   const config = {stageStrengthWeight: 3, stageSizeWeight: 1};
   assert.match(display(config), /stage-lean-built\.webp/);
   assert.match(display(config), /stage-built\.webp[^>]*opacity:0\.85"/);
+  assert.match(display(config), /85% toward Built/);
   assert.equal(display({stageStrengthWeight: -1, stageSizeWeight: Infinity}), defaultPortrait);
   assert.equal(display({stageStrengthWeight: 0, stageSizeWeight: 0}), defaultPortrait);
 
-  const explicit = display(config, 'king');
-  assert.match(explicit, /stage-king\.webp/);
-  assert.doesNotMatch(explicit, /training-portrait-next/);
+  const finalPortrait = display(undefined, {...row, strength: 80, size: 90});
+  assert.match(finalPortrait, /stage-king\.webp/);
+  assert.match(finalPortrait, /Final portrait stage reached/);
+  assert.doesNotMatch(finalPortrait, /% toward/);
 });
 
 test('blending also works with the three original portraits and custom thresholds', () => {
@@ -102,8 +106,10 @@ test('sheet data is read by name, cached, and used as written until stale', asyn
   assert.match(fresh, /Level 17/);
   assert.match(fresh, /XP to next level · 74<progress value="73.5"/);
   assert.match(fresh, /stage-king\.webp/);
+  assert.match(fresh, /Portrait stage <strong>King<\/strong>/);
+  assert.match(fresh, /The Avatar sheet locks the portrait to this stage/);
   assert.match(fresh, /&lt;strong&gt;Level reset&lt;\/strong&gt;/);
-  assert.doesNotMatch(fresh, /training-portrait-next|stale/);
+  assert.doesNotMatch(fresh, /training-portrait-next|stale|% toward/);
   assert.equal(display('2026-11-29'), fresh);
 
   const stale = display('2026-12-01');
@@ -127,6 +133,7 @@ test('sheet data is read by name, cached, and used as written until stale', asyn
   assert.deepEqual(missing, {rows:[], config:null, standards:null});
   assert.equal(display('2026-10-01', missing), progressAvatar(history, '2026-10-01'));
   assert.match(display('2026-10-01', missing), /Strength · 30/);
+  assert.match(display('2026-10-01', missing), /Strength uses a default bodyweight of 210 lb/);
   assert.match(display('2026-10-01', {...missing, deviceBodyweightLb:190}), /Strength · 40/);
   assert.match(display('2026-10-01', {...missing, config:{bodyweightLb:210}, deviceBodyweightLb:190}), /Strength · 30/);
   assert.match(display('2026-10-01', missing, []), /Log your first set/);

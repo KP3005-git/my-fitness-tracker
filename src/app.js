@@ -1,5 +1,5 @@
 import { platePlan, plateSizes } from './plates.js';
-import { progressAvatar } from './progress-avatar.js';
+import { avatarSummary, progressAvatar } from './progress-avatar.js';
 import { loadAvatarSheets } from './avatar-sheet.js';
 import {
   today,
@@ -74,8 +74,11 @@ let activeTimer = null,
   toastTimeout;
 const knownDemos = new Set(demoFiles);
 
-const route = () =>
-  ['history', 'targets', 'motivation', 'attribution'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+const navPages = ['today', 'history', 'avatar', 'targets', 'motivation'];
+function route() {
+  const page = location.hash.slice(1);
+  return page === 'attribution' || navPages.includes(page) ? page : 'today';
+}
 const daySession = (d = date) => sessions?.get(d) || { lifts: new Map(), check: {}, soreness: new Map() };
 const splitAt = (d) =>
   (d === date && program?.split) ||
@@ -238,7 +241,7 @@ function setupNavigation() {
 }
 
 function renderNav() {
-  $('#nav').innerHTML = ['today', 'history', 'targets', 'motivation']
+  $('#nav').innerHTML = navPages
     .map(
       (k) =>
         '<a title="' + k[0].toUpperCase() + k.slice(1) + '" href="#' +
@@ -258,21 +261,24 @@ function render() {
   renderNav();
   displayBanners();
   if (!ready) return;
-  if (route() === 'motivation' && $('#page .motivation')) return;
+  const page = route();
+  if (page === 'motivation' && $('#page .motivation')) return;
   $('#page').innerHTML =
-    route() === 'history'
+    page === 'history'
       ? historyView()
-      : route() === 'targets'
-        ? targetsView()
-        : route() === 'attribution'
-          ? creditsView()
-          : route() === 'motivation' ? '<article class="motivation"></article>' : workoutView();
-  if (route() === 'motivation') mountMotivation($('#page .motivation'));
+      : page === 'avatar'
+        ? renderAvatar(progressAvatar)
+        : page === 'targets'
+          ? targetsView()
+          : page === 'attribution'
+            ? creditsView()
+            : page === 'motivation' ? '<article class="motivation"></article>' : workoutView();
+  if (page === 'motivation') mountMotivation($('#page .motivation'));
   document.title =
-    { today: 'Workout', history: 'History', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[route()] +
+    { today: 'Workout', history: 'History', avatar: 'Avatar', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[page] +
     ' · My Fitness Tracker';
-  if (route() === 'history') requestAnimationFrame(drawCharts);
-  if (route() === 'today') updateProgress();
+  if (page === 'history') requestAnimationFrame(drawCharts);
+  if (page === 'today') updateProgress();
 }
 function demoInfo(ex) {
   return movementFor(ex, feed.exercises, demoMap, knownDemos);
@@ -726,8 +732,11 @@ function latestBodyweight(asOf) {
   }
   return bodyweightLb;
 }
-function historyView() {
+function renderAvatar(view) {
   const asOf = today();
+  return view(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)});
+}
+function historyView() {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));
   if (!choices.has(selectedLift)) selectedLift = history.at(-1)?.exerciseId || '';
   const rows = history.filter((e) => e.exerciseId === selectedLift).toReversed();
@@ -753,7 +762,7 @@ function historyView() {
     '</select></label>';
   return (
     heading('Lift history', rows.length ? button('export-history', 'Export history', 'share', 'primary') : '') +
-    progressAvatar(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)}) +
+    renderAvatar(avatarSummary) +
     coachMessage('TITAN · Progress review', coachText(!rows.length
       ? 'Log your first set, Kaelen, and I’ll start tracking your working weight and volume.'
       : 'I’m tracking your working weight and estimated volume for ' +

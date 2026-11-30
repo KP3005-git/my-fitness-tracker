@@ -1747,7 +1747,16 @@ dialog {
     background: linear-gradient(135deg, #252b39ed, #12151eea);
     backdrop-filter: blur(20px); transition: transform .25s ease;
   }
-  .appbar nav a { flex: 1; flex-direction: column; gap: 1px; justify-content: center; min-height: 46px; font-size: .77rem; }
+  .appbar nav a {
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    justify-content: center;
+    min-width: min-content;
+    min-height: 46px;
+    padding: 0 2px;
+    font-size: .72rem;
+  }
   .dock-hidden .appbar nav:not(:has(:focus-visible)) { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom))); }
 }
 @media (prefers-reduced-motion: reduce) { .appbar nav { transition: none; } }
@@ -1849,15 +1858,29 @@ dialog {
 .set-quote small { color: var(--muted); }
 .set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }
 
-.training-profile {
+.training-profile,
+.training-summary,
+.training-empty {
   --portrait-gold: #e7bf71;
+  background: linear-gradient(115deg, #061634, #0b101b 65%, #0a0d13);
+}
+.training-profile {
   --portrait-fill: linear-gradient(90deg, #ab782f, var(--portrait-gold));
   display: grid;
-  grid-template-columns: min(52%, 174px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(.65rem, 3.6vw, 1.5rem);
-  padding: clamp(.75rem, 3.8vw, 1.25rem);
-  background: linear-gradient(115deg, #061634, #0b101b 65%, #0a0d13);
+  gap: clamp(1rem, 4vw, 2.5rem);
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(.85rem, 3vw, 1.75rem);
+  border-color: #e7bf7140;
+  border-radius: 24px;
+}
+@media (max-width: 700px) {
+  .training-profile {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+  }
 }
 .training-portrait {
   position: relative;
@@ -1867,13 +1890,16 @@ dialog {
 }
 .training-portrait img { display: block; width: 100%; height: auto; }
 .training-portrait-next { position: absolute; inset: 0; }
-.training-profile h2 {
+.training-profile h1,
+.training-summary-title {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .35rem .5rem;
-  margin: 0 0 .85rem;
-  font-size: clamp(1.25rem, 5.1vw, 1.65rem);
+}
+.training-profile h1 {
+  margin: 0 0 1.2rem;
+  font: 700 clamp(2rem, 5vw, 3rem)/1.1 var(--display);
 }
 .training-level {
   padding: .27em .55em;
@@ -1884,8 +1910,16 @@ dialog {
   font-weight: 650;
   white-space: nowrap;
 }
-.training-profile label { display: block; margin-top: .72rem; font-size: .82rem; }
+.training-profile label { display: block; margin-top: .9rem; font-size: .9rem; }
 .training-profile small { display: block; margin-top: .65rem; }
+.training-stage {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e7bf7140;
+}
+.training-stage h2 { font-size: 1rem; }
+.training-stage h2 strong { margin-left: .35rem; color: var(--portrait-gold); }
+.training-stage p { margin-top: .5rem; color: var(--muted); }
 .training-profile progress {
   appearance: none;
   display: block;
@@ -1901,10 +1935,26 @@ dialog {
 .training-profile progress::-webkit-progress-bar { background: #25334d; }
 .training-profile progress::-webkit-progress-value { border-radius: inherit; background: var(--portrait-fill); }
 .training-profile progress::-moz-progress-bar { border-radius: inherit; background: var(--portrait-fill); }
+.training-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: 14px;
+  padding: .75rem .9rem;
+  border-color: #e7bf7140;
+  border-radius: 14px;
+  text-decoration: none;
+}
+.training-summary:hover { border-color: var(--portrait-gold); }
+.training-summary .icon,
+.training-summary-action { color: var(--portrait-gold); }
+.training-summary-action { font-size: .82rem; font-weight: 650; text-decoration: underline; }
+.training-empty p { margin-top: .6rem; }
 @media (prefers-reduced-motion: no-preference) {
   .training-portrait { animation: portrait-glow 4s ease-in-out infinite alternate; }
   @keyframes portrait-glow {
-    from { box-shadow: 0 0 12px #3157cd1a; }
-    to { box-shadow: 0 0 18px #3157cd55; }
+    from { box-shadow: 0 0 10px #e7bf7114; }
+    to { box-shadow: 0 0 22px #e7bf7138; }
   }
 }
