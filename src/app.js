@@ -1,5 +1,6 @@
 import { platePlan, plateSizes } from './plates.js';
 import { progressAvatar } from './progress-avatar.js';
+import { loadAvatarSheets } from './avatar-sheet.js';
 import {
   today,
   showDate,
@@ -124,6 +125,7 @@ function setupProgram(reset) {
 async function loadDay(reset = true) {
   const token = ++serial,
     d = date;
+  const avatarSheets = loadAvatarSheets();
   const specs = [
     ['workout', 'data/workouts/' + d + '.json'],
     ['exercises', 'data/exercises.json'],
@@ -134,8 +136,11 @@ async function loadDay(reset = true) {
   ];
   const results = await Promise.all(specs.map(([k, p]) => fetchFeed(k, p, d)));
   if (token !== serial) return;
-  const [plans, log, targets] = await Promise.all(['workouts','log','targets'].map(kind =>
-    sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind])));
+  const [[plans, log, targets], avatar] = await Promise.all([
+    Promise.all(['workouts','log','targets'].map(kind =>
+      sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind]))),
+    avatarSheets,
+  ]);
   if (token !== serial) return;
   const sheetDate = Object.keys(plans?.data || {}).sort().at(-1);
   const repoDate = (results[5].data?.dates || []).filter(v => v !== sampleDate).sort().at(-1);
@@ -160,6 +165,7 @@ async function loadDay(reset = true) {
   const apply = () => {
     if (token !== serial) return;
     feed = Object.fromEntries(specs.map(([k], i) => [k, results[i].data]));
+    feed.avatar = avatar;
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
     latest = validDate(latestDate) ? {date:latestDate,label:
       latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
@@ -709,7 +715,19 @@ function flags(e) {
   ].filter(Boolean);
   return labels.map((s) => '<span class="flag">' + esc(s) + '</span>').join('');
 }
+function latestBodyweight(asOf) {
+  let latest = '', bodyweightLb;
+  for (const [checkDate, session] of sessions) {
+    const weight = numeric(session.check.bodyweightLb);
+    if (weight > 0 && validDate(checkDate) && checkDate <= asOf && checkDate > latest) {
+      latest = checkDate;
+      bodyweightLb = weight;
+    }
+  }
+  return bodyweightLb;
+}
 function historyView() {
+  const asOf = today();
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));
   if (!choices.has(selectedLift)) selectedLift = history.at(-1)?.exerciseId || '';
   const rows = history.filter((e) => e.exerciseId === selectedLift).toReversed();
@@ -735,7 +753,7 @@ function historyView() {
     '</select></label>';
   return (
     heading('Lift history', rows.length ? button('export-history', 'Export history', 'share', 'primary') : '') +
-    progressAvatar(history, today()) +
+    progressAvatar(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)}) +
     coachMessage('TITAN · Progress review', coachText(!rows.length
       ? 'Log your first set, Kaelen, and I’ll start tracking your working weight and volume.'
       : 'I’m tracking your working weight and estimated volume for ' +

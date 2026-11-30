@@ -1885,6 +1885,7 @@ dialog {
   white-space: nowrap;
 }
 .training-profile label { display: block; margin-top: .72rem; font-size: .82rem; }
+.training-profile small { display: block; margin-top: .65rem; }
 .training-profile progress {
   appearance: none;
   display: block;
