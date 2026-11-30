@@ -1848,3 +1848,13 @@ dialog {
 .set-quote img { flex: none; border-radius: 50%; object-fit: cover; }
 .set-quote small { color: var(--muted); }
 .set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }
+
+.training-profile { display: grid; grid-template-columns: minmax(65px, 26%) 1fr; align-items: center; gap: 1rem; }
+.training-profile svg { width: 100%; max-height: 155px; }
+.training-profile h2 { margin: 0 0 .5rem; }
+.training-profile label { display: block; margin-top: .4rem; font-size: .82rem; }
+.training-profile progress { display: block; width: 100%; height: .45rem; accent-color: #438cf5; }
+@media (prefers-reduced-motion: no-preference) {
+  .idle-athlete { animation: athlete-breathe 3s ease-in-out infinite alternate; }
+  @keyframes athlete-breathe { to { transform: translateY(-1.5px); } }
+}
