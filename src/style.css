@@ -961,7 +961,7 @@ textarea {
   color: var(--accent);
   margin-top: 16px;
 }
-.target-load span,
+.target-load .target-unit,
 .session-reps small {
   font: 500 1rem var(--body);
   color: var(--muted);
@@ -1949,7 +1949,16 @@ dialog {
 .training-summary:hover { border-color: var(--portrait-gold); }
 .training-summary .icon,
 .training-summary-action { color: var(--portrait-gold); }
+.training-summary small { display: block; }
 .training-summary-action { font-size: .82rem; font-weight: 650; text-decoration: underline; }
+.stat-change {
+  display: inline-block;
+  font: 650 .82rem/1.3 var(--body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-up { color: #86efac; }
+.stat-down { color: #fda4af; }
 .training-empty p { margin-top: .6rem; }
 @media (prefers-reduced-motion: no-preference) {
   .training-portrait { animation: portrait-glow 4s ease-in-out infinite alternate; }

@@ -49,12 +49,21 @@ function avatarProfile(history, date, stages,
   return {stats, portrait, override, stale, notes: sheetScore?.notes, defaultBodyweight: !sheetScore && bodyweightLb == null};
 }
 
-const levelBadge = level => `<span class="training-level">Level ${level}</span>`;
+const levelBadge = (level, indicator) => `<span class="training-level">Level ${level}</span>${indicator('avatar.level', level)}`;
 const stageName = stage => stage.id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
-const bar = (name, value) => '<label>' + name + ' · ' + Math.round(value) +
+const score = (value, key, indicator) => {
+  const rounded = Math.round(value);
+  return rounded + indicator('avatar.' + key, rounded);
+};
+const bar = (name, value, key, indicator) => '<label>' + name + ' · ' + score(value, key, indicator) +
   '<progress value="' + value + '" max="100"></progress></label>';
+const stageProgressText = ({next, blend}, indicator) => {
+  const percent = Math.min(99, Math.round(blend * 100));
+  return `${percent}%${indicator('avatar.stageProgress', percent)} toward ${stageName(next)}`;
+};
+const noIndicator = () => '';
 
-export function progressAvatar(history, date, stages = avatarStages, options) {
+export function progressAvatar(history, date, stages = avatarStages, options, indicator = noIndicator) {
   const {stats, portrait, override, stale, notes, defaultBodyweight} = avatarProfile(history, date, stages, options);
   const staleNote = stale ? '<small>Sheet score is stale.</small>' : '';
   if (!stats) return '<section class="panel training-empty"><h1>Avatar</h1><p>Log your first set to reveal your training avatar.</p>' +
@@ -65,7 +74,7 @@ export function progressAvatar(history, date, stages = avatarStages, options) {
     : '';
   const weightNote = defaultBodyweight ? '<small>Strength uses a default bodyweight of 210 lb.</small>' : '';
   const stageProgress = override ? '<p>The Avatar sheet locks the portrait to this stage.</p>'
-    : next ? `<label>${Math.min(99, Math.round(blend * 100))}% toward ${stageName(next)}
+    : next ? `<label>${stageProgressText(portrait, indicator)}
         <progress value="${blend}" max="1"></progress></label>`
       : '<p>Final portrait stage reached.</p>';
   return `<section class="panel training-profile">
@@ -74,10 +83,10 @@ export function progressAvatar(history, date, stages = avatarStages, options) {
       ${blend > 0 ? `<img class="training-portrait-next" src="./${next.image}" width="864" height="1152" alt="" style="opacity:${blend}">` : ''}
     </div>
     <div class="training-details">
-      <h1>Kaelen ${levelBadge(stats.level)}</h1>
-      ${bar('XP to next level', stats.xp)}
-      ${bar('Strength', stats.strength)}
-      ${bar('Size', stats.size)}
+      <h1>Kaelen ${levelBadge(stats.level, indicator)}</h1>
+      ${bar('XP to next level', stats.xp, 'xp', indicator)}
+      ${bar('Strength', stats.strength, 'strength', indicator)}
+      ${bar('Size', stats.size, 'size', indicator)}
       <section class="training-stage">
         <h2>Portrait stage <strong>${stageName(current)}</strong></h2>
         ${stageProgress}
@@ -87,13 +96,15 @@ export function progressAvatar(history, date, stages = avatarStages, options) {
   </section>`;
 }
 
-export function avatarSummary(history, date, stages = avatarStages, options) {
-  const {stats} = avatarProfile(history, date, stages, options);
+export function avatarSummary(history, date, stages = avatarStages, options, indicator = noIndicator) {
+  const {stats, portrait} = avatarProfile(history, date, stages, options);
+  const progress = portrait?.next ? ' · ' + stageProgressText(portrait, indicator) : '';
   return `<a class="panel training-summary" href="#avatar">
     ${icon('avatar')}
     <div>
-      <div class="training-summary-title"><strong>Kaelen</strong> ${stats ? levelBadge(stats.level) : ''}</div>
-      ${stats ? `<small>Strength ${Math.round(stats.strength)} · Size ${Math.round(stats.size)}</small>` : ''}
+      <div class="training-summary-title"><strong>Kaelen</strong> ${stats ? levelBadge(stats.level, indicator) : ''}</div>
+      ${stats ? `<small>Strength ${score(stats.strength, 'strength', indicator)} · Size ${score(stats.size, 'size', indicator)}</small>
+      <small>XP ${score(stats.xp, 'xp', indicator)}${progress}</small>` : ''}
     </div>
     <span class="training-summary-action">View avatar</span>
   </a>`;

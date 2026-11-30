@@ -31,6 +31,7 @@ import {
 import { sheetFeed } from './sheet.js';
 import { mountMotivation } from './motivation.js';
 import { trainingPhoto } from './training-photo.js';
+import { createStatChanges } from './stat-changes.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
@@ -73,6 +74,7 @@ let activeTimer = null,
   tick,
   toastTimeout;
 const knownDemos = new Set(demoFiles);
+const startStatDisplay = createStatChanges();
 
 const navPages = ['today', 'history', 'avatar', 'targets', 'motivation'];
 function route() {
@@ -263,16 +265,18 @@ function render() {
   if (!ready) return;
   const page = route();
   if (page === 'motivation' && $('#page .motivation')) return;
+  const {indicator, save} = startStatDisplay();
   $('#page').innerHTML =
     page === 'history'
-      ? historyView()
+      ? historyView(indicator)
       : page === 'avatar'
-        ? renderAvatar(progressAvatar)
+        ? renderAvatar(progressAvatar, indicator)
         : page === 'targets'
-          ? targetsView()
+          ? targetsView(indicator)
           : page === 'attribution'
             ? creditsView()
-            : page === 'motivation' ? '<article class="motivation"></article>' : workoutView();
+            : page === 'motivation' ? '<article class="motivation"></article>' : workoutView(indicator);
+  if (!document.hidden) save();
   if (page === 'motivation') mountMotivation($('#page .motivation'));
   document.title =
     { today: 'Workout', history: 'History', avatar: 'Avatar', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[page] +
@@ -304,7 +308,7 @@ function coachText(message) {
   return '<p>' + esc(message) + '</p>';
 }
 
-function workoutView() {
+function workoutView(indicator) {
   const heading = program?.title || (lifts.length ? 'Saved workout' : 'Rest day');
   const photo = trainingPhoto(program, lifts);
   const hero =
@@ -354,7 +358,7 @@ function workoutView() {
               (b.restSec != null ? '<span>' + clockText(b.restSec) + ' rest</span>' : '') +
               '</div>'
             : '') +
-          b.items.map((ex) => exerciseCard(ex, lifts.indexOf(ex))).join('') +
+          b.items.map((ex) => exerciseCard(ex, lifts.indexOf(ex), indicator)).join('') +
           (b.group ? '</section>' : ''),
       )
       .join('') +
@@ -387,7 +391,7 @@ function workoutView() {
   const sync = syncLine(date, true);
   return hero + chip + sync + directive + brief + '<div class="workout-layout">' + plan + rail + '</div>';
 }
-function exerciseCard(ex, i) {
+function exerciseCard(ex, i, indicator) {
   const log = daySession().lifts.get(ex.key) || { slots: {} },
     on = expanded.has(ex.key),
     uni = ex.laterality === 'unilateral',
@@ -398,6 +402,7 @@ function exerciseCard(ex, i) {
     range(ex) + ' reps',
     ex.weightLb == null ? 'Choose load' : ex.weightLb + ' lb',
   ];
+  const loadChange = indicator('today.weight:' + JSON.stringify([date, ex.key]), ex.weightLb);
   const header =
     '<button ' +
     attrs('toggle', 'data-i="' + i + '" aria-expanded="' + on + '" aria-controls="lift-' + i + '"') +
@@ -406,7 +411,7 @@ function exerciseCard(ex, i) {
     '</span><span class="lift-name"><strong>' +
     esc(ex.name) +
     '</strong><span>' +
-    esc(tags.join('  ·  ')) +
+    esc(tags.join('  ·  ')) + loadChange +
     '</span></span><span class="chev">' +
     icon(on ? 'up' : 'down') +
     '</span></button>';
@@ -732,19 +737,20 @@ function latestBodyweight(asOf) {
   }
   return bodyweightLb;
 }
-function renderAvatar(view) {
+function renderAvatar(view, indicator) {
   const asOf = today();
-  return view(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)});
+  return view(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)}, indicator);
 }
-function historyView() {
+function historyView(indicator) {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));
   if (!choices.has(selectedLift)) selectedLift = history.at(-1)?.exerciseId || '';
   const rows = history.filter((e) => e.exerciseId === selectedLift).toReversed();
   const latestLoad = rows[0] ? peak(rows[0]) : null;
   const priorSession = rows.find((row) => row.date < rows[0].date && peak(row) != null);
   const priorLoad = priorSession ? peak(priorSession) : null;
-  const loadUpdate = latestLoad == null ? '' : 'Last session, your heaviest set was ' + latestLoad + ' lb' +
-    (priorLoad != null && latestLoad > priorLoad ? ', up from ' + priorLoad + ' lb in your previous logged session.' : '.');
+  const loadUpdate = latestLoad == null ? '' : 'Last session, your heaviest set was ' + esc(latestLoad) + ' lb' +
+    indicator('history.latestWeight:' + selectedLift, latestLoad) +
+    esc(priorLoad != null && latestLoad > priorLoad ? ', up from ' + priorLoad + ' lb in your previous logged session.' : '.');
   const select =
     '<label class="filter">Exercise<select id="lift-filter">' +
     [...choices]
@@ -762,12 +768,12 @@ function historyView() {
     '</select></label>';
   return (
     heading('Lift history', rows.length ? button('export-history', 'Export history', 'share', 'primary') : '') +
-    renderAvatar(avatarSummary) +
+    renderAvatar(avatarSummary, indicator) +
     coachMessage('TITAN · Progress review', coachText(!rows.length
       ? 'Log your first set, Kaelen, and I’ll start tracking your working weight and volume.'
       : 'I’m tracking your working weight and estimated volume for ' +
         choices.get(selectedLift) + ' across ' + rows.length + (rows.length === 1 ? ' session.' : ' sessions.')) +
-      (loadUpdate ? coachText(loadUpdate) : '')) +
+      (loadUpdate ? '<p>' + loadUpdate + '</p>' : '')) +
     (!rows.length
       ? '<section class="panel empty"><h2>No logged lifts yet</h2><p>Your first logged set will appear here.</p>' +
         button('open-today', 'Open today’s workout', 'today', 'primary') + '</section>'
@@ -917,7 +923,42 @@ function drawCharts() {
     }
   }
 }
-function targetsView() {
+function targetPrescription(text, pattern, key, indicator) {
+  const match = pattern.exec(text);
+  if (!match) return esc(text);
+  const [, prefix, first, separator, last, suffix] = match;
+  const side = prefix.trim().toLowerCase();
+  const valueKey = side ? key + '.' + side : key;
+  const firstChange = indicator(valueKey, Number(first));
+  if (last === undefined) return esc(text) + firstChange;
+  const lastChange = indicator(valueKey + '.max', Number(last));
+  const joiner = firstChange || lastChange ? ' ' + separator.trim() + ' ' : separator;
+  return esc(prefix + first) + firstChange + esc(joiner + last) + lastChange + esc(suffix);
+}
+
+const targetWeightPattern = /^(\s*(?:(?:right|left)\s+)?)(\d+(?:\.\d+)?)(?:(\s*[-–—]\s*)(\d+(?:\.\d+)?))?(\s*lb\b.*|\s*)$/i;
+const targetRepsPattern = /^(\s*)(\d+)(?:(\s*[-–—]\s*)(\d+))?(\s*(?:each (?:arm|side|leg))?\s*)$/i;
+
+function targetReps(text, exerciseId, indicator) {
+  const sides = /^(\d+)(\s+right;\s*left\s+)(\d+)(\s*[x×]\s*)(.+)$/i.exec(text);
+  if (!sides) return targetPrescription(text, targetRepsPattern, 'targets.reps:' + exerciseId, indicator);
+  const [, right, sideLabel, sets, times, left] = sides;
+  return right + indicator('targets.rightReps:' + exerciseId, Number(right)) + esc(sideLabel) +
+    sets + indicator('targets.leftSets:' + exerciseId, Number(sets)) + esc(times) +
+    targetPrescription(left, targetRepsPattern, 'targets.leftReps:' + exerciseId, indicator);
+}
+
+function targetRecordedLoad(last, exerciseId, indicator) {
+  const text = weightText(last);
+  const loads = text.split('/');
+  if (loads.length === 1) {
+    return esc(text) + ' lb' + indicator('targets.lastWeight:' + exerciseId, numeric(text));
+  }
+  return loads.map((load, index) => esc(load) +
+    indicator('targets.lastSetWeight:' + JSON.stringify([exerciseId, index + 1]), numeric(load))).join('/') + ' lb';
+}
+
+function targetsView(indicator) {
   const targets = feed.targets?.targets || [];
   return (
     heading('Next targets') +
@@ -931,23 +972,28 @@ function targetsView() {
     targets
       .map((t) => {
         const last = history.findLast((e) => e.exerciseId === t.exerciseId);
+        const weightKey = 'targets.weight:' + t.exerciseId;
+        const weight = t.nextWeightText
+          ? targetPrescription(t.nextWeightText, targetWeightPattern, weightKey, indicator)
+          : esc(t.nextWeightLb ?? '—') + ' <span class="target-unit">lb</span>' + indicator(weightKey, t.nextWeightLb);
+        const reps = targetReps(String(t.targetReps ?? '—'), t.exerciseId, indicator);
         return (
           '<article class="panel target">' +
           title(t.name || t.exerciseId, 'targets') +
           '<div class="target-load">' +
-          (t.nextWeightText ? esc(t.nextWeightText) : esc(t.nextWeightLb ?? '—') + ' <span>lb</span>') +
+          weight +
           '</div><strong>' +
           esc(t.targetSets ?? '—') +
+          indicator('targets.sets:' + t.exerciseId, t.targetSets) +
           ' × ' +
-          esc(t.targetReps ?? '—') +
+          reps +
           ' reps</strong>' +
           (t.rule ? coachMessage('TITAN · Next step', coachText(t.rule)) : '') +
           (last
             ? '<small>Last logged · ' +
               esc(shortDate(last.date)) +
               ' · ' +
-              esc(weightText(last)) +
-              ' lb · ' +
+              targetRecordedLoad(last, t.exerciseId, indicator) + ' · ' +
               esc(repText(last)) +
               '</small>'
             : '') +

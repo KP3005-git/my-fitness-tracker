@@ -2,6 +2,8 @@
 
 A mobile workout log for TITAN’s programming. Open Today at the rack, enter reps, and tap Rest. Each input saves on the device. History combines TITAN’s accepted records with your local sets and links to Kaelen’s full profile on Avatar. Next Targets shows TITAN’s current prescription and your latest logged performance.
 
+Stat arrows show the change since the last value displayed on this device. They cover the Avatar and History profile scores, working weights, latest recorded loads, and numeric Next Targets. The first display sets the baseline. Each arrow stays visible until that stat changes again.
+
 ## Run locally
 
 Install Node.js 22 or newer with npm. From this folder run:
