@@ -23,6 +23,7 @@ import {
 } from './model.js';
 import { fieldKey, save, openStore, readSessions, fetchFeed } from './storage.js';
 import { movementFor } from './movement.js';
+import { coachingVideoFor, loadCoachingVideos, watchFormButton } from './coaching-videos.js';
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
 import {
@@ -142,10 +143,11 @@ async function loadDay(reset = true) {
   ];
   const results = await Promise.all(specs.map(([k, p]) => fetchFeed(k, p, d)));
   if (token !== serial) return;
-  const [[plans, log, targets], avatar] = await Promise.all([
+  const [[plans, log, targets], avatar, coachingVideos] = await Promise.all([
     Promise.all(['workouts','log','targets'].map(kind =>
       sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind]))),
     avatarSheets,
+    loadCoachingVideos(results[1].data || {}),
   ]);
   if (token !== serial) return;
   const sheetDate = Object.keys(plans?.data || {}).sort().at(-1);
@@ -172,6 +174,7 @@ async function loadDay(reset = true) {
     if (token !== serial) return;
     feed = Object.fromEntries(specs.map(([k], i) => [k, results[i].data]));
     feed.avatar = avatar;
+    feed.coachingVideos = coachingVideos;
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
     latest = validDate(latestDate) ? {date:latestDate,label:
       latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
@@ -557,12 +560,13 @@ function exerciseCard(ex, i, indicator) {
         : '') +
     '</div><div class="logger"><div class="logger-head"><div><h3>Set log</h3><span class="save-status" data-save="' +
     i +
-    '"></span></div>' +
+    '"></span></div><div class="lift-media-actions">' +
     '<button type="button" class="secondary movement-btn" data-action="demo" data-i="' + i +
       '" aria-label="View movement for ' + esc(ex.name) + '"><img loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" src="' +
       esc(movement.src) + '" data-fallback="' + movement.fallback + '"><span>' +
       (movement.src === movement.fallback ? 'Demo pending' : 'Movement') + '</span></button>' +
-    '</div><div class="set-labels' +
+    watchFormButton(ex, feed.exercises, feed.coachingVideos, i) +
+    '</div></div><div class="set-labels' +
     gridClass +
     '"><span>Set</span><span>Load (lb)</span>' +
     (uni ? '<span>Right</span><span>Left</span>' : '<span>Reps</span>') +
@@ -1120,6 +1124,23 @@ function demoDialog(ex) {
       '</p><a href="#attribution" data-action="credits">Attribution</a>',
   );
 }
+function coachingVideoDialog(ex) {
+  const video = coachingVideoFor(ex, feed.exercises, feed.coachingVideos);
+  if (!video) return;
+  const title = video.title || 'Watch form for ' + ex.name;
+  const player = document.createElement('iframe');
+  player.className = 'coaching-player';
+  player.title = title;
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.allow = 'encrypted-media; fullscreen; picture-in-picture';
+  player.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?playsinline=1';
+  dialog(title, '<a class="coaching-link" target="_blank" rel="noopener" href="' +
+    esc(video.url) + '">Open on YouTube</a>');
+  // Cross-origin player failures can look like successful iframe loads.
+  // Keep the original link available even when the embedded player is blocked.
+  if (navigator.onLine) $('.coaching-link').before(player);
+  $('#dialog').addEventListener('close', () => player.remove(), {once:true});
+}
 function localExport(d, allHistory) {
   const s = daySession(d),
     onDate = history.filter((e) => e.date === d);
@@ -1398,6 +1419,9 @@ document.addEventListener('click', async (e) => {
         break;
       case 'demo':
         demoDialog(ex);
+        break;
+      case 'watch-form':
+        coachingVideoDialog(ex);
         break;
       case 'abs-demo': {
         const a = program.abs.items[i];

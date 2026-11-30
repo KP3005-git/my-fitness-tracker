@@ -6,11 +6,7 @@ const dumbbellPresses = new Set([
   'seated-dumbbell-shoulder-press',
 ]);
 
-export function movementFor(ex, catalog, mapping, files) {
-  const fallback = ex.laterality === 'unilateral' ? 'demos/placeholders/dumbbell.gif' : 'demos/placeholders/plates.gif';
-  const override = ex.demoOverride?.trim() || '';
-  const entry = key => Object.hasOwn(mapping,key) ? mapping[key] : null;
-  const local = override.replace(/^\.?\/(?=demos\/)/,'');
+export function movementExerciseId(ex, catalog) {
   const named = lookup({name:ex.name},catalog).id;
   const exercises = catalog?.exercises || {};
   let id = Object.hasOwn(exercises,named) ? named : ex.exerciseId;
@@ -19,15 +15,23 @@ export function movementFor(ex, catalog, mapping, files) {
     const given = exercises[ex.exerciseId];
     const incompatible = ex.exerciseId === 'iso-lateral-shoulder-press' ||
       /\b(machine|hammer strength|barbell)\b/.test(normalize(ex.exerciseId + ' ' + given.name));
-    // Correct the demo only. The sheet ID still identifies the logged exercise.
+    // Correct the media match only. The sheet ID still identifies the logged exercise.
     id = incompatible ? named : ex.exerciseId;
   }
+  return id;
+}
+
+export function movementFor(ex, catalog, mapping, files) {
+  const fallback = ex.laterality === 'unilateral' ? 'demos/placeholders/dumbbell.gif' : 'demos/placeholders/plates.gif';
+  const override = ex.demoOverride?.trim() || '';
+  const entry = key => Object.hasOwn(mapping,key) ? mapping[key] : null;
+  const local = override.replace(/^\.?\/(?=demos\/)/,'');
   let matched = entry(override);
   if (!matched && files.has(local)) matched = Object.values(mapping).find(item => item.src === local) || {src:local};
   if (!matched && /^https:\/\//i.test(override)) {
     try { matched = {src:new URL(override).href,credit:'TITAN sheet override'}; } catch {}
   }
-  matched ??= entry(id);
+  matched ??= entry(movementExerciseId(ex, catalog));
   return {src:matched?.src || fallback, fallback,
     caption: matched ? [matched.credit,matched.license].filter(Boolean).join(' · ') || 'TITAN demo override.' :
       'Equipment placeholder · Demo pending.'};
