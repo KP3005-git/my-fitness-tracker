@@ -2,14 +2,14 @@ const scope = self.registration.scope;
 const prefix = 'mft-shell:' + scope + ':';
 const shell = prefix + '__VERSION__';
 const demos = 'mft-demos:' + scope;
-const files = /* SHELL_FILES */ [];
+const files = new Set(/* SHELL_FILES */ []);
 const absolute = (path) => new URL(path, scope).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(shell)
-      .then((cache) => cache.addAll(files.map((path) => new Request(absolute(path), { cache: 'reload' }))))
+      .then((cache) => cache.addAll(Array.from(files, (path) => new Request(absolute(path), { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (relative.startsWith('data/') && !relative.startsWith('data/weekly/') && relative !== 'data/motivation.json') return;
   const appPage =
     req.mode === 'navigate' && (relative.endsWith('.html') || !relative.split('/').at(-1).includes('.'));
-  if (appPage || files.includes(relative)) {
+  if (appPage || files.has(relative)) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(shell);

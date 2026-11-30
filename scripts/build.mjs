@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { avatarStages } from '../src/progress-avatar.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = path.join(root, 'dist');
@@ -40,6 +41,9 @@ await writeFile(
     await readFile(path.join(root, 'data/demos.json'), 'utf8') + ';\n',
 );
 const shell = files.filter((name) => (!name.startsWith('data/') || name.startsWith('data/weekly/') || name === 'data/motivation.json') && !demos.includes(name));
+for (const { image } of avatarStages) {
+  if (!shell.includes(image)) throw new Error('Avatar portrait missing from the offline shell: ' + image);
+}
 const template = await readFile(path.join(root, 'scripts/sw-template.js'), 'utf8');
 const hash = createHash('sha256').update(template);
 for (const file of files) hash.update(file).update(await readFile(path.join(dist, file)));

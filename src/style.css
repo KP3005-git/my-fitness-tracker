@@ -1849,12 +1849,61 @@ dialog {
 .set-quote small { color: var(--muted); }
 .set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }
 
-.training-profile { display: grid; grid-template-columns: minmax(65px, 26%) 1fr; align-items: center; gap: 1rem; }
-.training-profile svg { width: 100%; max-height: 155px; }
-.training-profile h2 { margin: 0 0 .5rem; }
-.training-profile label { display: block; margin-top: .4rem; font-size: .82rem; }
-.training-profile progress { display: block; width: 100%; height: .45rem; accent-color: #438cf5; }
+.training-profile {
+  --portrait-gold: #e7bf71;
+  --portrait-fill: linear-gradient(90deg, #ab782f, var(--portrait-gold));
+  display: grid;
+  grid-template-columns: min(52%, 174px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.65rem, 3.6vw, 1.5rem);
+  padding: clamp(.75rem, 3.8vw, 1.25rem);
+  background: linear-gradient(115deg, #061634, #0b101b 65%, #0a0d13);
+}
+.training-portrait {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #041431;
+}
+.training-portrait img { display: block; width: 100%; height: auto; }
+.training-portrait-next { position: absolute; inset: 0; }
+.training-profile h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .5rem;
+  margin: 0 0 .85rem;
+  font-size: clamp(1.25rem, 5.1vw, 1.65rem);
+}
+.training-level {
+  padding: .27em .55em;
+  border: 1px solid #e7bf7166;
+  border-radius: 5px;
+  color: var(--portrait-gold);
+  font-size: .68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.training-profile label { display: block; margin-top: .72rem; font-size: .82rem; }
+.training-profile progress {
+  appearance: none;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: .38rem;
+  margin-top: .28rem;
+  border: 0;
+  border-radius: 999px;
+  background: #25334d;
+  accent-color: var(--portrait-gold);
+}
+.training-profile progress::-webkit-progress-bar { background: #25334d; }
+.training-profile progress::-webkit-progress-value { border-radius: inherit; background: var(--portrait-fill); }
+.training-profile progress::-moz-progress-bar { border-radius: inherit; background: var(--portrait-fill); }
 @media (prefers-reduced-motion: no-preference) {
-  .idle-athlete { animation: athlete-breathe 3s ease-in-out infinite alternate; }
-  @keyframes athlete-breathe { to { transform: translateY(-1.5px); } }
+  .training-portrait { animation: portrait-glow 4s ease-in-out infinite alternate; }
+  @keyframes portrait-glow {
+    from { box-shadow: 0 0 12px #3157cd1a; }
+    to { box-shadow: 0 0 18px #3157cd55; }
+  }
 }
