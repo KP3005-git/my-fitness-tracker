@@ -159,6 +159,7 @@ async function loadDay(reset = true) {
   if (plans?.data[d]) results[0] = {data: plans.data[d]};
   if (plans) results[5] = {data: {schemaVersion:1, dates:[...new Set([
     ...(results[5].data?.dates || []), ...Object.keys(plans.data)])].sort().reverse()}};
+  const xpHistory = log && log.source !== 'file' ? log.data.entries : [];
   if (log) results[3] = {data:log.data};
   if (targets) results[2] = {data:targets.data};
   let weekly = null;
@@ -173,7 +174,14 @@ async function loadDay(reset = true) {
   const apply = () => {
     if (token !== serial) return;
     feed = Object.fromEntries(specs.map(([k], i) => [k, results[i].data]));
-    feed.avatar = avatar;
+    const catalog = feed.exercises || {};
+    const plannedExercises = Object.fromEntries(Object.entries(plans?.data || {}).map(([day, workout]) => [
+      day, [
+        ...blocksFor(workout, catalog).flatMap(block => block.items.map(item => item.exerciseId)),
+        ...(workout.abs?.items || []).map(item => lookup(item, catalog).id),
+      ],
+    ]));
+    feed.avatar = {...avatar, plannedExercises, xpHistory};
     feed.coachingVideos = coachingVideos;
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
     latest = validDate(latestDate) ? {date:latestDate,label:
@@ -725,20 +733,8 @@ function flags(e) {
   ].filter(Boolean);
   return labels.map((s) => '<span class="flag">' + esc(s) + '</span>').join('');
 }
-function latestBodyweight(asOf) {
-  let latest = '', bodyweightLb;
-  for (const [checkDate, session] of sessions) {
-    const weight = numeric(session.check.bodyweightLb);
-    if (weight > 0 && validDate(checkDate) && checkDate <= asOf && checkDate > latest) {
-      latest = checkDate;
-      bodyweightLb = weight;
-    }
-  }
-  return bodyweightLb;
-}
 function renderAvatar(view, indicator) {
-  const asOf = today();
-  return view(history, asOf, undefined, {...feed.avatar, deviceBodyweightLb: latestBodyweight(asOf)}, indicator);
+  return view(feed.log?.entries || [], today(), undefined, feed.avatar, indicator);
 }
 function historyView(indicator) {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));

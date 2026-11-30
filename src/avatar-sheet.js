@@ -1,5 +1,4 @@
 import { numeric, validDate } from './model.js';
-import { stageWeightDefaults } from './progress-avatar.js';
 import { parseCSV, sheet } from './sheet.js';
 import { cached, remember } from './storage.js';
 import { rules } from './training-stats.js';
@@ -8,37 +7,20 @@ function avatarRows(rows) {
   const byDate = new Map();
   for (const row of rows) {
     if (!validDate(row?.Date)) continue;
-    byDate.set(row.Date, row);
+    byDate.set(row.Date, {date: row.Date, notes: row.Notes, stage: row.Stage});
   }
-  const scores = [];
-  for (const row of byDate.values()) {
-    const strength = numeric(row.Strength), size = numeric(row.Size);
-    const level = numeric(row.Level), xp = numeric(row.XP);
-    if (strength == null || strength > 100 || size == null || size > 100 ||
-        !Number.isInteger(level) || level < 1 || xp == null || xp > 99) continue;
-    scores.push({
-      date: row.Date, strength, size, level, xp,
-      bodyweightLb: numeric(row['Bodyweight lb']) || null, age: numeric(row.Age),
-      notes: row.Notes, stage: row.Stage, source: row.Source,
-    });
-  }
-  return scores;
+  return [...byDate.values()];
 }
 
-const positiveKeys = ['bodyweightLb', 'windowDays', 'weeklyVolume', 'weeklySessions', 'pointsPerLevel'];
-const shareKeys = ['strengthDailyLoss', 'sizeDailyLoss', 'volumeShare'];
+const positiveKeys = ['bodyweightLb', 'heightIn', 'waistIn', 'windowDays'];
 function avatarConfig(rows) {
   const config = {};
   for (const row of rows) {
-    if (!row || !(Object.hasOwn(rules, row.Key) || Object.hasOwn(stageWeightDefaults, row.Key))) continue;
+    if (!row || !Object.hasOwn(rules, row.Key)) continue;
     const {Key: key, Value: raw} = row;
-    if (key === 'sex') {
-      if (raw) config.sex = raw;
-      continue;
-    }
     const value = numeric(raw);
     if (value == null || (positiveKeys.includes(key) && value === 0) ||
-        (shareKeys.includes(key) && value > 1)) continue;
+        (key === 'strengthDailyLoss' && value > 1)) continue;
     config[key] = value;
   }
   return config;

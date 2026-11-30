@@ -1,10 +1,9 @@
 import { detailsOf, validDate } from './model.js';
+import { avatarXP } from './avatar-xp.js';
 
 export const rules = {
-  bodyweightLb: 210, age: 26, sex: 'male',
-  windowDays: 28, weeklyVolume: 45000, weeklySessions: 4, volumeShare: 0.7,
-  strengthGraceDays: 21, strengthDailyLoss: 0.003, sizeGraceDays: 56, sizeDailyLoss: 0.0015,
-  pointsPerLevel: 5, minLiftsForStrength: 2, staleDays: 3,
+  bodyweightLb: 210, heightIn: 74, waistIn: null,
+  windowDays: 28, strengthGraceDays: 21, strengthDailyLoss: 0.003,
 };
 const seedStandards = [
   ['bench-press', [153, 199, 254, 315, 380], 1],
@@ -34,34 +33,46 @@ function tierScore(max, tiers) {
   return Math.min(100, 90 + 10 * (max - elite) / (0.15 * elite));
 }
 
-export function trainingStats(history, asOf, {config, standards, bodyweightLb} = {}) {
-  const rows = history.filter(r => r && validDate(r.date) && r.date <= asOf &&
-    (Array.isArray(r.setDetails) || Array.isArray(r.reps) || (Array.isArray(r.reps?.left) && Array.isArray(r.reps?.right))));
-  if (!rows.length) return null;
-  const settings = {...rules, ...config};
+const clampScore = score => Math.min(100, Math.max(0, score));
+const positive = value => Number.isFinite(value) && value > 0;
+
+export function bodyScore({bodyweightLb, heightIn, waistIn} = {}) {
+  const height = positive(heightIn) ? heightIn : rules.heightIn;
+  if (positive(waistIn)) {
+    const ratio = waistIn / height;
+    return clampScore(100 * (0.60 - ratio) / (0.60 - 0.45));
+  }
+  const weight = positive(bodyweightLb) ? bodyweightLb : rules.bodyweightLb;
+  const bmi = 703 * weight / height ** 2;
+  return clampScore(100 * Math.min((bmi - 18) / 4, (35 - bmi) / 8));
+}
+
+function loggedRows(history, asOf) {
+  return history.filter(row => row && validDate(row.date) && row.date <= asOf &&
+    (Array.isArray(row.setDetails) || Array.isArray(row.reps) ||
+      (Array.isArray(row.reps?.left) && Array.isArray(row.reps?.right))))
+    .map(row => ({date: row.date, exerciseId: row.exerciseId, sets: detailsOf(row), setCount: row.sets}))
+    .filter(row => row.sets.length || row.setCount > 0);
+}
+
+function strengthScore(rows, asOf, settings, standards) {
+  if (!rows.length) return 0;
   const hasSheetStandards = Boolean(standards?.length);
   const referenceLb = hasSheetStandards ? settings.bodyweightLb : rules.bodyweightLb;
   // Compare bodyweight ratios by putting e1RMs on the same basis as the tiers.
-  const loadScale = referenceLb / (bodyweightLb ?? settings.bodyweightLb);
+  const loadScale = referenceLb / settings.bodyweightLb;
   const scoredLifts = new Map((hasSheetStandards ? standards : seedStandards)
     .filter(lift => lift.weight > 0).map(lift => [lift.exerciseId, lift]));
   const latest = rows.reduce((d, r) => r.date > d ? r.date : d, '');
   const idle = daysBetween(asOf, latest);
-  const best = new Map(), sessions = new Set();
-  let volume = 0;
+  const best = new Map();
   for (const row of rows) {
-    if (daysBetween(latest, row.date) >= settings.windowDays) continue;
-    sessions.add(row.date);
-    const standard = scoredLifts.get(row.exerciseId);
-    for (const set of detailsOf(row)) {
-      if (!set || !(set.weightLb > 0)) continue;
-      const reps = set.reps ?? ((set.left || 0) + (set.right || 0));
-      if (!(reps > 0)) continue;
-      volume += reps * set.weightLb;
-      if (!standard) continue;
-      // A per-side standard gets a per-side e1RM. Only Size sums the two sides' reps.
-      const strengthReps = set.reps ?? Math.max(set.left || 0, set.right || 0);
-      const max = epley(set.weightLb, strengthReps);
+    if (daysBetween(latest, row.date) >= settings.windowDays || !scoredLifts.has(row.exerciseId)) continue;
+    for (const set of row.sets) {
+      if (!set) continue;
+      // A per-side standard gets a per-side e1RM.
+      const reps = set.reps ?? Math.max(set.left || 0, set.right || 0);
+      const max = epley(set.weightLb, reps);
       if (max > (best.get(row.exerciseId) || 0)) best.set(row.exerciseId, max);
     }
   }
@@ -71,14 +82,18 @@ export function trainingStats(history, asOf, {config, standards, bodyweightLb} =
     weightedScore += weight * tierScore(max * loadScale, tiers);
     totalWeight += weight;
   }
-  const weeks = settings.windowDays / 7;
-  const strength = (totalWeight ? weightedScore / totalWeight : 0) *
-    decay(idle, settings.strengthGraceDays, settings.strengthDailyLoss);
-  const size = 100 * (Math.min(1, volume / (weeks * settings.weeklyVolume)) * settings.volumeShare +
-    Math.min(1, sessions.size / (weeks * settings.weeklySessions)) * (1 - settings.volumeShare)) *
-    decay(idle, settings.sizeGraceDays, settings.sizeDailyLoss);
-  const points = (strength + size) / 2;
-  return { strength, size, level: 1 + Math.floor(points / settings.pointsPerLevel),
-    xp: Math.floor(100 * (points % settings.pointsPerLevel) / settings.pointsPerLevel),
-    stage: Math.min(4, Math.floor(size / 20)) };
+  return clampScore((totalWeight ? weightedScore / totalWeight : 0) *
+    decay(idle, settings.strengthGraceDays, settings.strengthDailyLoss));
+}
+
+export function trainingStats(history, asOf, {config, standards, plannedExercises, xpHistory = history} = {}) {
+  const settings = {...rules, ...config};
+  const rows = loggedRows(history, asOf);
+  const xpRows = xpHistory === history ? rows : loggedRows(xpHistory, asOf);
+  return {
+    ...avatarXP(xpRows, asOf, plannedExercises),
+    strength: strengthScore(rows, asOf, settings, standards),
+    body: bodyScore(settings),
+    needsWaist: !positive(settings.waistIn),
+  };
 }
