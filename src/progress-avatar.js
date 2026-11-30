@@ -1,7 +1,6 @@
 import { daysBetween, rules, trainingStats } from './training-stats.js';
 
-// Stages are ordered by their starting Size. For the original three stages,
-// keep Lean, Built, and King at 0, 40, and 80.
+// minSize is the existing stage threshold field. It now applies to progress.
 export const avatarStages = [
   { id: 'lean', minSize: 0, image: 'assets/avatar/stage-lean.webp' },
   { id: 'lean-built', minSize: 20, image: 'assets/avatar/stage-lean-built.webp' },
@@ -10,11 +9,27 @@ export const avatarStages = [
   { id: 'king', minSize: 80, image: 'assets/avatar/stage-king.webp' },
 ];
 
-export function selectAvatarStage(size, stages = avatarStages) {
-  const index = Math.max(0, stages.findLastIndex(stage => size >= stage.minSize));
+export const stageWeightDefaults = { stageStrengthWeight: 1, stageSizeWeight: 1 };
+
+function portraitProgress({strength, size}, config) {
+  const weight = key => {
+    const value = config?.[key];
+    return Number.isFinite(value) && value >= 0 ? value : stageWeightDefaults[key];
+  };
+  const strengthWeight = weight('stageStrengthWeight');
+  const sizeWeight = weight('stageSizeWeight');
+  const scale = Math.max(strengthWeight, sizeWeight);
+  if (scale === 0) return (strength + size) / 2;
+  const strengthPart = strengthWeight / scale;
+  const sizePart = sizeWeight / scale;
+  return (strength * strengthPart + size * sizePart) / (strengthPart + sizePart);
+}
+
+export function selectAvatarStage(progress, stages = avatarStages) {
+  const index = Math.max(0, stages.findLastIndex(stage => progress >= stage.minSize));
   const current = stages[index];
   const next = stages[index + 1];
-  const blend = next ? Math.max(0, (size - current.minSize) / (next.minSize - current.minSize)) : 0;
+  const blend = next ? Math.max(0, (progress - current.minSize) / (next.minSize - current.minSize)) : 0;
   return { current, next, blend };
 }
 
@@ -30,7 +45,9 @@ export function progressAvatar(history, date, stages = avatarStages,
   if (!stats) return '<section class="panel"><h2>Training profile</h2><p>Log your first set to reveal your training avatar.</p>' +
     staleNote + '</section>';
   const override = sheetScore?.stage && stages.find(stage => stage.id === sheetScore.stage);
-  const { current, next, blend } = override ? {current: override, blend: 0} : selectAvatarStage(stats.size, stages);
+  const { current, next, blend } = override
+    ? {current: override, blend: 0}
+    : selectAvatarStage(portraitProgress(stats, config), stages);
   const coachNote = sheetScore?.notes
     ? '<small>' + sheetScore.notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
     : '';

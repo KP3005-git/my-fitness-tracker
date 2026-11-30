@@ -80,7 +80,7 @@ Date | Strength | Size | Level | XP | Bodyweight lb | Age | Notes | Stage | Sour
 
 Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. History uses the newest valid date through today in the tracker’s Indianapolis time zone. For duplicate dates, the last row for that date wins. Strength and Size are numbers from 0 to 100, Level is an integer of at least 1, and XP is a number from 0 to 99. The tracker uses these values as written, with rounded Strength, Size, and XP labels. Include the bodyweight used for the score. Age and Notes are optional. Use a short Notes entry for scoring judgments or intentional overrides.
 
-Leave Stage blank to use Size and its usual portrait crossfade, or set it to `lean`, `lean-built`, `built`, `built-king`, or `king` to show that portrait. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. History labels a stale score.
+Leave Stage blank to select and crossfade portraits using a weighted average of Strength and Size. With equal weights, Strength 29 and Size 61 give a progress score of 45, so History shows `built` with a 25% crossfade toward `built-king`. Set Stage to `lean`, `lean-built`, `built`, `built-king`, or `king` on a fresh row to show that portrait without a crossfade. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. History labels a stale score.
 
 ### Avatar Config
 
@@ -101,11 +101,15 @@ Key | Value | Notes
 | weeklyVolume | 45000 | Weekly Size volume target in lb × reps |
 | weeklySessions | 4 | Weekly Size session target |
 | volumeShare | 0.7 | Weight on volume in Size |
+| stageStrengthWeight | 1 | Strength weight for portrait stage selection and crossfade |
+| stageSizeWeight | 1 | Size weight for portrait stage selection and crossfade |
 | pointsPerLevel | 5 | Points needed per level |
 | minLiftsForStrength | 2 | Below this, still score and note the small sample in Notes |
 | staleDays | 3 | Maximum age of a sheet score in days |
 
 Keep bodyweight in **Avatar Config** and on **each Avatar row**. The phone check-in is device-local. The app ignores unknown Config keys.
+
+Portrait weights must be finite, nonnegative numbers. The tracker divides the weighted score by the sum of the weights. Missing or invalid weights use their defaults. If both weights are zero, the tracker uses the default equal blend.
 
 ### Avatar Standards
 
