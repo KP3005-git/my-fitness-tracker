@@ -150,7 +150,7 @@ footer {
   width: 45px;
   height: 42px;
   flex: none;
-  background: url(../assets/lifter-mark.svg) center / contain no-repeat;
+  background: url(../assets/curl-lifter-mark.png) center / contain no-repeat;
 }
 .appbar nav {
   display: flex;
