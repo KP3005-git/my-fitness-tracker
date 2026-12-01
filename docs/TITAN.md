@@ -70,9 +70,9 @@ Run `node scripts/validate-data.mjs` before committing. Push to main to deploy t
 
 ## Daily Avatar profile
 
-Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Size. **History** shows the same numbers in a compact summary that links to the profile. The tracker compares the displayed numbers with the last ones shown on this device and adds an up or down arrow when they change. This also applies to fallback scores and decay.
+Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Body. **History** shows the same numbers in a compact summary that links to the profile. The tracker compares the displayed numbers with the last ones shown on this device and adds an up or down arrow when they change.
 
-In TITAN Lift Log - Kaelen, use **Avatar**, **Avatar Config**, and **Avatar Standards** to provide the daily scores. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
+In TITAN Lift Log - Kaelen, use **Avatar** for portrait overrides and notes, and **Avatar Config** and **Avatar Standards** for scoring inputs. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
 
 ### Avatar
 
@@ -80,9 +80,9 @@ In TITAN Lift Log - Kaelen, use **Avatar**, **Avatar Config**, and **Avatar Stan
 Date | Strength | Size | Level | XP | Bodyweight lb | Age | Notes | Stage | Source
 ```
 
-Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. The tracker uses the newest valid date through today in its Indianapolis time zone. For duplicate dates, the last row for that date wins. Strength and Size are numbers from 0 to 100, Level is an integer of at least 1, and XP is a number from 0 to 99. The tracker uses these values as written, with rounded Strength, Size, and XP labels. Include the bodyweight used for the score. Age and Notes are optional. Use a short Notes entry for scoring judgments or intentional overrides.
+Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. The tracker reads Notes and Stage from the newest valid date through today in its Indianapolis time zone. For duplicate dates, the last row for that date wins. Use a short Notes entry for scoring judgments or intentional overrides.
 
-Leave Stage blank to select and crossfade portraits using a weighted average of Strength and Size. With equal weights, Strength 29 and Size 61 give a progress score of 45, so Avatar shows Built and 25% progress toward Built King. Set Stage to `lean`, `lean-built`, `built`, `built-king`, or `king` on a fresh row to lock the portrait to that stage. The Avatar page labels the lock and hides next-stage progress while it is active. Use `titan` for Source on daily rows. The tracker uses the Log fallback when there is no valid row or when the newest valid date is more than `staleDays` old. Avatar labels a stale score.
+Leave Stage blank to select and crossfade portraits using `(2 × Strength + Body) / 3` from the tracker’s computed scores. For example, a score of 45 shows Stage 5/10, Built, with 50% progress toward Strong. Set Stage to `rookie`, `lean`, `lean-built`, `athletic`, `built`, `strong`, `shredded`, `built-king`, `king`, or `titan` to lock the portrait. The tracker accepts any casing and trims surrounding spaces. An unknown ID uses the computed stage. The Avatar page labels an active lock and hides next-stage progress. Existing Stage IDs still work without any sheet or Avatar Config changes.
 
 ### Avatar Config
 
@@ -103,15 +103,10 @@ Key | Value | Notes
 | weeklyVolume | 45000 | Weekly Size volume target in lb × reps |
 | weeklySessions | 4 | Weekly Size session target |
 | volumeShare | 0.7 | Weight on volume in Size |
-| stageStrengthWeight | 1 | Strength weight for portrait stage selection and crossfade |
-| stageSizeWeight | 1 | Size weight for portrait stage selection and crossfade |
 | pointsPerLevel | 5 | Points needed per level |
 | minLiftsForStrength | 2 | Below this, still score and note the small sample in Notes |
-| staleDays | 3 | Maximum age of a sheet score in days |
 
 Keep bodyweight in **Avatar Config** and on **each Avatar row**. The phone check-in is device-local. The app ignores unknown Config keys.
-
-Portrait weights must be finite, nonnegative numbers. The tracker divides the weighted score by the sum of the weights. Missing or invalid weights use their defaults. If both weights are zero, the tracker uses the default equal blend.
 
 ### Avatar Standards
 

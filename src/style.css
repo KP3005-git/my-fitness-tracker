@@ -1941,7 +1941,7 @@ dialog {
   border-top: 1px solid #e7bf7140;
 }
 .training-stage h2 { font-size: 1rem; }
-.training-stage h2 strong { margin-left: .35rem; color: var(--portrait-gold); }
+.training-stage h2 strong { color: var(--portrait-gold); }
 .training-stage p { margin-top: .5rem; color: var(--muted); }
 .training-profile progress,
 .training-summary progress {
