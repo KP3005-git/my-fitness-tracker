@@ -1214,9 +1214,6 @@ body:has(#timer:not([hidden])) {
     min-height: 48px;
     font-size: 0.77rem;
   }
-  .appbar nav a[aria-current] {
-    background: transparent;
-  }
   .appbar nav a .icon {
     width: 20px;
     height: 20px;
@@ -1610,13 +1607,6 @@ dialog {
   display: none;
 }
 @media (max-width: 740px) {
-  .appbar nav {
-    background: linear-gradient(135deg, #2e3038d9, #15161bdc);
-    border: 1px solid #cbd9ff66;
-    box-shadow: var(--glint), 0 6px 24px #03051095;
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-    backdrop-filter: blur(22px) saturate(155%);
-  }
   .hero {
     background:
       radial-gradient(ellipse at 92% 0%, #4169e145, transparent 64%),
@@ -1744,8 +1734,12 @@ dialog {
   .appbar nav {
     position: fixed; z-index: 3; inset: auto max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     display: flex; justify-content: space-around; padding: 5px; border-radius: 24px;
-    background: linear-gradient(135deg, #252b39ed, #12151eea);
-    backdrop-filter: blur(20px); transition: transform .25s ease;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.70));
+    border: 1px solid #cbd9ff66;
+    box-shadow: var(--glint), 0 6px 24px #03051095;
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    backdrop-filter: blur(22px) saturate(155%);
+    transition: transform .25s ease;
   }
   .appbar nav a {
     flex: 1;
@@ -1756,6 +1750,10 @@ dialog {
     min-height: 46px;
     padding: 0 2px;
     font-size: .72rem;
+  }
+  .appbar nav a[aria-current] {
+    background: var(--royal-glass);
+    color: #fff;
   }
   .dock-hidden .appbar nav:not(:has(:focus-visible)) { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom))); }
 }
