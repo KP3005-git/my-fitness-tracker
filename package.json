@@ -7,9 +7,13 @@
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "test:phone": "node --test e2e/phone-390.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }
