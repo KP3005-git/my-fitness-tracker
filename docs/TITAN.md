@@ -82,7 +82,7 @@ Date | Strength | Size | Level | XP | Bodyweight lb | Age | Notes | Stage | Sour
 
 Use one row per calendar day, with the Date formatted as ISO `YYYY-MM-DD`. The tracker reads Notes and Stage from the newest valid date through today in its Indianapolis time zone. For duplicate dates, the last row for that date wins. Use a short Notes entry for scoring judgments or intentional overrides.
 
-Leave Stage blank to select and crossfade portraits using `(2 × Strength + Body) / 3` from the tracker’s computed scores. For example, a score of 45 shows Stage 5/10, Built, with 50% progress toward Strong. Set Stage to `rookie`, `lean`, `lean-built`, `athletic`, `built`, `strong`, `shredded`, `built-king`, `king`, or `titan` to lock the portrait. The tracker accepts any casing and trims surrounding spaces. An unknown ID uses the computed stage. The Avatar page labels an active lock and hides next-stage progress. Existing Stage IDs still work without any sheet or Avatar Config changes.
+Leave Stage blank to select the current portrait and calculate next-stage progress using `(2 × Strength + Body) / 3` from the tracker’s computed scores. For example, a score of 45 shows Stage 5/10, Built, with 50% progress toward Strong. Set Stage to `rookie`, `lean`, `lean-built`, `athletic`, `built`, `strong`, `shredded`, `built-king`, `king`, or `titan` to lock the portrait. The tracker accepts any casing and trims surrounding spaces. An unknown ID uses the computed stage. The Avatar page labels an active lock and hides next-stage progress. Existing Stage IDs still work without any sheet or Avatar Config changes.
 
 ### Avatar Config
 

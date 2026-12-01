@@ -1912,7 +1912,14 @@ dialog {
   background: #041431;
 }
 .training-portrait img { display: block; width: 100%; height: auto; }
-.training-portrait-next { position: absolute; inset: 0; }
+@media (max-width: 700px) and (min-resolution: 3dppx) {
+  .training-portrait {
+    /* The 864px source is 288 CSS pixels wide at DPR 3. */
+    width: 100%;
+    max-width: 288px;
+    justify-self: center;
+  }
+}
 .training-profile h1,
 .training-summary-title {
   display: flex;
