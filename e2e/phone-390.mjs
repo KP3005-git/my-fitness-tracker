@@ -1,0 +1,163 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createServer as createNetServer } from 'node:net';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = process.env.PHONE_SHOTS || join(root, 'docs/screenshots/phone-390');
+let port;
+let app;
+
+// Pages that are allowed to overflow the 390px viewport. Add an issue number
+// if the check finds a real overflow on main; do not fix it in this change.
+const overflowAllow = new Set(
+  (process.env.PHONE_OVERFLOW_ALLOW || '').split(',').map((s) => s.trim()).filter(Boolean),
+);
+
+const pages = [
+  { name: 'today', hash: '#today' },
+  { name: 'history', hash: '#history' },
+  { name: 'avatar', hash: '#avatar' },
+  { name: 'targets', hash: '#targets' },
+  { name: 'motivation', hash: '#motivation' },
+];
+
+let browser;
+let server;
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createNetServer();
+    probe.unref();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port: next } = probe.address();
+      probe.close((err) => (err ? reject(err) : resolve(next)));
+    });
+  });
+}
+
+
+function startServer() {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['scripts/serve.mjs'], {
+      cwd: root,
+      env: { ...process.env, PORT: String(port) },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let output = '';
+    const fail = (err) => {
+      child.kill('SIGTERM');
+      reject(err);
+    };
+    const timer = setTimeout(() => fail(new Error('Server did not start.\n' + output)), 20000);
+    const onData = (chunk) => {
+      output += chunk;
+      if (output.includes('My Fitness Tracker at')) {
+        clearTimeout(timer);
+        child.stdout.off('data', onData);
+        resolve(child);
+      }
+    };
+    child.stdout.on('data', onData);
+    child.stderr.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.on('error', fail);
+    child.on('exit', (code) => {
+      if (code) fail(new Error('Server exited ' + code + '\n' + output));
+    });
+  });
+}
+
+async function audit(page, name) {
+  const errors = [];
+  const onConsole = (msg) => {
+    if (msg.type() !== 'error') return;
+    // Dated workout files are optional; the app falls back to the weekly template.
+    const url = (msg.location() && msg.location().url) || '';
+    if (/\/data\/workouts\/\d{4}-\d{2}-\d{2}\.json$/.test(url)) return;
+    errors.push(msg.text() + (url ? ' (' + url + ')' : ''));
+  };
+  const onError = (err) => errors.push(String(err && err.message ? err.message : err));
+  page.on('console', onConsole);
+  page.on('pageerror', onError);
+  await page.goto(app + name.hash, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(400);
+  const measure = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const body = document.body;
+    const clientWidth = doc.clientWidth;
+    const scrollWidth = Math.max(doc.scrollWidth, body ? body.scrollWidth : 0);
+    // Intentional overflow:auto / overflow:scroll containers (tables, carousels)
+    // clip their children and do not widen the document.
+    return { clientWidth, scrollWidth, overflow: scrollWidth > clientWidth + 1 };
+  });
+  mkdirSync(shots, { recursive: true });
+  await page.screenshot({
+    path: join(shots, name.name + '.png'),
+    animations: 'disabled',
+  });
+  page.off('console', onConsole);
+  page.off('pageerror', onError);
+  const ignored = overflowAllow.has(name.name);
+  return { errors, measure, ignored };
+}
+
+before(async () => {
+  port = Number(process.env.PORT) || await freePort();
+  app = 'http://127.0.0.1:' + port + '/my-fitness-tracker/';
+  server = await startServer();
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+  });
+});
+
+after(async () => {
+  await browser?.close();
+  if (server) {
+    server.kill('SIGTERM');
+    await new Promise((resolve) => server.once('exit', resolve));
+  }
+});
+
+for (const entry of pages) {
+  test('390px ' + entry.name + ' has no page overflow or console errors', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      serviceWorkers: 'block',
+    });
+    const page = await context.newPage();
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.hostname === 'docs.google.com' || url.hostname.endsWith('googleusercontent.com')) {
+        return route.fulfill({
+          contentType: 'text/csv; charset=utf-8',
+          body: 'Date,Title,Exercise,Weight,Sets,Reps\n',
+        });
+      }
+      if (url.hostname.endsWith('script.google.com') || url.hostname.endsWith('script.googleusercontent.com')) {
+        return route.fulfill({
+          contentType: 'application/json',
+          body: '{"status":"ok"}',
+        });
+      }
+      return route.continue();
+    });
+    const { errors, measure, ignored } = await audit(page, entry);
+    await context.close();
+    assert.deepEqual(errors, [], entry.name + ' console: ' + errors.join(' | '));
+    if (measure.overflow && ignored) return;
+    assert.equal(
+      measure.overflow,
+      false,
+      entry.name + ' overflow ' + measure.scrollWidth + 'px at ' + measure.clientWidth + 'px viewport',
+    );
+  });
+}
