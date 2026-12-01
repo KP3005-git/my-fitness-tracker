@@ -725,13 +725,20 @@ details {
 .set-row:has(.set-index.done) input { border-color: #839fa86b; }
 /* The fixed neon mark sits behind every route and scrolls beneath the glass panels. */
 body { isolation: isolate; background: radial-gradient(ellipse at center, #091424, #010204 74%) fixed; }
+:root[data-pose="0"] { --pose-background: url(../assets/pose-curl.svg); }
+:root[data-pose="1"] { --pose-background: url(../assets/pose-back-squat.svg); }
+:root[data-pose="2"] { --pose-background: url(../assets/pose-deadlift-lockout.svg); }
+:root[data-pose="3"] { --pose-background: url(../assets/pose-bench-press.svg); }
+:root[data-pose="4"] { --pose-background: url(../assets/pose-overhead-press.svg); }
+:root[data-pose="5"] { --pose-background: url(../assets/pose-pull-up.svg); }
+
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url(../assets/lifter-outline.svg) center 55% / min(64vw, 56vh, 510px) auto no-repeat;
+  background: var(--pose-background, none) center 55% / min(64vw, 56vh, 510px) auto no-repeat;
   filter: drop-shadow(0 0 5px #71aaff);
   opacity: .32;
 }
