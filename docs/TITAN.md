@@ -20,6 +20,14 @@ Keep the Log and Next Targets headers from the original CSV exports. For automat
 
 TITAN maintains dated workouts, accepted lift history, and next targets. Open a GitHub issue titled `[TITAN] ...` for code changes. Pull before editing or pushing. Data committed here is public.
 
+### Reconciling and deleting logged sets
+
+When dated programming replaces a weekly template or its Item ID changes, the tracker moves saved sets to the matching exercise on that date. Matching set numbers, loads and reps let it link an older local lift to the Log. Ambiguous exercise matches or conflicting sets stay available as separate entries. Once a Set ID has been sent or found in the Log, edits and retries keep that ID. A matching Log read can confirm a set even when the writer’s acknowledgment was lost.
+
+Tap the trash icon by a set, **Delete lift** under an additional lift, or **Delete workout** in the workout plan. History also offers **Delete entries** for manageable Log sets and workouts. Each action asks for confirmation. Deleting a workout clears its lift data and preserves the check-in, including bodyweight and soreness.
+
+The tracker queues a removal for enrolled or synced sets using their existing Set IDs. The writer marks the row **Removed in tracker**, sets **Sets** to 0 and clears the reps. The row stays in the sheet and disappears from the tracker’s Log view. Re-entering a set can restore the row with the same Set ID. Historical Log rows without a Set ID stay read-only.
+
 ## Daily workout contract (v1)
 
 Write `data/workouts/YYYY-MM-DD.json`. The three required fields are numeric `schemaVersion: 1`, a valid calendar `date` identical to the filename, and an ordered `blocks` array. An empty array is valid. A dated workout takes priority over today's weekly template. The sample has its own date.

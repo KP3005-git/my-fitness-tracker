@@ -682,14 +682,14 @@ details {
 .set-row {
   display: grid;
   align-items: center;
-  --set-tracks: 42px minmax(0, 1.25fr) minmax(0, 1fr);
+  --set-tracks: 44px minmax(0, 1.25fr) minmax(0, 1fr);
   --timer-track: 80px;
   grid-template-columns: var(--set-tracks);
   gap: 10px;
 }
 .set-labels.uni,
 .set-row.uni {
-  --set-tracks: 34px minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  --set-tracks: 44px minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
   --timer-track: 70px;
 }
 .set-labels.has-timer,
@@ -701,6 +701,51 @@ details {
 }
 .set-row {
   margin: 6px 0;
+}
+.set-mark {
+  display: grid;
+  justify-items: center;
+  align-self: start;
+}
+.set-mark .set-index {
+  min-height: 44px;
+}
+.delete-control {
+  color: #ffb4ab;
+}
+.delete-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--inset);
+}
+.delete-lift {
+  margin: 4px 14px 10px;
+}
+.delete-control[hidden] {
+  display: none;
+}
+.delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.delete-confirm {
+  min-height: 44px;
+  padding: 8px 18px;
+  color: #27100d;
+  background: #ffb4ab;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.history-delete summary {
+  min-height: 44px;
 }
 .set-index {
   color: #b4b5b6;
@@ -1359,13 +1404,13 @@ body:has(#timer:not([hidden])) {
   }
   .set-labels,
   .set-row {
-    --set-tracks: 28px repeat(2, minmax(0, 1fr));
+    --set-tracks: 44px repeat(2, minmax(0, 1fr));
     --timer-track: 44px;
     gap: 7px;
   }
   .set-labels.uni,
   .set-row.uni {
-    --set-tracks: 24px repeat(3, minmax(0, 1fr));
+    --set-tracks: 44px repeat(3, minmax(0, 1fr));
     --timer-track: 44px;
     gap: 5px;
   }

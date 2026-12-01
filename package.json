@@ -8,7 +8,8 @@
     "start": "node scripts/serve.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "test": "node --test",
-    "test:phone": "node --test e2e/phone-390.mjs"
+    "test:phone": "node --test e2e/phone-390.mjs",
+    "validate-data": "node scripts/validate-data.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -104,6 +104,8 @@ function logEntry(r, catalog) {
     check(date === entry.date && typeof key === 'string' && Number.isInteger(set) && set > 0, 'Invalid Set ID');
     entry.key = key;
     entry.setNumber = set;
+    const revision = Number(/^(\d+):/.exec(r['Set digest'])?.[1]);
+    entry.setRevision = Number.isSafeInteger(revision) ? revision : 0;
   }
   return entry;
 }
@@ -201,7 +203,7 @@ function groupLoggedSets(entries) {
     if (!row.setNumber) { result.push(row); continue; }
     const id = JSON.stringify([row.date,row.key]);
     if (!groups.has(id)) {
-      const group = {...row,setDetails:[]};
+      const group = {...row,setDetails:[],setWrites:{}};
       groups.set(id,group);
       result.push(group);
     }
@@ -209,11 +211,13 @@ function groupLoggedSets(entries) {
     const uni = !Array.isArray(row.reps);
     group.setDetails.push({set:row.setNumber, weightLb:row.weightLb, reps:uni ? null : row.reps[0],
       right:uni ? row.reps.right[0] : null, left:uni ? row.reps.left[0] : null});
+    group.setWrites[row.setNumber] = {revision:row.setRevision, notes:row.notes, weightNote:row.weightNote};
     if (row.notes) group.notes = row.notes;
   }
   for (const group of groups.values()) {
     Object.assign(group, summarizeSets(group.setDetails, !Array.isArray(group.reps)));
     delete group.setNumber;
+    delete group.setRevision;
   }
   return result;
 }

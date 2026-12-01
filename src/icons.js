@@ -18,6 +18,7 @@ const paths = {
   check: '<path d="m5 12 4 4L19 6"/>',
   expand: '<path d="M13 4h7v7m0-7-8 8M4 13v7h7"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>',
   note: '<path d="M5 3h11l3 3v15H5zm3 6h8m-8 4h8m-8 4h5"/>',
   play: '<path d="m8 4 12 8-12 8z"/>',
   shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
