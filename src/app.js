@@ -29,7 +29,8 @@ import { coachingVideoFor, loadCoachingVideos, watchFormButton } from './coachin
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
 import {
-  configureSync, currentLog, enrollSet, hasSessionSync, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
+  configureSync, currentLog, deletion, enrollSet, hasSessionSync, liftIsSynced, onDeleteConfirmation,
+  reconcileEntries, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
 } from './sync.js';
 import { sheetFeed } from './sheet.js';
 import { mountMotivation } from './motivation.js';
@@ -74,6 +75,7 @@ let notices = [],
   exportDate = '',
   exportingHistory = false;
 let pendingUpdate = null;
+const logEntries = () => feed.log?.entries || [];
 let activeTimer = null,
   audioContext,
   tick,
@@ -100,7 +102,7 @@ function recompute() {
       const row = toLocalRow(d, '', item);
       if (row) locals.push(row);
     }
-  history = mergeHistory(currentLog(feed.log?.entries || []), locals);
+  history = mergeHistory(currentLog(logEntries()), locals);
 }
 let sheetStatus = '', latest = null;
 function displayBanners() {
@@ -122,17 +124,23 @@ function tell(s) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => $('#toast').classList.remove('visible'), 3600);
 }
-function setupProgram(reset) {
+function setupProgram(reset, reconcile = false) {
   blocks = blocksFor(program, feed.exercises);
   const abs = absItems(program?.abs, feed.exercises);
+  const planned = [...blocks.flatMap(b => b.items), ...abs];
+  if (reconcile) {
+    for (const [oldKey, newKey] of reconcileEntries(date, planned, logEntries()))
+      if (expanded.delete(oldKey)) expanded.add(newKey);
+    recompute();
+  }
   const stored = daySession().lifts;
-  const keys = new Set([...blocks.flatMap(b => b.items), ...abs].map(item => item.key));
+  const keys = new Set(planned.map(item => item.key));
   const extra = [...stored.values()].filter((s) => s.meta && !keys.has(s.meta.key)).map((s) => s.meta);
   const extraLifts = extra.filter(ex => !isAbsKey(ex.key));
-  if (extraLifts.length) blocks.push({ group: true, type: 'Saved on device', items: extraLifts });
+  if (extraLifts.length) blocks.push({ group: true, type: 'Additional lifts', items: extraLifts });
   const finishers = [...abs, ...extra.filter(ex => isAbsKey(ex.key))];
   if (finishers.length) blocks.push({ group: true, type: 'abs', items: finishers });
-  for (const b of blocks) b.items = b.items.map((ex) => ({ ...ex, ...stored.get(ex.key)?.meta }));
+  for (const b of blocks) b.items = b.items.map((ex) => ({ ...stored.get(ex.key)?.meta, ...ex, extra: !keys.has(ex.key) }));
   lifts = blocks.flatMap((b) => b.items);
   if (reset) expanded = new Set([lifts[0], ...finishers].filter(Boolean).map(ex => ex.key));
 }
@@ -200,8 +208,7 @@ async function loadDay(reset = true) {
       latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
         ? [showDate(latestDate,{weekday:'short',month:'short',day:'numeric'}),latestWorkout?.title || latestWorkout?.split].filter(Boolean).join(' · ')
         : feed.meta.message} : null;
-    recompute();
-    setupProgram(reset);
+    setupProgram(reset, true);
     const hasWorkout = program || lifts.length;
     notices = [...results, weekly].map((r,i) =>
       hasWorkout && (i === 0 || i === results.length) && r?.unavailable ? '' : r?.notice).filter(Boolean);
@@ -217,6 +224,7 @@ async function loadDay(reset = true) {
         ['Workouts','Log','Targets'][i] + ': ' + (t?.live ? 'live' : t && t.source !== 'file' ? 'cached' : 'tracker file')).join(' · ');
     ready = true;
     render();
+    scheduleSync();
   };
   if (!reset && (document.activeElement?.matches('input,textarea,select') || $('#dialog').open))
     pendingUpdate = apply;
@@ -355,7 +363,7 @@ function recentCoachTakes() {
 }
 
 function workoutView(indicator) {
-  const heading = program?.title || (lifts.length ? 'Saved workout' : 'Rest day');
+  const heading = program?.title || (lifts.length ? 'Logged workout' : 'Rest day');
   const photo = trainingPhoto(program, lifts);
   const hero =
     '<section class="hero training-photo" style="--photo:url(' + new URL('../assets/training/' + photo + '.webp', import.meta.url).href + ')"><div class="hero-body">' +
@@ -386,10 +394,12 @@ function workoutView(indicator) {
       coachText(String(quote.author ?? '').trim() || 'TITAN'))
     : '';
   const plan =
-    '<section class="plan"><div class="section-head"><h2>Workout plan</h2></div>' +
+    '<section class="plan"><div class="section-head"><h2>Workout plan</h2>' +
+    button('delete-day', 'Delete workout', 'trash', 'text-btn delete-control',
+      'data-date="' + esc(date) + '" id="delete-today" hidden') + '</div>' +
     (!program
       ? '<div class="panel rest-state"><h3>' +
-        (lifts.length ? 'Saved on this device' : 'No lifting programmed') +
+        (lifts.length ? 'Logged lifts' : 'No lifting programmed') +
         '</h3><p>' +
         (lifts.length ? 'Your previous set entries are available below.' : 'Cardio + abs, or rest.') +
         '</p>' +
@@ -422,7 +432,7 @@ function workoutView(indicator) {
     title('Sets I’m tracking', 'chart') +
     '<div class="progress-line"><div><strong id="completed">0</strong><span> / <b id="planned">—</b> sets logged</span></div><span class="percent" id="percent"></span></div><div class="save-note">' +
     icon('shield') +
-    'Saved on this device</div></section>' +
+    '<span id="workout-save-state"></span></div></section>' +
     (program?.warmup
       ? '<section class="panel warm-panel"><div class="panel-row">' +
         title('Warm-up', 'warm') +
@@ -483,7 +493,11 @@ function exerciseCard(ex, i, indicator) {
     (abs ? 'Leave load blank for bodyweight.' : 'Log the weight and reps you complete so I can track this lift.');
   const directive = coachMessage('TITAN · Lift directive', coachText(cue) +
     (ex.rir == null ? '' : coachText('Reps in reserve · ' + ex.rir)));
-  if (!on) return '<article class="lift-card">' + header + directive + '</article>';
+  const removeLift = ex.extra
+    ? button('delete-lift', 'Delete lift', 'trash', 'text-btn delete-control delete-lift',
+        'data-i="' + i + '" aria-label="Delete ' + esc(ex.name) + ' lift"')
+    : '';
+  if (!on) return '<article class="lift-card">' + header + directive + removeLift + '</article>';
   const stats = [
     ['Weight', ex.weightLb == null ? 'Open' : ex.weightLb, ex.weightLb == null ? '' : 'lb'],
     [timed ? 'Sets × time' : 'Sets × reps', (ex.sets ?? '—') + ' × ' + prescription, ''],
@@ -529,13 +543,16 @@ function exerciseCard(ex, i, indicator) {
     return (
       '<div class="set-row' +
       gridClass +
-      '"><span class="set-index" data-set="' +
+      '"><div class="set-mark"><span class="set-index" data-set="' +
       i +
       '-' +
       s +
       '">' +
       String(s + 1).padStart(2, '0') +
       '</span>' +
+      button('delete-set', '', 'trash', 'delete-icon delete-control',
+        'data-i="' + i + '" data-slot="' + s + '" aria-label="Delete ' + esc(ex.name) +
+        ' set ' + (s + 1) + '" hidden') + '</div>' +
       fields('weight', s, 'weight in pounds', 'decimal', input.weight ?? (abs ? null : previousLoad ?? ex.weightLb)) +
       (uni
         ? fields('right', s, 'right reps', 'numeric', input.right) +
@@ -573,7 +590,7 @@ function exerciseCard(ex, i, indicator) {
     : '';
   return (
     '<article class="lift-card open">' +
-    header + directive +
+    header + directive + removeLift +
     '<div class="set-quote-slot" aria-live="polite"><aside class="set-quote" hidden><img src="' +
     esc(titanPhoto) + '" alt="" width="28" height="28"><div><small>Between sets · TITAN</small>' +
     '<blockquote></blockquote></div></aside></div>' +
@@ -716,10 +733,15 @@ function updateProgress() {
     const logged = new Set(complete.map(([slot]) => Number(slot)));
     const logger = mark.closest('.logger');
     const badges = logger.querySelectorAll('.set-index');
+    const deleteButtons = logger.querySelectorAll('[data-action="delete-set"]');
     let gap = -1;
     badges.forEach((badge, slot) => {
       const finished = logged.has(slot);
       badge.classList.toggle('done', finished);
+      const values = draft.slots[slot];
+      deleteButtons[slot].hidden = !values || (uni
+        ? numeric(values.right) === null && numeric(values.left) === null
+        : numeric(values.reps) === null);
       const nextSet = slot + 1 < badges.length ? !logged.has(slot + 1) : e.sets == null;
       if (finished && nextSet) gap = slot;
     });
@@ -758,6 +780,15 @@ function flags(e) {
 }
 function renderAvatar(view, indicator) {
   return view(feed.log?.entries || [], today(), undefined, feed.avatar, indicator);
+}
+function historyDeleteControls(row) {
+  if (!daySession(row.date).lifts.size && !history.some(item => item.date === row.date && item.key)) return '';
+  const day = 'data-date="' + esc(row.date) + '"';
+  return '<details class="guidance history-delete"><summary>Delete entries</summary>' +
+    (row.key ? detailsOf(row).map(({ set }) => button('delete-history-set', 'Delete set ' + set, 'trash',
+      'text-btn delete-control', day + ' data-lift="' + esc(row.key) + '" data-set="' + set +
+      '" data-name="' + esc(row.exercise || row.exerciseId) + '"')).join('') : '') +
+    button('delete-day', 'Delete workout', 'trash', 'text-btn delete-control', day) + '</details>';
 }
 function historyView(indicator) {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));
@@ -824,7 +855,7 @@ function historyView(indicator) {
               '<article class="panel session"><div class="panel-row"><strong>' +
               esc(showDate(e.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })) +
               '</strong><small>' +
-              esc(e.synced ? 'Synced with TITAN' : e.source === 'TITAN' ? 'TITAN log' : 'On device') +
+              '<span data-history-sync="' + history.indexOf(e) + '">' + esc(historySyncText(e)) + '</span>' +
               '</small></div><h3>' +
               esc(e.exercise || e.exerciseId) +
               '</h3><div class="session-reps"><b>' +
@@ -861,6 +892,7 @@ function historyView(indicator) {
                 'text-btn',
                 'data-date="' + esc(e.date) + '"',
               ) +
+              historyDeleteControls(e) +
               (hasSessionSync(e.date) ? syncLine(e.date) : '') +
               '</article>',
           )
@@ -1044,6 +1076,31 @@ function dialog(name, body) {
     body +
     '<p id="dialog-status" role="status"></p>';
   if (!$('#dialog').open) $('#dialog').showModal();
+}
+function deleteDialog(day, scope, name) {
+  const removal = deletion(day, logEntries(), scope);
+  if (!removal.hasEntries) return;
+  const heading = scope.set ? 'Delete set ' + scope.set + '?' : scope.lift ? 'Delete lift?' : 'Delete workout?';
+  const summary = scope.set ? 'Remove set ' + scope.set + ' from ' + name + '.' :
+    scope.lift ? 'Remove all logged sets and notes for ' + name + '.' :
+      'Remove logged lifts and lift notes for ' + shortDate(day) + '. Your check-in stays.';
+  dialog(heading, '<p>' + esc(summary) + '</p>' + (removal.marksLog ? '<p>' +
+    (scope.set ? 'The matching Log row will be marked removed.' : 'Matching Log rows will be marked removed.') +
+    '</p>' : '') +
+    '<form method="dialog" class="delete-actions"><button class="secondary" value="cancel" autofocus>Cancel</button>' +
+    '<button class="delete-confirm" value="delete">Delete</button></form>');
+  onDeleteConfirmation($('#dialog'), () => {
+    const confirmed = deletion(day, logEntries(), scope);
+    if (confirmed.marksLog && !removal.marksLog) {
+      deleteDialog(day, scope, name);
+      return;
+    }
+    confirmed.apply();
+    recompute();
+    setupProgram(false);
+    render();
+    tell(scope.set ? 'Set deleted.' : scope.lift ? 'Lift deleted.' : 'Workout deleted.');
+  });
 }
 function plateDialog(weight) {
   dialog('Plate calculator',
@@ -1265,6 +1322,24 @@ function refreshSyncStatus() {
     status.textContent = sessionSyncStatus(status.dataset.syncState);
   for (const control of document.querySelectorAll('[data-action="sync-now"]'))
     control.disabled = syncingSessions.has(control.dataset.scope);
+  for (const status of document.querySelectorAll('[data-history-sync]')) {
+    const row = history[status.dataset.historySync];
+    if (row) status.textContent = historySyncText(row);
+  }
+  const progress = $('#workout-save-state');
+  if (progress) {
+    const local = [...daySession().lifts.values()].map(lift => toLocalRow(date, '', lift)).filter(Boolean);
+    progress.textContent = !local.length ? 'No sets logged' :
+      local.every(liftIsSynced) ? 'Synced with TITAN' : 'Unsynced sets saved on this device';
+    $('#delete-today').hidden = !daySession().lifts.size && !history.some(row => row.date === date && row.key);
+  }
+}
+function historySyncText(row) {
+  if (row.key && row.local) return liftIsSynced(row.local) ? 'Synced with TITAN' : 'On device';
+  if (row.source === 'TITAN') return row.key || row.synced ? 'Synced with TITAN' : 'TITAN log';
+  const local = daySession(row.date).lifts.get(row.key);
+  const draft = local && toLocalRow(row.date, '', local);
+  return liftIsSynced(draft || row) ? 'Synced with TITAN' : 'On device';
 }
 function syncDialog() {
   const {url,key} = syncSettings();
@@ -1444,6 +1519,18 @@ document.addEventListener('click', async (e) => {
       case 'watch-form':
         coachingVideoDialog(ex);
         break;
+      case 'delete-set':
+        deleteDialog(date, { lift: ex.key, set: Number(btn.dataset.slot) + 1 }, ex.name);
+        break;
+      case 'delete-lift':
+        deleteDialog(date, { lift: ex.key }, ex.name);
+        break;
+      case 'delete-day':
+        deleteDialog(btn.dataset.date, { wholeWorkout: true });
+        break;
+      case 'delete-history-set':
+        deleteDialog(btn.dataset.date, { lift: btn.dataset.lift, set: Number(btn.dataset.set) }, btn.dataset.name);
+        break;
       case 'credits':
       case 'close':
         $('#dialog').close();
@@ -1569,14 +1656,17 @@ function setConnection() {
     ? 'Offline'
     : navigator.serviceWorker?.controller
       ? 'Offline ready'
-      : 'On device';
+      : 'Online';
 }
 window.addEventListener('online', () => {
   setConnection();
   scheduleSync();
   if (ready) loadDay(false);
 });
-window.addEventListener('offline', setConnection);
+window.addEventListener('offline', () => {
+  setConnection();
+  refreshSyncStatus();
+});
 for (const event of ['online', 'offline']) window.addEventListener(event, () => {
   const page = $('#page .motivation');
   if (page) mountMotivation(page);
@@ -1616,8 +1706,9 @@ async function init() {
       }
     },
   );
-  startSync(refreshSyncStatus);
+  setConnection();
   await loadDay();
+  startSync(refreshSyncStatus);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', setConnection);
     try {

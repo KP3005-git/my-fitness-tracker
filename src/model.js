@@ -290,12 +290,14 @@ export function peak(e) {
     .filter(number);
   return loads.length ? Math.max(...loads) : null;
 }
+export const sameSetDetails = (a, b) => a.set === b.set && a.weightLb === b.weightLb &&
+  (a.reps ?? null) === (b.reps ?? null) && (a.right ?? null) === (b.right ?? null) &&
+  (a.left ?? null) === (b.left ?? null);
 export function sameLift(a, b) {
   if (a.date !== b.date || a.exerciseId !== b.exerciseId || Array.isArray(a.reps) !== Array.isArray(b.reps))
     return false;
-  const seq = (e) =>
-    detailsOf(e).map((s) => [s.set, s.weightLb, s.reps ?? null, s.right ?? null, s.left ?? null]);
-  return JSON.stringify(seq(a)) === JSON.stringify(seq(b));
+  const sets = detailsOf(a), other = detailsOf(b);
+  return sets.length === other.length && sets.every((set, i) => sameSetDetails(set, other[i]));
 }
 export function mergeHistory(entries, local) {
   const rows = entries.map((e) => ({ ...e, source: 'TITAN' }));

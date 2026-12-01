@@ -86,7 +86,7 @@ export async function openStore(notice, remoteChange) {
       if (!Array.isArray(data)) return;
       const journal = storedFallback();
       if (!db) {
-        for (const [key, value] of data) changed(key, journal[key] ?? value);
+        for (const [key, value] of data) changed(key, Object.hasOwn(journal, key) ? journal[key] : value);
         remoteChange();
         return;
       }
@@ -96,7 +96,8 @@ export async function openStore(notice, remoteChange) {
         const before = records.get(key),
           req = tx.objectStore('fields').get(key);
         req.onsuccess = () => {
-          if (records.get(key) === before) changed(key, journal[key] ?? req.result);
+          if (records.get(key) === before)
+            changed(key, Object.hasOwn(journal, key) ? journal[key] : req.result);
         };
       }
       tx.oncomplete = remoteChange;
@@ -149,6 +150,7 @@ export function readSessions() {
   for (const [key, value] of records) {
     const [date, group, lift, field, slot] = JSON.parse(key);
     if (!['lift','sore','check'].includes(group)) continue;
+    if (group === 'lift' && value === null) continue;
     if (!sessions.has(date)) sessions.set(date, { lifts: new Map(), check: {}, soreness: new Map() });
     const s = sessions.get(date);
     if (group === 'check') {
