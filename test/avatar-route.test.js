@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { statChangesKey } from '../src/stat-changes.js';
+import { tierFor } from '../src/training-stats.js';
 
 test('the Avatar hash opens the profile and History links to it with a compact summary', {timeout: 3000}, async t => {
   const elements = new Map(['#nav', '#page', '#banners', '#dialog', '#availability', '.dock-toggle'].map(selector =>
@@ -62,7 +63,8 @@ test('the Avatar hash opens the profile and History links to it with a compact s
   const page = elements.get('#page');
   assert.equal(document.pageTitle, 'Avatar · My Fitness Tracker');
   assert.match(nav.innerHTML, /href="#avatar" aria-current="page"/);
-  assert.match(page.innerHTML, /stage-built\.webp/);
+  assert.match(page.innerHTML, /stage-strong\.webp/);
+  assert.ok(page.innerHTML.includes('Strength · 49 · ' + tierFor(49).label));
   assert.match(page.innerHTML, /XP to next level · 100 \/ 500/);
   assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="100" max="500">/);
   assert.match(page.innerHTML, /Streak 1\.0x/);
@@ -73,7 +75,7 @@ test('the Avatar hash opens the profile and History links to it with a compact s
   assert.equal(document.pageTitle, 'History · My Fitness Tracker');
   assert.match(page.innerHTML, /<a class="panel training-summary" href="#avatar">/);
   assert.match(page.innerHTML, /Level 1<\/span>/);
-  assert.match(page.innerHTML, /Strength 30 · Body 76/);
+  assert.match(page.innerHTML, /Strength 49 · Body 76/);
   assert.match(page.innerHTML, /XP 100 \/ 500/);
   assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="100" max="500">/);
   assert.match(page.innerHTML, /Streak 1\.0x/);
@@ -92,18 +94,19 @@ test('the Avatar hash opens the profile and History links to it with a compact s
     absLog('Plank', 'seconds', 30, 'abs:plank') + '\n' +
     absLog('Knee raises', '', 12, 'abs:hanging-knee-raise');
   await refresh();
-  assert.match(page.innerHTML, /Strength 35 <span[^>]*aria-label="up 5"/);
+  assert.match(page.innerHTML, /Strength 53 <span[^>]*aria-label="up 4"/);
   assert.match(page.innerHTML, /Body 100 <span[^>]*aria-label="up 24"/);
   assert.match(page.innerHTML, /XP 175 <span[^>]*aria-label="up 75"/);
   assert.match(page.innerHTML, /Add waist for accuracy/);
   const snapshot = JSON.parse(storage.get(statChangesKey));
-  assert.deepEqual(snapshot['avatar.strength'], {value:35, delta:5});
+  assert.deepEqual(snapshot['avatar.strength'], {value:53, delta:4});
   assert.deepEqual(snapshot['avatar.body'], {value:100, delta:24});
   assert.deepEqual(snapshot['avatar.xp'], {value:175, delta:75});
 
   location.hash = '#avatar';
   window.dispatchEvent(new Event('hashchange'));
-  assert.match(page.innerHTML, /Strength · 35 <span[^>]*aria-label="up 5"/);
+  assert.match(page.innerHTML, /Strength · 53 <span[^>]*aria-label="up 4"/);
+  assert.ok(page.innerHTML.includes(' · ' + tierFor(53).label + '</span>'));
   assert.match(page.innerHTML, /<progress aria-label="XP toward next level" value="175" max="500">/);
   assert.match(page.innerHTML, /Add waist for accuracy/);
 

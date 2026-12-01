@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { rules, trainingStats } from './training-stats.js';
+import { nextTier, rules, STRENGTH_TIERS, tierFor, trainingStats } from './training-stats.js';
 
 export const avatarStages = [
   { id: 'rookie', label: 'Rookie', minimum: 0, image: 'assets/avatar/stage-rookie.webp' },
@@ -44,6 +44,25 @@ const score = (value, key, indicator) => {
 };
 const bar = (name, value, key, indicator) => '<label>' + name + ' · ' + score(value, key, indicator) +
   '<progress value="' + value + '" max="100"></progress></label>';
+function strengthBar(value, indicator) {
+  const current = tierFor(value);
+  const next = nextTier(value);
+  const hint = next ? `${Math.ceil(next.minimum - value)} to ${next.label}` : `${current.label} is the top tier.`;
+  const segments = STRENGTH_TIERS.map((tier, index) => {
+    const maximum = STRENGTH_TIERS[index + 1]?.minimum ?? 100;
+    const width = maximum - tier.minimum;
+    const filled = Math.min(1, Math.max(0, (value - tier.minimum) / width)) * 100;
+    const active = tier === current ? ' is-current' : '';
+    return `<span class="training-strength-segment${active}" style="--tier-width:${width}%;--tier-fill:${filled}%"></span>`;
+  }).join('');
+  return `<details class="training-strength">
+    <summary>
+      <span class="training-strength-label"><span>Strength · ${score(value, 'strength', indicator)} · ${current.label}</span></span>
+      <span class="training-strength-bar" aria-hidden="true">${segments}</span>
+    </summary>
+    <span class="training-strength-hint">${hint}</span>
+  </details>`;
+}
 const xpProgress = ({xp, nextLevelXP}, indicator, label) =>
   `<small>${label} ${xp}${indicator('avatar.xp', xp)} / ${nextLevelXP}</small>
   <progress aria-label="XP toward next level" value="${xp}" max="${nextLevelXP}"></progress>`;
@@ -74,7 +93,7 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
       <h1>Kaelen ${levelBadge(stats.level, indicator)}</h1>
       ${xpProgress(stats, indicator, 'XP to next level ·')}
       <small>${streakText(stats)}</small>
-      ${bar('Strength', stats.strength, 'strength', indicator)}
+      ${strengthBar(stats.strength, indicator)}
       ${bar('Body', stats.body, 'body', indicator)}
       ${waistHint(stats)}
       <section class="training-stage">

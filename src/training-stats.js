@@ -5,6 +5,31 @@ export const rules = {
   bodyweightLb: 210, heightIn: 74, waistIn: null,
   windowDays: 28, strengthGraceDays: 21, strengthDailyLoss: 0.003,
 };
+
+export const STRENGTH_TIERS = [
+  {minimum: 0, label: 'Untrained'},
+  {minimum: 12, label: 'Beginner'},
+  {minimum: 25, label: 'Novice I'},
+  {minimum: 37, label: 'Novice II'},
+  {minimum: 50, label: 'Intermediate I'},
+  {minimum: 62, label: 'Intermediate II'},
+  {minimum: 75, label: 'Advanced'},
+  {minimum: 88, label: 'Elite'},
+];
+
+export function tierFor(score) {
+  return STRENGTH_TIERS.findLast(tier => score >= tier.minimum);
+}
+
+export function nextTier(score) {
+  return STRENGTH_TIERS.find(tier => score < tier.minimum);
+}
+
+const bodyweightAnchors = new Map([
+  ['bench-press', [1, 1.5]],
+  ['deadlift', [1.75, 2.5]],
+  ['barbell-squat', [1.5, 2]],
+]);
 const seedStandards = [
   ['bench-press', [153, 199, 254, 315, 380], 1],
   ['barbell-incline-bench', [138, 179, 228, 283, 340], 1],
@@ -33,6 +58,15 @@ function tierScore(max, tiers) {
   return Math.min(100, 90 + 10 * (max - elite) / (0.15 * elite));
 }
 
+function anchoredTiers(tiers, [intermediateRatio, advancedRatio], bodyweightLb) {
+  const [beginner, novice, intermediate, advanced, elite] = tiers;
+  const newIntermediate = bodyweightLb * intermediateRatio;
+  const newAdvanced = bodyweightLb * advancedRatio;
+  const lowerScale = newIntermediate / intermediate;
+  return [beginner * lowerScale, novice * lowerScale, newIntermediate, newAdvanced,
+    elite * (newAdvanced / advanced)];
+}
+
 const clampScore = score => Math.min(100, Math.max(0, score));
 const positive = value => Number.isFinite(value) && value > 0;
 
@@ -58,9 +92,8 @@ function loggedRows(history, asOf) {
 function strengthScore(rows, asOf, settings, standards) {
   if (!rows.length) return 0;
   const hasSheetStandards = Boolean(standards?.length);
-  const referenceLb = hasSheetStandards ? settings.bodyweightLb : rules.bodyweightLb;
-  // Compare bodyweight ratios by putting e1RMs on the same basis as the tiers.
-  const loadScale = referenceLb / settings.bodyweightLb;
+  const bodyweightLb = positive(settings.bodyweightLb) ? settings.bodyweightLb : rules.bodyweightLb;
+  const loadScale = hasSheetStandards ? 1 : rules.bodyweightLb / bodyweightLb;
   const scoredLifts = new Map((hasSheetStandards ? standards : seedStandards)
     .filter(lift => lift.weight > 0).map(lift => [lift.exerciseId, lift]));
   const latest = rows.reduce((d, r) => r.date > d ? r.date : d, '');
@@ -79,7 +112,11 @@ function strengthScore(rows, asOf, settings, standards) {
   let weightedScore = 0, totalWeight = 0;
   for (const [exerciseId, max] of best) {
     const {tiers, weight} = scoredLifts.get(exerciseId);
-    weightedScore += weight * tierScore(max * loadScale, tiers);
+    const ratios = bodyweightAnchors.get(exerciseId);
+    const score = ratios
+      ? tierScore(max, anchoredTiers(tiers, ratios, bodyweightLb))
+      : tierScore(max * loadScale, tiers);
+    weightedScore += weight * score;
     totalWeight += weight;
   }
   return clampScore((totalWeight ? weightedScore / totalWeight : 0) *

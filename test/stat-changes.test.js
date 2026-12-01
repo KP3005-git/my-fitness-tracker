@@ -46,6 +46,6 @@ test('Avatar displays a decrease when its fallback Strength score decays', () =>
     return markup;
   }
 
-  assert.match(show('2026-11-20'), /Strength · 30<progress/);
-  assert.match(show('2026-11-24'), /Strength · 27 <span[^>]*aria-label="down 3">▼ −3/);
+  assert.match(show('2026-11-20'), /Strength · 49 · /);
+  assert.match(show('2026-11-24'), /Strength · 46 <span[^>]*aria-label="down 3">▼ −3/);
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { avatarStages, avatarSummary, progressAvatar, selectAvatarStage } from '../src/progress-avatar.js';
 import { loadAvatarSheets } from '../src/avatar-sheet.js';
+import { STRENGTH_TIERS, tierFor, nextTier } from '../src/training-stats.js';
 
 const expectedStages = [
   ['rookie', 'Rookie', 0],
@@ -34,8 +35,8 @@ test('ten portrait bands use inclusive minima and preserve fractional progress',
 
 test('Avatar uses twice the Strength weight of Body and shows the BMI hint when waist is missing', () => {
   const date = '2026-11-26';
-  const history = [{date, exerciseId:'bench-press', weightLb:112.5, reps:[10]}];
-  const standards = [{exerciseId:'bench-press', tiers:[50, 100, 150, 200, 250], weight:1}];
+  const history = [{date, exerciseId:'barbell-incline-bench', weightLb:112.5, reps:[10]}];
+  const standards = [{exerciseId:'barbell-incline-bench', tiers:[50, 100, 150, 200, 250], weight:1}];
   const config = {bodyweightLb:25 * 74 ** 2 / 703};
   const display = progressAvatar(history, date, undefined, {standards, config});
   assert.match(display, /Strength · 50/);
@@ -53,10 +54,10 @@ test('Avatar uses twice the Strength weight of Body and shows the BMI hint when 
 test('a computed mid-band stage shows one portrait and progress toward the next stage', () => {
   const date = '2026-11-30';
   // 78.5 lb estimated 1RM gives 18.55 Strength. A Body score of 100 gives a stage score of 45.7.
-  const history = [{date, exerciseId:'bench-press', weightLb:58.875, reps:[10]}];
+  const history = [{date, exerciseId:'barbell-incline-bench', weightLb:58.875, reps:[10]}];
   const options = {
     config:{heightIn:74, waistIn:33},
-    standards:[{exerciseId:'bench-press', tiers:[50, 100, 150, 200, 250], weight:1}],
+    standards:[{exerciseId:'barbell-incline-bench', tiers:[50, 100, 150, 200, 250], weight:1}],
   };
   const display = progressAvatar(history, date, undefined, options);
   assert.match(display, /Stage 5\/10, <strong>Built<\/strong>/);
@@ -67,6 +68,33 @@ test('a computed mid-band stage shows one portrait and progress toward the next 
   assert.ok(progress);
   assert.ok(Math.abs(Number(progress[1]) - 0.57) < 1e-12);
   assert.match(avatarSummary(history, date, undefined, options), /Stage 5\/10, Built · 57% toward Strong/);
+});
+
+test('Avatar Strength shows the score and tier, eight proportional segments and the next-tier hint', () => {
+  const date = '2026-11-30';
+  const exerciseId = 'barbell-incline-bench';
+  const standards = [{exerciseId, tiers:[50, 100, 150, 200, 250], weight:1}];
+  const show = weightLb => progressAvatar([{date, exerciseId, weightLb, reps:[10]}], date, undefined, {standards});
+  const score = 39;
+  const current = tierFor(score);
+  const next = nextTier(score);
+  const display = show(96);
+  assert.ok(display.includes('Strength · ' + score + ' · ' + current.label));
+  assert.ok(display.includes('>' + (next.minimum - score) + ' to ' + next.label + '</span>'));
+  const segments = [...display.matchAll(/class="training-strength-segment( is-current)?" style="--tier-width:(\d+)%;--tier-fill:([\d.]+)%"/g)];
+  assert.equal(segments.length, STRENGTH_TIERS.length);
+  for (const [index, tier] of STRENGTH_TIERS.entries()) {
+    const width = (STRENGTH_TIERS[index + 1]?.minimum ?? 100) - tier.minimum;
+    const [, active, segmentWidth, fill] = segments[index];
+    assert.equal(Number(segmentWidth), width);
+    assert.equal(Boolean(active), tier === current);
+    assert.equal(Number(fill), Math.min(1, Math.max(0, (score - tier.minimum) / width)) * 100);
+  }
+  const elite = show(250);
+  const top = STRENGTH_TIERS.at(-1).label;
+  assert.ok(elite.includes('Strength · 100 · ' + top));
+  assert.ok(elite.includes('>' + top + ' is the top tier.</span>'));
+  assert.doesNotMatch(elite, /training-strength-hint">\d+ to /);
 });
 
 test('custom stage sets still report next-stage progress', () => {
