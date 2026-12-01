@@ -2,11 +2,16 @@ import { icon } from './icons.js';
 import { rules, trainingStats } from './training-stats.js';
 
 export const avatarStages = [
-  { id: 'lean', minimum: 0, image: 'assets/avatar/stage-lean.webp' },
-  { id: 'lean-built', minimum: 25, image: 'assets/avatar/stage-lean-built.webp' },
-  { id: 'built', minimum: 41, image: 'assets/avatar/stage-built.webp' },
-  { id: 'built-king', minimum: 61, image: 'assets/avatar/stage-built-king.webp' },
-  { id: 'king', minimum: 80, image: 'assets/avatar/stage-king.webp' },
+  { id: 'rookie', label: 'Rookie', minimum: 0, image: 'assets/avatar/stage-rookie.webp' },
+  { id: 'lean', label: 'Lean', minimum: 10, image: 'assets/avatar/stage-lean.webp' },
+  { id: 'lean-built', label: 'Lean-Built', minimum: 20, image: 'assets/avatar/stage-lean-built.webp' },
+  { id: 'athletic', label: 'Athletic', minimum: 30, image: 'assets/avatar/stage-athletic.webp' },
+  { id: 'built', label: 'Built', minimum: 40, image: 'assets/avatar/stage-built.webp' },
+  { id: 'strong', label: 'Strong', minimum: 50, image: 'assets/avatar/stage-strong.webp' },
+  { id: 'shredded', label: 'Shredded', minimum: 60, image: 'assets/avatar/stage-shredded.webp' },
+  { id: 'built-king', label: 'Built-King', minimum: 70, image: 'assets/avatar/stage-built-king.webp' },
+  { id: 'king', label: 'King', minimum: 80, image: 'assets/avatar/stage-king.webp' },
+  { id: 'titan', label: 'Titan', minimum: 90, image: 'assets/avatar/stage-titan.webp' },
 ];
 
 export function selectAvatarStage(progress, stages = avatarStages) {
@@ -21,7 +26,8 @@ function avatarProfile(history, date, stages, options = {}) {
   const row = options.rows?.reduce((latest, entry) =>
     entry.date <= date && (!latest || entry.date >= latest.date) ? entry : latest, null);
   const stats = trainingStats(history, date, options);
-  const override = row?.stage && stages.find(stage => stage.id === row.stage);
+  const stageId = typeof row?.stage === 'string' ? row.stage.trim().toLowerCase() : '';
+  const override = stageId && stages.find(stage => stage.id === stageId);
   const portrait = override
     ? {current: override, blend: 0}
     : selectAvatarStage((2 * stats.strength + stats.body) / 3, stages);
@@ -29,7 +35,9 @@ function avatarProfile(history, date, stages, options = {}) {
 }
 
 const levelBadge = (level, indicator) => `<span class="training-level">Level ${level}</span>${indicator('avatar.level', level)}`;
-const stageName = stage => stage.id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+const stageName = stage => stage.label ?? stage.id.split('-')
+  .map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+const stageNumber = (stage, stages) => `Stage ${stages.indexOf(stage) + 1}/${stages.length}`;
 const score = (value, key, indicator) => {
   const rounded = Math.round(value);
   return rounded + indicator('avatar.' + key, rounded);
@@ -71,7 +79,7 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
       ${bar('Body', stats.body, 'body', indicator)}
       ${waistHint(stats)}
       <section class="training-stage">
-        <h2>Portrait stage <strong>${stageName(current)}</strong></h2>
+        <h2>${stageNumber(current, stages)}, <strong>${stageName(current)}</strong></h2>
         ${stageProgress}
       </section>
       ${coachNote}${weightNote}
@@ -87,7 +95,8 @@ export function avatarSummary(history, date, stages = avatarStages, options, ind
     <div>
       <div class="training-summary-title"><strong>Kaelen</strong> ${levelBadge(stats.level, indicator)}</div>
       ${xpProgress(stats, indicator, 'XP')}
-      <small>${streakText(stats)}${progress}</small>
+      <small>${streakText(stats)}</small>
+      <small>${stageNumber(portrait.current, stages)}, ${stageName(portrait.current)}${progress}</small>
       <small>Strength ${score(stats.strength, 'strength', indicator)} · Body ${score(stats.body, 'body', indicator)}</small>
       ${waistHint(stats)}
     </div>
