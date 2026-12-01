@@ -69,7 +69,6 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
   return `<section class="panel training-profile">
     <div class="training-portrait">
       <img src="./${current.image}" width="864" height="1152" alt="Kaelen at the ${stageName(current)} stage">
-      ${blend > 0 ? `<img class="training-portrait-next" src="./${next.image}" width="864" height="1152" alt="" style="opacity:${blend}">` : ''}
     </div>
     <div class="training-details">
       <h1>Kaelen ${levelBadge(stats.level, indicator)}</h1>

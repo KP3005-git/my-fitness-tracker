@@ -50,7 +50,26 @@ test('Avatar uses twice the Strength weight of Body and shows the BMI hint when 
     /Final portrait stage reached/);
 });
 
-test('custom stage sets still support portrait blending', () => {
+test('a computed mid-band stage shows one portrait and progress toward the next stage', () => {
+  const date = '2026-11-30';
+  // 78.5 lb estimated 1RM gives 18.55 Strength. A Body score of 100 gives a stage score of 45.7.
+  const history = [{date, exerciseId:'bench-press', weightLb:58.875, reps:[10]}];
+  const options = {
+    config:{heightIn:74, waistIn:33},
+    standards:[{exerciseId:'bench-press', tiers:[50, 100, 150, 200, 250], weight:1}],
+  };
+  const display = progressAvatar(history, date, undefined, options);
+  assert.match(display, /Stage 5\/10, <strong>Built<\/strong>/);
+  assert.match(display, /src="\.\/assets\/avatar\/stage-built\.webp"/);
+  assert.doesNotMatch(display, /training-portrait-next/);
+  assert.equal([...display.matchAll(/<img\b/g)].length, 1);
+  const progress = display.match(/57% toward Strong\s*<progress value="([^"]+)" max="1">/);
+  assert.ok(progress);
+  assert.ok(Math.abs(Number(progress[1]) - 0.57) < 1e-12);
+  assert.match(avatarSummary(history, date, undefined, options), /Stage 5\/10, Built · 57% toward Strong/);
+});
+
+test('custom stage sets still report next-stage progress', () => {
   const [first] = avatarStages;
   const middle = {id:'custom-middle', minimum:7, image:'middle.webp'};
   const final = {id:'custom-final', minimum:95, image:'final.webp'};
@@ -107,7 +126,7 @@ test('sheet data is read by name and cached, with Notes and Stage retained indep
   assert.match(view, /Stage 9\/10, <strong>King<\/strong>/);
   assert.match(view, /The Avatar sheet locks the portrait to this stage/);
   assert.match(view, /&lt;strong&gt;Coach note&lt;\/strong&gt;/);
-  assert.doesNotMatch(view, /training-portrait-next|stale|% toward|Add waist/);
+  assert.doesNotMatch(view, /stale|% toward|max="1"|Add waist/);
   assert.match(display('2026-12-20'), /Stage 2\/10, <strong>Lean<\/strong>/);
 
   connection.onLine = false;
@@ -147,7 +166,7 @@ test('sheet Stage accepts all ten IDs with mixed casing and spaces and ignores u
     assert.ok(display.includes(`Stage ${index + 1}/10, <strong>${label}</strong>`), id);
     assert.ok(display.includes(`src="./assets/avatar/stage-${id}.webp"`), id);
     assert.match(display, /The Avatar sheet locks the portrait/);
-    assert.doesNotMatch(display, /training-portrait-next|% toward/);
+    assert.doesNotMatch(display, /% toward|max="1"/);
     assert.ok(avatarSummary([], date, undefined, feeds).includes(`Stage ${index + 1}/10, ${label}</small>`));
   }
   const computed = progressAvatar([], date);
