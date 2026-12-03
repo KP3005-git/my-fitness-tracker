@@ -101,7 +101,7 @@ test('the Avatar hash opens the profile and History links to it with a compact s
   const snapshot = JSON.parse(storage.get(statChangesKey));
   assert.deepEqual(snapshot['avatar.strength'], {value:53, delta:4});
   assert.deepEqual(snapshot['avatar.body'], {value:100, delta:24});
-  assert.deepEqual(snapshot['avatar.xp'], {value:175, delta:75});
+  assert.deepEqual(snapshot['avatar.totalXP'], {value:175, delta:75});
 
   location.hash = '#avatar';
   window.dispatchEvent(new Event('hashchange'));

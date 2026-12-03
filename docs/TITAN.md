@@ -82,7 +82,7 @@ Run `node scripts/validate-data.mjs` before committing. Push to main to deploy t
 
 ## Avatar profile
 
-Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Body. **History** shows the same numbers in a compact summary that links to the profile. The app computes Level and XP from workout XP and Strength from logged lifts. Body uses waist-to-height when waist is available and falls back to BMI. The tracker compares the displayed numbers with the last ones shown on this device and adds an up or down arrow when they change.
+Open **Avatar** in the tracker dock to see Kaelen’s portrait, stage progress, Level, XP, Strength, and Body. **History** shows the same numbers in a compact summary that links to the profile. The app computes Level and XP from workout XP and Strength from logged lifts. Body uses waist-to-height when waist is available and falls back to BMI. The tracker adds an up or down arrow when a stat changes from its last reading on this device. XP displays the current level’s remainder and tracks changes in total XP. Portrait progress displays the percentage within the current stage and tracks percentage points across completed stages.
 
 In TITAN Lift Log - Kaelen, use **Avatar** for portrait overrides and notes, and **Avatar Config** and **Avatar Standards** for scoring inputs. Keep Workouts, Log, Next Targets, and Motivation Media in place with their existing names and tab IDs. The tracker reads the avatar tabs by name on open, reload, reconnect, and return to the app. It stores the last successful parse of each tab for offline use.
 

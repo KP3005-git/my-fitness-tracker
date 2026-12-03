@@ -63,14 +63,16 @@ function strengthBar(value, indicator) {
     <span class="training-strength-hint">${hint}</span>
   </details>`;
 }
-const xpProgress = ({xp, nextLevelXP}, indicator, label) =>
-  `<small>${label} ${xp}${indicator('avatar.xp', xp)} / ${nextLevelXP}</small>
+const xpProgress = ({xp, totalXP, nextLevelXP}, indicator, label) =>
+  `<small>${label} ${xp}${indicator('avatar.totalXP', totalXP)} / ${nextLevelXP}</small>
   <progress aria-label="XP toward next level" value="${xp}" max="${nextLevelXP}"></progress>`;
 const streakText = ({streak}) => `Streak ${streak.toFixed(1)}x`;
 const waistHint = stats => stats.needsWaist ? '<small>Add waist for accuracy</small>' : '';
-const stageProgressText = ({next, blend}, indicator) => {
+const stageProgressText = ({current, next, blend}, stages, indicator) => {
   const percent = Math.min(99, Math.round(blend * 100));
-  return `${percent}%${indicator('avatar.stageProgress', percent)} toward ${stageName(next)}`;
+  // Count completed bands so the delta stays in percentage points across stage changes.
+  const delta = indicator('avatar.totalStageProgress', stages.indexOf(current) * 100 + percent);
+  return next ? `${percent}%${delta} toward ${stageName(next)}` : '';
 };
 const noIndicator = () => '';
 
@@ -81,8 +83,9 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
     ? '<small>' + notes.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</small>'
     : '';
   const weightNote = defaultBodyweight ? `<small>Strength uses a default bodyweight of ${rules.bodyweightLb} lb.</small>` : '';
+  const progress = override ? '' : stageProgressText(portrait, stages, indicator);
   const stageProgress = override ? '<p>The Avatar sheet locks the portrait to this stage.</p>'
-    : next ? `<label>${stageProgressText(portrait, indicator)}
+    : next ? `<label>${progress}
         <progress value="${blend}" max="1"></progress></label>`
       : '<p>Final portrait stage reached.</p>';
   return `<section class="panel training-profile">
@@ -106,15 +109,15 @@ export function progressAvatar(history, date, stages = avatarStages, options, in
 }
 
 export function avatarSummary(history, date, stages = avatarStages, options, indicator = noIndicator) {
-  const {stats, portrait} = avatarProfile(history, date, stages, options);
-  const progress = portrait.next ? ' · ' + stageProgressText(portrait, indicator) : '';
+  const {stats, portrait, override} = avatarProfile(history, date, stages, options);
+  const progress = override ? '' : stageProgressText(portrait, stages, indicator);
   return `<a class="panel training-summary" href="#avatar">
     ${icon('avatar')}
     <div>
       <div class="training-summary-title"><strong>Kaelen</strong> ${levelBadge(stats.level, indicator)}</div>
       ${xpProgress(stats, indicator, 'XP')}
       <small>${streakText(stats)}</small>
-      <small>${stageNumber(portrait.current, stages)}, ${stageName(portrait.current)}${progress}</small>
+      <small>${stageNumber(portrait.current, stages)}, ${stageName(portrait.current)}${progress ? ' · ' + progress : ''}</small>
       <small>Strength ${score(stats.strength, 'strength', indicator)} · Body ${score(stats.body, 'body', indicator)}</small>
       ${waistHint(stats)}
     </div>
