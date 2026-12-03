@@ -28,6 +28,7 @@ import { movementFor } from './movement.js';
 import { coachingVideoFor, loadCoachingVideos, watchFormButton } from './coaching-videos.js';
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
+import { gymAttendance, monthWeeks, shiftMonth } from './gym-attendance.js';
 import {
   configureSync, currentLog, deletion, enrollSet, hasSessionSync, liftIsSynced, onDeleteConfirmation,
   reconcileEntries, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
@@ -75,6 +76,7 @@ let notices = [],
   exportDate = '',
   exportingHistory = false;
 let pendingUpdate = null;
+let attendanceMonth = null;
 const logEntries = () => feed.log?.entries || [];
 let activeTimer = null,
   audioContext,
@@ -790,6 +792,40 @@ function historyDeleteControls(row) {
       '" data-name="' + esc(row.exercise || row.exerciseId) + '"')).join('') : '') +
     button('delete-day', 'Delete workout', 'trash', 'text-btn delete-control', day) + '</details>';
 }
+function attendanceView() {
+  const now = today();
+  const month = attendanceMonth || now.slice(0, 7);
+  const name = showDate(month + '-01', { month: 'long', year: 'numeric' });
+  const { current, best, missed, status } = gymAttendance(history, now);
+  const labels = {
+    gym: 'Workout logged', rest: 'Rest or optional training', missed: 'Missed training',
+    upcoming: 'Upcoming', planned: 'Training today', untracked: 'Before tracking',
+  };
+  const stats = [[current, 'Current streak'], [best, 'Best streak'], [missed, 'Missed in a row']];
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  return '<section class="panel attendance" aria-labelledby="attendance-title">' +
+    '<h2 class="panel-title" id="attendance-title">' + icon('today') + 'Gym attendance</h2>' +
+    '<dl class="attendance-stats">' + stats.map(([value, label]) =>
+      '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl>' +
+    '<div class="attendance-month">' +
+    button('attendance-month', '‹', '', 'icon-btn', 'aria-label="Previous month" data-offset="-1"') +
+    '<h3 aria-live="polite">' + name + '</h3>' +
+    button('attendance-month', '›', '', 'icon-btn', 'aria-label="Next month" data-offset="1"') + '</div>' +
+    '<table class="attendance-calendar" aria-label="' + name + ' attendance"><thead><tr>' +
+    weekdays.map(day => '<th scope="col" abbr="' + day + '">' + day.slice(0, 3) + '</th>').join('') +
+    '</tr></thead><tbody>' + monthWeeks(month).map(week => '<tr>' + week.map(day => {
+      if (!day) return '<td></td>';
+      const state = status(day);
+      return '<td><time class="attendance-day" datetime="' + day + '" data-attendance="' + state + '"' +
+        (day === now ? ' aria-current="date"' : '') + '>' + Number(day.slice(-2)) +
+        '<span class="attendance-sr">, ' + labels[state] + '</span></time></td>';
+    }).join('') + '</tr>').join('') + '</tbody></table>' +
+    '<ul class="attendance-legend">' + ['gym', 'rest', 'missed'].map(state =>
+      '<li><span data-attendance="' + state + '" aria-hidden="true"></span>' + labels[state] + '</li>').join('') +
+    '</ul><p class="attendance-note">' + (best
+      ? 'Rest and optional days keep streaks going. A workout on any day counts.'
+      : 'Logged workouts will appear here automatically.') + '</p></section>';
+}
 function historyView(indicator) {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));
   if (!choices.has(selectedLift)) selectedLift = history.at(-1)?.exerciseId || '';
@@ -817,6 +853,7 @@ function historyView(indicator) {
     '</select></label>';
   return (
     heading('Lift history', rows.length ? button('export-history', 'Export history', 'share', 'primary') : '') +
+    attendanceView() +
     renderAvatar(avatarSummary, indicator) +
     coachMessage('TITAN · Progress review', coachText(!rows.length
       ? 'Log your first set, Kaelen, and I’ll start tracking your working weight and volume.'
@@ -1497,6 +1534,13 @@ document.addEventListener('click', async (e) => {
     ex = lifts[i];
   try {
     switch (act) {
+      case 'attendance-month': {
+        const offset = btn.dataset.offset;
+        attendanceMonth = shiftMonth(attendanceMonth || today().slice(0, 7), Number(offset));
+        $('.attendance').outerHTML = attendanceView();
+        $('.attendance [data-offset="' + offset + '"]').focus({ preventScroll: true });
+        break;
+      }
       case 'toggle': {
         const opening = !expanded.has(ex.key);
         if (opening) expanded.add(ex.key);

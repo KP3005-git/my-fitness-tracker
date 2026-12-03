@@ -2157,3 +2157,137 @@ dialog {
   align-items: center;
   min-height: 44px;
 }
+
+.attendance {
+  --attendance-gym: #91adff;
+  --attendance-rest: #aeb9d4;
+  --attendance-missed: #e3b78e;
+  background: linear-gradient(145deg, #182540e8, #0c1220ed);
+  padding: clamp(10px, 4vw, 23px);
+  margin-bottom: 14px;
+}
+.attendance .panel-title {
+  margin: 0;
+}
+.attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 13px 0 4px;
+  padding: 9px 0 11px;
+  background: #090f1d99;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+.attendance-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.attendance-stats div + div {
+  border-left: 1px solid var(--line);
+}
+.attendance-stats dt {
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+.attendance-stats dd {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.attendance-stats div:first-child dd {
+  color: var(--attendance-gym);
+}
+.attendance-month {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+}
+.attendance-month h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.attendance-month button {
+  color: var(--accent);
+  font-size: 1.55rem;
+}
+.attendance-calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.attendance-calendar th {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding-bottom: 3px;
+}
+.attendance-calendar td {
+  padding: 0;
+}
+.attendance-day {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  background: #09101e80;
+  font-size: 0.8rem;
+}
+.attendance [data-attendance="gym"] {
+  color: #0b1630;
+  background: var(--attendance-gym);
+  font-weight: 750;
+}
+.attendance [data-attendance="rest"] {
+  color: var(--attendance-rest);
+  border: 1px dashed currentColor;
+}
+.attendance [data-attendance="missed"] {
+  color: var(--attendance-missed);
+  border: 1px solid currentColor;
+}
+.attendance [aria-current="date"] {
+  box-shadow: inset 0 -2px 0 currentColor;
+  font-weight: 750;
+}
+.attendance-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 11px;
+  padding: 0;
+  margin: 9px 3px 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.attendance-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.attendance-legend span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.attendance .attendance-note {
+  margin: 7px 3px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.attendance-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

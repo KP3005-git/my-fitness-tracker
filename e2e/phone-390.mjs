@@ -87,6 +87,15 @@ async function audit(page, name) {
   page.on('console', onConsole);
   page.on('pageerror', onError);
   await page.goto(app + name.hash, { waitUntil: 'domcontentloaded' });
+  if (name.name === 'history') {
+    const calendar = page.getByRole('region', { name: 'Gym attendance' });
+    await calendar.waitFor();
+    const month = await calendar.getByRole('heading', { level: 3 }).textContent();
+    await calendar.getByRole('button', { name: 'Previous month' }).click();
+    assert.notEqual(await calendar.getByRole('heading', { level: 3 }).textContent(), month);
+    await calendar.getByRole('button', { name: 'Next month' }).click();
+    assert.equal(await calendar.getByRole('heading', { level: 3 }).textContent(), month);
+  }
   await page.waitForTimeout(400);
   const measure = await page.evaluate(() => {
     const doc = document.documentElement;
