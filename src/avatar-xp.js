@@ -81,5 +81,5 @@ export function avatarXP(rows, asOf, plannedExercises) {
     xp -= nextLevelXP;
     nextLevelXP = xpForLevel(++level);
   }
-  return {level, xp, nextLevelXP, streak: multiplier / 10};
+  return {level, xp, totalXP, nextLevelXP, streak: multiplier / 10};
 }
