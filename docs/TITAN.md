@@ -68,6 +68,10 @@ Optional prescription fields can be omitted or null. Keep unknown loads null. Th
 
 ## History and targets
 
+**Gym attendance** sits at the top of History. The calendar marks each Indianapolis date with at least one logged set from device or accepted TITAN history, including cached history when offline. Multiple lifts on the same date count as one gym day.
+
+The current and best streaks count gym days. The weekly templates define planned training by prescribed lifts or ab exercises. The current weekend templates leave cardio and abs self-directed, so attendance treats those days as optional. Unlogged rest and optional days preserve both streak counters, and a workout on any day adds to the gym streak. An unlogged planned training day breaks the gym streak and adds to **Missed in a row** after the date ends. The next logged workout resets that counter. Tracking starts with the first recorded gym day.
+
 For a Sheet refresh, save the complete CSV exports to `imports/Log.csv` and `imports/Next Targets.csv`, then run `python scripts/import_sheet.py`. This replaces both feeds, resolves aliases in `data/exercises.json`, and applies labeled target revisions. Keep the Sheet current when making direct JSON edits so the next import retains them.
 
 For an accepted set, append a row to `entries` in `data/log.json`, for example `{"date":"2030-04-02","exerciseId":"deadlift","weightLb":95,"sets":1,"reps":[8]}`. Group multiple sets of the same lift into its reps array. Use `{"right":[8],"left":[7]}` for per-side reps. For varying loads add `setDetails`, e.g. `[{"set":1,"weightLb":95,"reps":8},{"set":2,"weightLb":100,"reps":6}]`, alongside `"reps":[8,6]`.
