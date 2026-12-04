@@ -53,6 +53,10 @@ All mapped demos are served from this repository. Free Exercise DB sequences alt
 | dumbbell-bench-press | [dumbbell-bench-press.gif](library/dumbbell-bench-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Bench_Press) | Unlicense |
 | incline-dumbbell-press | [incline-dumbbell-press.gif](library/incline-dumbbell-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Press) | Unlicense |
 | seated-dumbbell-shoulder-press | [seated-dumbbell-shoulder-press.gif](library/seated-dumbbell-shoulder-press.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Shoulder_Press) | Unlicense |
+| incline-dumbbell-curl | [incline-dumbbell-curl.gif](library/incline-dumbbell-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Curl) | Unlicense |
+| cross-body-hammer-curl | [cross-body-hammer-curl.gif](library/cross-body-hammer-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cross_Body_Hammer_Curl) | Unlicense |
+| seated-dumbbell-wrist-curl | [seated-dumbbell-wrist-curl.gif](library/seated-dumbbell-wrist-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl) | Unlicense |
+| reverse-cable-crossover | [reverse-cable-crossover.gif](library/reverse-cable-crossover.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Rear_Delt_Fly) | Unlicense |
 
 Licenses: [Unlicense](licenses/Unlicense.txt) and [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
 

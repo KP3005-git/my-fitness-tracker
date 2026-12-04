@@ -40,6 +40,10 @@ MOVES = {
     "dumbbell-bench-press": "Dumbbell_Bench_Press",
     "incline-dumbbell-press": "Incline_Dumbbell_Press",
     "seated-dumbbell-shoulder-press": "Dumbbell_Shoulder_Press",
+    "incline-dumbbell-curl": "Incline_Dumbbell_Curl",
+    "cross-body-hammer-curl": "Cross_Body_Hammer_Curl",
+    "seated-dumbbell-wrist-curl": "Seated_Dumbbell_Palms-Up_Wrist_Curl",
+    "reverse-cable-crossover": "Cable_Rear_Delt_Fly",
 }
 
 if __name__ == "__main__":
