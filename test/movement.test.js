@@ -78,3 +78,56 @@ test('dumbbell press names and sheet IDs resolve to the correct dumbbell demos',
   assert.equal(demo(card('Hammer Strength incline press',hammerId)),map[hammerId].src);
   assert.equal(demo(card('Uncataloged DB press variation',hammerId)),map[hammerId].src);
 });
+
+test('every catalog exercise has exactly one unique demo file', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { access } = await import('node:fs/promises');
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const ids = Object.keys(catalog.exercises).sort();
+  const demoIds = Object.keys(map).sort();
+  assert.deepEqual(demoIds, ids, 'demos.json keys must match exercises.json ids');
+  const seen = new Map();
+  for (const id of ids) {
+    const src = map[id].src;
+    assert.equal(catalog.exercises[id].demo, src, id + ' catalog demo path');
+    assert.match(src, /^demos\/(?:illustrations|library|original)\/[\w.-]+\.gif$/, id);
+    await access(new URL('../' + src, import.meta.url));
+    if (seen.has(src)) assert.fail('duplicate demo file ' + src + ' used by ' + seen.get(src) + ' and ' + id);
+    seen.set(src, id);
+  }
+});
+
+test('sheet names with the wrong Exercise ID resolve to a matching movement demo', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const files = new Set(Object.values(map).map(demo => demo.src));
+  const date = '2026-12-04';
+  const header = 'Date,Title,Order,Block ID,Block Type,Exercise,Item ID,Exercise ID,Demo';
+  const card = (name, givenId = '', override = '') => {
+    const csv = header + '\n' + [date, 'Arms', 3, 'curl', 'exercise', name, 'item', givenId, override].join(',');
+    return blocksFor(parseTab('workouts', csv, catalog)[date], catalog)[0].items[0];
+  };
+  const demo = exercise => movementFor(exercise, catalog, map, files);
+  const { movementExerciseId } = await import('../src/movement.js');
+
+  const cases = [
+    ['Incline DB curl', 'cable-curl', 'incline-dumbbell-curl'],
+    ['Cross-body hammer curl', 'hammer-curl', 'cross-body-hammer-curl'],
+    ['Seated DB wrist curl', '', 'seated-dumbbell-wrist-curl'],
+    ['Reverse cable crossover', 'rear-delt-fly', 'reverse-cable-crossover'],
+  ];
+  for (const [name, givenId, expected] of cases) {
+    const exercise = card(name, givenId);
+    assert.equal(movementExerciseId(exercise, catalog), expected, name + ' movement id');
+    assert.equal(demo(exercise).src, map[expected].src, name + ' gif');
+    assert.notEqual(demo(exercise).src, givenId && map[givenId] ? map[givenId].src : demo(exercise).fallback, name + ' must not keep the wrong mapping');
+  }
+
+  const curl = card('Incline DB curl', 'cable-curl');
+  assert.equal(curl.exerciseId, 'cable-curl', 'logging still uses the sheet Exercise ID when it is a catalog id');
+  assert.equal(demo(card('Incline DB curl', 'cable-curl', 'https://example.org/explicit.gif')).src, 'https://example.org/explicit.gif');
+  assert.equal(demo(card('Cable curl', 'cable-curl')).src, map['cable-curl'].src);
+  assert.equal(demo(card('Hammer curl', 'hammer-curl')).src, map['hammer-curl'].src);
+  assert.equal(demo(card('Rear delt fly', 'rear-delt-fly')).src, map['rear-delt-fly'].src);
+});

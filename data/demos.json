@@ -268,5 +268,25 @@
     "src": "demos/library/seated-dumbbell-shoulder-press.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "incline-dumbbell-curl": {
+    "src": "demos/library/incline-dumbbell-curl.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "cross-body-hammer-curl": {
+    "src": "demos/library/cross-body-hammer-curl.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "seated-dumbbell-wrist-curl": {
+    "src": "demos/library/seated-dumbbell-wrist-curl.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "reverse-cable-crossover": {
+    "src": "demos/library/reverse-cable-crossover.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }

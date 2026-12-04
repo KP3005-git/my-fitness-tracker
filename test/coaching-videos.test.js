@@ -95,3 +95,26 @@ test('reads the named gviz tab and reuses the last parsed data on network failur
   online = false;
   assert.equal((await loadCoachingVideos(catalog)).size, 0);
 });
+
+test('Watch form follows the movement id, not a mismatched sheet Exercise ID', () => {
+  const day = '2026-12-04';
+  const csv = 'Date,Order,Block ID,Block Type,Exercise,Exercise ID\n' +
+    day + ',1,curl,exercise,Incline DB curl,cable-curl\n' +
+    day + ',2,cable,exercise,Cable curl,cable-curl\n' +
+    day + ',3,hammer,exercise,Cross-body hammer curl,hammer-curl\n' +
+    day + ',4,cross,exercise,Cross-body single-arm cable extension,rope-tricep-pushdown';
+  const [incline, cable, crossHammer, crossExt] = blocksFor(parseTab('workouts', csv, catalog)[day], catalog).map(b => b.items[0]);
+  const videos = parseCoachingVideos([
+    header,
+    'cable-curl,https://www.youtube.com/shorts/DSbosQ2T1_8,How to Fix Cable Curls,John Jewett',
+    'hammer-curl,https://www.youtube.com/watch?v=zC3nLlEvin4,How To: Dumbbell Hammer Curl,ScottHermanFitness',
+    'rope-tricep-pushdown,https://www.youtube.com/shorts/IVoL1BAEY6M,Rope Pushdown Form Fix,Renshaw',
+  ].join('\n'), catalog);
+
+  assert.equal(coachingVideoFor(cable, catalog, videos).url, 'https://www.youtube.com/shorts/DSbosQ2T1_8');
+  assert.equal(coachingVideoFor(incline, catalog, videos), undefined);
+  assert.equal(watchFormButton(incline, catalog, videos, 0), '');
+  assert.equal(coachingVideoFor(crossHammer, catalog, videos), undefined);
+  // No verified catalog entry yet, so this still follows the sheet ID (flagged, not guessed).
+  assert.equal(coachingVideoFor(crossExt, catalog, videos).url, 'https://www.youtube.com/shorts/IVoL1BAEY6M');
+});

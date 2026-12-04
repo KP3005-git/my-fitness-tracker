@@ -34,7 +34,14 @@
     "standing calf raise": "standing-calf-raise",
     "single arm hammer strength row": "single-arm-hammer-strength-row",
     "iso lateral shoulder press": "iso-lateral-shoulder-press",
-    "leg curl": "leg-curl"
+    "leg curl": "leg-curl",
+    "incline db curl": "incline-dumbbell-curl",
+    "incline dumbbell curl": "incline-dumbbell-curl",
+    "cross body hammer curl": "cross-body-hammer-curl",
+    "seated db wrist curl": "seated-dumbbell-wrist-curl",
+    "seated dumbbell wrist curl": "seated-dumbbell-wrist-curl",
+    "reverse cable crossover": "reverse-cable-crossover",
+    "cable rear delt fly": "reverse-cable-crossover"
   },
   "exercises": {
     "deadlift": {
@@ -543,6 +550,56 @@
         "Dumbbell shoulder press"
       ],
       "demo": "demos/library/seated-dumbbell-shoulder-press.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral"
+    },
+    "incline-dumbbell-curl": {
+      "id": "incline-dumbbell-curl",
+      "name": "Incline dumbbell curl",
+      "aliases": [
+        "Incline DB curl"
+      ],
+      "demo": "demos/library/incline-dumbbell-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Biceps",
+      "laterality": "bilateral"
+    },
+    "cross-body-hammer-curl": {
+      "id": "cross-body-hammer-curl",
+      "name": "Cross-body hammer curl",
+      "aliases": [
+        "Cross body hammer curl"
+      ],
+      "demo": "demos/library/cross-body-hammer-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Biceps",
+      "laterality": "unilateral"
+    },
+    "seated-dumbbell-wrist-curl": {
+      "id": "seated-dumbbell-wrist-curl",
+      "name": "Seated dumbbell wrist curl",
+      "aliases": [
+        "Seated DB wrist curl",
+        "Seated dumbbell palms-up wrist curl"
+      ],
+      "demo": "demos/library/seated-dumbbell-wrist-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Forearms",
+      "laterality": "bilateral"
+    },
+    "reverse-cable-crossover": {
+      "id": "reverse-cable-crossover",
+      "name": "Reverse cable crossover",
+      "aliases": [
+        "Cable rear delt fly",
+        "Reverse cable fly"
+      ],
+      "demo": "demos/library/reverse-cable-crossover.gif",
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Shoulders",
