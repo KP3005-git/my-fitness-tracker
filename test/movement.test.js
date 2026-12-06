@@ -79,14 +79,19 @@ test('dumbbell press names and sheet IDs resolve to the correct dumbbell demos',
   assert.equal(demo(card('Uncataloged DB press variation',hammerId)),map[hammerId].src);
 });
 
-test('every catalog exercise has exactly one unique demo file', async () => {
+test('catalog demos are unique, with a placeholder for the unverified side plank', async () => {
   const { readFile } = await import('node:fs/promises');
   const { access } = await import('node:fs/promises');
   const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
   const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
-  const ids = Object.keys(catalog.exercises).sort();
+  const ids = Object.keys(catalog.exercises).filter(id => id !== 'side-plank').sort();
   const demoIds = Object.keys(map).sort();
-  assert.deepEqual(demoIds, ids, 'demos.json keys must match exercises.json ids');
+  assert.deepEqual(demoIds, ids, 'only side plank may be omitted from demos.json');
+  const { demo, ...sidePlank } = catalog.exercises['side-plank'];
+  assert.equal(demo, undefined);
+  const preview = movementFor({ ...sidePlank, exerciseId: sidePlank.id }, catalog, map, new Set());
+  assert.equal(preview.src, preview.fallback);
+  assert.equal(preview.caption, 'Equipment placeholder · Demo pending.');
   const seen = new Map();
   for (const id of ids) {
     const src = map[id].src;

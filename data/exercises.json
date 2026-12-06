@@ -41,7 +41,17 @@
     "seated db wrist curl": "seated-dumbbell-wrist-curl",
     "seated dumbbell wrist curl": "seated-dumbbell-wrist-curl",
     "reverse cable crossover": "reverse-cable-crossover",
-    "cable rear delt fly": "reverse-cable-crossover"
+    "cable rear delt fly": "reverse-cable-crossover",
+    "side plank": "side-plank",
+    "cable woodchop": "cable-woodchop",
+    "woodchop": "cable-woodchop",
+    "standing cable wood chop": "cable-woodchop",
+    "cable wood chop": "cable-woodchop",
+    "russian twist": "russian-twist",
+    "45 degree back extension": "back-extension-45",
+    "45 degree hyperextension": "back-extension-45",
+    "back extension": "back-extension-45",
+    "hyperextension": "back-extension-45"
   },
   "exercises": {
     "deadlift": {
@@ -55,7 +65,8 @@
         "deadlift"
       ],
       "primaryMuscle": "Back",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "priority": true
     },
     "lat-pull-down": {
       "id": "lat-pull-down",
@@ -146,14 +157,16 @@
       "name": "Barbell incline bench",
       "demo": "demos/illustrations/incline-bench-press.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "priority": true
     },
     "hammer-strength-incline-press": {
       "id": "hammer-strength-incline-press",
       "name": "Hammer Strength incline press",
       "demo": "demos/library/hammer-strength-incline-press.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "priority": true
     },
     "machine-chest-press": {
       "id": "machine-chest-press",
@@ -167,7 +180,8 @@
       "name": "Underhand cable fly",
       "demo": "demos/library/underhand-cable-fly.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "priority": true
     },
     "machine-pec-fly": {
       "id": "machine-pec-fly",
@@ -202,7 +216,8 @@
       "name": "Smith machine RDL",
       "demo": "demos/illustrations/smith-machine-romanian-deadlift.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide)."
+      "attribution": "Bryl Lim (Workout Guide).",
+      "priority": true
     },
     "leg-curl": {
       "id": "leg-curl",
@@ -539,7 +554,8 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Chest",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "priority": true
     },
     "seated-dumbbell-shoulder-press": {
       "id": "seated-dumbbell-shoulder-press",
@@ -604,6 +620,61 @@
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Shoulders",
       "laterality": "bilateral"
+    },
+    "side-plank": {
+      "id": "side-plank",
+      "name": "Side Plank",
+      "aliases": [
+        "side plank"
+      ],
+      "primaryMuscle": "Abs",
+      "laterality": "unilateral",
+      "priority": true
+    },
+    "cable-woodchop": {
+      "id": "cable-woodchop",
+      "name": "Cable Woodchop",
+      "aliases": [
+        "cable woodchop",
+        "woodchop",
+        "standing cable wood chop",
+        "cable wood chop"
+      ],
+      "primaryMuscle": "Abs",
+      "laterality": "unilateral",
+      "priority": true,
+      "demo": "demos/library/cable-woodchop.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors"
+    },
+    "russian-twist": {
+      "id": "russian-twist",
+      "name": "Russian Twist",
+      "aliases": [
+        "russian twist"
+      ],
+      "primaryMuscle": "Abs",
+      "laterality": "bilateral",
+      "priority": true,
+      "demo": "demos/library/russian-twist.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors"
+    },
+    "back-extension-45": {
+      "id": "back-extension-45",
+      "name": "45-Degree Back Extension",
+      "aliases": [
+        "45 degree back extension",
+        "45 degree hyperextension",
+        "back extension",
+        "hyperextension"
+      ],
+      "primaryMuscle": "Back",
+      "laterality": "bilateral",
+      "priority": true,
+      "demo": "demos/library/back-extension-45.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors"
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   blocksFor,
   absItems,
   isAbsKey,
+  isPriority,
   lookup,
   range,
   clockText,
@@ -471,6 +472,8 @@ function exerciseCard(ex, i, indicator) {
     hasTimer = ex.restSec > 0,
     abs = isAbsKey(ex.key),
     timed = abs && ex.weightNote === 'seconds';
+  const cardClass = 'lift-card' + (isPriority(ex, feed.exercises) ? ' is-priority' : '') + (on ? ' open' : '');
+  const article = '<article class="' + cardClass + '">';
   const prescription = abs ? ex.reps ?? '—' : range(ex);
   const number = String(i + 1).padStart(2, '0');
   const tags = [
@@ -499,7 +502,7 @@ function exerciseCard(ex, i, indicator) {
     ? button('delete-lift', 'Delete lift', 'trash', 'text-btn delete-control delete-lift',
         'data-i="' + i + '" aria-label="Delete ' + esc(ex.name) + ' lift"')
     : '';
-  if (!on) return '<article class="lift-card">' + header + directive + removeLift + '</article>';
+  if (!on) return article + header + directive + removeLift + '</article>';
   const stats = [
     ['Weight', ex.weightLb == null ? 'Open' : ex.weightLb, ex.weightLb == null ? '' : 'lb'],
     [timed ? 'Sets × time' : 'Sets × reps', (ex.sets ?? '—') + ' × ' + prescription, ''],
@@ -591,7 +594,7 @@ function exerciseCard(ex, i, indicator) {
       ).join('') + '</details>'
     : '';
   return (
-    '<article class="lift-card open">' +
+    article +
     header + directive + removeLift +
     '<div class="set-quote-slot" aria-live="polite"><aside class="set-quote" hidden><img src="' +
     esc(titanPhoto) + '" alt="" width="28" height="28"><div><small>Between sets · TITAN</small>' +
