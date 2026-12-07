@@ -1,0 +1,3 @@
+interface:
+  display_name: "Glassmorphism"
+  short_description: "Frosted and liquid glass UI: blur, rim, depth, accessible fallbacks"
