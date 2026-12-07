@@ -153,6 +153,9 @@ export function lookup(ex, catalog = {}) {
   ].find((k) => k && Object.hasOwn(all, k));
   return { id: id || ex.exerciseId || ex.id || alias.replaceAll(' ', '-'), ...((id && all[id]) || {}) };
 }
+export function isPriority(ex, catalog) {
+  return lookup(ex, catalog).priority === true;
+}
 export function blocksFor(workout, catalog) {
   return (workout?.blocks || []).flatMap((block, bi) => {
     const group = ['superset', 'circuit'].includes(block.type);

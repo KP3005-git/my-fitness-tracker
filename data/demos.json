@@ -288,5 +288,20 @@
     "src": "demos/library/reverse-cable-crossover.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "cable-woodchop": {
+    "src": "demos/library/cable-woodchop.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "russian-twist": {
+    "src": "demos/library/russian-twist.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "back-extension-45": {
+    "src": "demos/library/back-extension-45.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }

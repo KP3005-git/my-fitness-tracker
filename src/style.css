@@ -8,6 +8,7 @@
   --muted: #b7bfd4;
   --accent: #91adff;
   --warm: #e3b78e;
+  --portrait-gold: #e7bf71;
   --white: #f5f6f6;
   --body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --display: var(--body);
@@ -1545,6 +1546,11 @@ body:has(#timer:not([hidden])) {
   border-color: #4169e1b0;
   box-shadow: var(--glint), 0 12px 32px #05071178, 0 0 24px #4169e13b;
 }
+.lift-card.is-priority,
+.lift-card.is-priority.open {
+  border-color: var(--portrait-gold);
+  box-shadow: none;
+}
 .lift-body {
   border-color: #c4d6ff30;
 }
@@ -1934,7 +1940,6 @@ dialog {
 .training-profile,
 .training-summary,
 .training-empty {
-  --portrait-gold: #e7bf71;
   background: linear-gradient(115deg, #061634, #0b101b 65%, #0a0d13);
 }
 .training-profile {

@@ -44,6 +44,9 @@ MOVES = {
     "cross-body-hammer-curl": "Cross_Body_Hammer_Curl",
     "seated-dumbbell-wrist-curl": "Seated_Dumbbell_Palms-Up_Wrist_Curl",
     "reverse-cable-crossover": "Cable_Rear_Delt_Fly",
+    "cable-woodchop": "Standing_Cable_Wood_Chop",
+    "russian-twist": "Russian_Twist",
+    "back-extension-45": "Hyperextensions_Back_Extensions",
 }
 
 if __name__ == "__main__":

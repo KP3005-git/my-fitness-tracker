@@ -134,31 +134,36 @@ after(async () => {
   }
 });
 
+async function phonePage() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === 'docs.google.com' || url.hostname.endsWith('googleusercontent.com')) {
+      return route.fulfill({
+        contentType: 'text/csv; charset=utf-8',
+        body: 'Date,Title,Exercise,Weight,Sets,Reps\n',
+      });
+    }
+    if (url.hostname.endsWith('script.google.com') || url.hostname.endsWith('script.googleusercontent.com')) {
+      return route.fulfill({
+        contentType: 'application/json',
+        body: '{"status":"ok"}',
+      });
+    }
+    return route.continue();
+  });
+  return { context, page };
+}
+
 for (const entry of pages) {
   test('390px ' + entry.name + ' has no page overflow or console errors', async () => {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-      serviceWorkers: 'block',
-    });
-    const page = await context.newPage();
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.hostname === 'docs.google.com' || url.hostname.endsWith('googleusercontent.com')) {
-        return route.fulfill({
-          contentType: 'text/csv; charset=utf-8',
-          body: 'Date,Title,Exercise,Weight,Sets,Reps\n',
-        });
-      }
-      if (url.hostname.endsWith('script.google.com') || url.hostname.endsWith('script.googleusercontent.com')) {
-        return route.fulfill({
-          contentType: 'application/json',
-          body: '{"status":"ok"}',
-        });
-      }
-      return route.continue();
-    });
+    const { context, page } = await phonePage();
     const { errors, measure, ignored } = await audit(page, entry);
     await context.close();
     assert.deepEqual(errors, [], entry.name + ' console: ' + errors.join(' | '));
@@ -170,3 +175,63 @@ for (const entry of pages) {
     );
   });
 }
+
+test('390px Today priority border stays gold when a lift is opened', async () => {
+  const { context, page } = await phonePage();
+  try {
+    await page.clock.setFixedTime(new Date(2026, 11, 7, 12));
+    await page.goto(app + '#today');
+    const cardFor = (name) => page.locator('.lift-card').filter({
+      has: page.getByRole('button', { name }),
+    });
+    const incline = cardFor(/Barbell incline bench/i);
+    const flatBench = cardFor(/Barbell bench press/i);
+    const borderColor = (card) => card.evaluate(el => getComputedStyle(el).borderTopColor);
+    const gold = 'rgb(231, 191, 113)';
+
+    assert.equal(await borderColor(incline), gold, 'collapsed incline border');
+    assert.notEqual(await borderColor(flatBench), gold, 'open flat bench border');
+    await incline.locator('.lift-head').click();
+    await incline.locator('.lift-head[aria-expanded="true"]').waitFor();
+    assert.equal(await borderColor(incline), gold, 'expanded incline border');
+    assert.equal(await incline.evaluate(el => getComputedStyle(el).boxShadow), 'none');
+  } finally {
+    await context.close();
+  }
+});
+
+test('390px Today outlines individual priority lifts in grouped workouts on another date', async () => {
+  const { context, page } = await phonePage();
+  try {
+    const date = '2026-12-09';
+    await page.route('**/data/workouts/' + date + '.json', route => route.fulfill({
+      json: {
+        schemaVersion: 1,
+        date,
+        title: 'Grouped workout',
+        blocks: [
+          { type: 'superset', items: [{ name: 'Back extension' }, { name: 'Lat pulldown' }] },
+          { type: 'circuit', items: [{ name: 'Woodchop' }, { name: 'Seated cable row' }] },
+        ],
+        abs: { items: [{ name: 'Side plank', reps: '30 seconds' }, { name: 'Cable crunch', reps: 12 }] },
+      },
+    }));
+    await page.goto(app + '#today');
+    await page.locator('[data-action="dates"]').first().click();
+    await page.locator('#pick-date').fill(date);
+    const groups = page.locator('.plan > .group');
+    await groups.last().getByRole('heading', { name: 'Abs finisher' }).waitFor();
+    const borders = await groups.evaluateAll(elements => elements.map(group => [
+      getComputedStyle(group).borderTopColor,
+      ...Array.from(group.querySelectorAll('.lift-card'), card => getComputedStyle(card).borderTopColor),
+    ]));
+    const gold = 'rgb(231, 191, 113)';
+    assert.deepEqual(borders.map(group => group.map(color => color === gold)), [
+      [false, true, false],
+      [false, true, false],
+      [false, true, false],
+    ]);
+  } finally {
+    await context.close();
+  }
+});
