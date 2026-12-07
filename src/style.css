@@ -1462,9 +1462,21 @@ body:has(#timer:not([hidden])) {
   --royal-glass: linear-gradient(155deg, #3b61d4, #3157cd 49%, #2444a7);
 }
 .appbar {
-  background: linear-gradient(140deg, #202125, #0d0e11);
+  position: relative;
+  background: none;
   border-bottom-color: #d7e3ff29;
-  box-shadow: inset 0 1px 0 #ffffff17, 0 8px 32px #02041137;
+}
+/* A filtered header would become the fixed mobile nav's containing block. */
+.appbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-solid, linear-gradient(140deg, #202125b8, #0d0e11b8));
+  box-shadow: var(--glint), 0 8px 32px #02041137;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
 .brand {
   letter-spacing: -0.045em;
@@ -1537,10 +1549,21 @@ body:has(#timer:not([hidden])) {
 .group,
 .rule-panel,
 #banners p {
-  background: var(--surface);
+  background: var(--glass-solid, var(--surface));
   border-color: var(--surface-edge);
   border-radius: 22px;
   box-shadow: var(--glint), 0 12px 32px #05071148;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.rule-panel {
+  outline: 1px solid var(--surface-edge);
+  outline-offset: -1px;
+}
+:is(.panel, .lift-card, .group, .rule-panel, .appbar, dialog, #timer, #nav)
+  :is(.panel, .lift-card, .group, .rule-panel, #banners p) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .lift-card.open {
   border-color: #4169e1b0;
@@ -1629,7 +1652,7 @@ select {
   border-color: #c4d0ff30;
 }
 .progress-panel {
-  background: radial-gradient(ellipse at 100% 0%, #4169e14d, transparent 72%), var(--surface);
+  background: var(--glass-solid, radial-gradient(ellipse at 100% 0%, #4169e14d, transparent 72%), var(--surface));
 }
 .progress-line .percent {
   background: radial-gradient(closest-side, #1e2026 75%, transparent 78%),
@@ -1642,7 +1665,7 @@ select {
 }
 #timer:not([hidden]),
 dialog {
-  background: linear-gradient(135deg, #292c35ed, #15161bf5);
+  background: var(--glass-solid, linear-gradient(135deg, #292c35ed, #15161bf5));
   border-color: #d1e1ff5c;
   border-radius: 22px;
   box-shadow: var(--glint), 0 16px 50px #030511a1;
@@ -1760,7 +1783,9 @@ dialog {
   .appbar {
     position: fixed; inset: 0 auto 0 0; width: var(--dock-width); z-index: 3;
     border: 0; border-right: 1px solid var(--glass-edge);
-    background: linear-gradient(155deg, #191e28f7, #0b0d12fa);
+  }
+  .appbar::before {
+    background: var(--glass-solid, linear-gradient(155deg, #191e28b8, #0b0d12b8));
   }
   .bar-inner {
     height: 100%; padding: 22px 12px; gap: 14px; align-items: stretch;
@@ -1792,7 +1817,7 @@ dialog {
   .appbar nav {
     position: fixed; z-index: 3; inset: auto max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     display: flex; justify-content: space-around; padding: 5px; border-radius: 24px;
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.70));
+    background: var(--glass-solid, linear-gradient(135deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.70)));
     border: 1px solid #cbd9ff66;
     box-shadow: var(--glint), 0 6px 24px #03051095;
     -webkit-backdrop-filter: blur(22px) saturate(155%);
@@ -1814,6 +1839,43 @@ dialog {
     color: #fff;
   }
   .dock-hidden .appbar nav:not(:has(:focus-visible)) { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom))); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-solid: var(--panel); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-solid: var(--panel); }
+  .appbar::before,
+  .appbar nav,
+  .panel,
+  .lift-card,
+  .group,
+  .rule-panel,
+  #banners p,
+  #timer:not([hidden]),
+  dialog {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --glass-solid: var(--panel);
+    --surface-edge: #c4d0ffb3;
+    --profile-edge: #e7bf71b3;
+  }
+  .appbar,
+  .panel,
+  .lift-card,
+  .lift-card.open,
+  #banners p,
+  #timer:not([hidden]),
+  dialog {
+    border-color: var(--surface-edge);
+  }
+}
+@media (max-width: 899px) and (prefers-contrast: more) {
+  .appbar nav { border-color: var(--surface-edge); }
 }
 @media (prefers-reduced-motion: reduce) { .appbar nav { transition: none; } }
 .sheet-status { display: block; color: var(--muted); font-size: .75rem; margin: 0 0 .6rem; }
@@ -1937,10 +1999,12 @@ dialog {
 .set-quote small { color: var(--muted); }
 .set-quote blockquote { margin: .15rem 0 0; font: 700 1.15rem/1.25 'Tracker Condensed', var(--body); }
 
-.training-profile,
-.training-summary,
 .training-empty {
   background: linear-gradient(115deg, #061634, #0b101b 65%, #0a0d13);
+}
+.training-profile,
+.training-summary {
+  background: var(--glass-solid, linear-gradient(115deg, #061634d6, #0b101bd6 65%, #0a0d13d6));
 }
 .training-profile {
   --portrait-fill: linear-gradient(90deg, #ab782f, var(--portrait-gold));
@@ -1951,7 +2015,7 @@ dialog {
   max-width: 960px;
   margin-inline: auto;
   padding: clamp(.85rem, 3vw, 1.75rem);
-  border-color: #e7bf7140;
+  border-color: var(--profile-edge, #e7bf7140);
   border-radius: 24px;
 }
 @media (max-width: 700px) {
@@ -2099,7 +2163,7 @@ dialog {
   gap: .65rem;
   margin-bottom: 14px;
   padding: .75rem .9rem;
-  border-color: #e7bf7140;
+  border-color: var(--profile-edge, #e7bf7140);
   border-radius: 14px;
   text-decoration: none;
 }
@@ -2167,7 +2231,7 @@ dialog {
   --attendance-gym: #91adff;
   --attendance-rest: #aeb9d4;
   --attendance-missed: #e3b78e;
-  background: linear-gradient(145deg, #182540e8, #0c1220ed);
+  background: var(--glass-solid, linear-gradient(145deg, #182540e8, #0c1220ed));
   padding: clamp(10px, 4vw, 23px);
   margin-bottom: 14px;
 }
