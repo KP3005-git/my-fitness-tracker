@@ -2360,3 +2360,5 @@ dialog {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.movement-steps { margin: 12px 0 0; padding-left: 22px; text-align: left; }
+.movement-steps li { margin: 4px 0; }

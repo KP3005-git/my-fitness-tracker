@@ -51,7 +51,17 @@
     "45 degree back extension": "back-extension-45",
     "45 degree hyperextension": "back-extension-45",
     "back extension": "back-extension-45",
-    "hyperextension": "back-extension-45"
+    "hyperextension": "back-extension-45",
+    "zottman curl": "zottman-curl",
+    "zoltman curl": "zottman-curl",
+    "reverse wrist curl": "reverse-wrist-curl",
+    "dead bug": "dead-bug",
+    "reverse crunch": "reverse-crunch",
+    "ab crunch machine": "ab-crunch-machine",
+    "rope pushdown": "rope-tricep-pushdown",
+    "low to high cable fly": "underhand-cable-fly",
+    "hanging leg raise": "hanging-knee-raise",
+    "single arm overhead cable extension": "overhead-cable-triceps-extension"
   },
   "exercises": {
     "deadlift": {
@@ -66,7 +76,17 @@
       ],
       "primaryMuscle": "Back",
       "laterality": "bilateral",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Stand with your feet about shoulder-width and the bar over your midfoot, and grip the bar overhand.",
+        "Keep your back straight and lats tight, bend your knees, and hinge down to grip the bar. Take a breath and brace.",
+        "Push the floor away and lift, keeping the bar close to your legs, until you are standing tall with your chest out.",
+        "Lower the bar by bending at the hips and knees with a straight back until it touches the floor, and reset each rep."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Barbell_Deadlift",
+        "TITAN cue"
+      ]
     },
     "lat-pull-down": {
       "id": "lat-pull-down",
@@ -78,7 +98,17 @@
         "lat pulldown"
       ],
       "primaryMuscle": "Back",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Sit at the lat pulldown with your thighs secured under the pad and grip the bar wider than shoulder-width, palms facing forward.",
+        "Lean your torso back slightly and lift your chest.",
+        "Pull the bar down to your upper chest by drawing your elbows down and back.",
+        "Squeeze your shoulder blades together, then let the bar rise slowly until your arms are fully extended and your lats are stretched."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Wide-Grip_Lat_Pulldown",
+        "TITAN cue"
+      ]
     },
     "leg-extension": {
       "id": "leg-extension",
@@ -90,7 +120,17 @@
         "leg extension"
       ],
       "primaryMuscle": "Legs",
-      "laterality": "unilateral"
+      "laterality": "unilateral",
+      "steps": [
+        "Sit on the leg extension with your back against the pad and the lower pad against your lower shin, just above the foot.",
+        "Hold the side handles and keep your thighs still.",
+        "Extend your knee to lift the pad until your leg is straight, and squeeze at the top.",
+        "Lower slowly (about 3 seconds) back to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Single-Leg_Leg_Extension",
+        "TITAN cue"
+      ]
     },
     "bench-press": {
       "id": "bench-press",
@@ -102,7 +142,17 @@
         "barbell bench press"
       ],
       "primaryMuscle": "Chest",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Lie back on a flat bench and grip the bar with a medium grip, a bit wider than shoulder-width.",
+        "Lift the bar from the rack and hold it over your chest with straight arms, feet planted.",
+        "Lower the bar slowly to your middle chest, keeping your elbows about 45-60 degrees from your body.",
+        "Press the bar back up to straight arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Barbell_Bench_Press_-_Medium_Grip",
+        "TITAN cue"
+      ]
     },
     "seated-cable-row": {
       "id": "seated-cable-row",
@@ -114,7 +164,17 @@
         "seated cable row"
       ],
       "primaryMuscle": "Back",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Sit at the low pulley row with your feet on the platform and your knees slightly bent.",
+        "Grab the handle and sit tall with your back straight and chest up, arms extended.",
+        "Keeping your torso still, pull the handle to your belly button with your elbows close to your body.",
+        "Squeeze your shoulder blades together, then return slowly to the stretch without rounding your back."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Cable_Rows",
+        "TITAN cue"
+      ]
     },
     "straight-arm-lat-pull-down": {
       "id": "straight-arm-lat-pull-down",
@@ -126,7 +186,17 @@
         "straight-arm pulldown"
       ],
       "primaryMuscle": "Back",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Stand facing a high pulley and grip the bar overhand, wider than shoulder-width, arms extended in front of you.",
+        "Step back and hinge forward slightly at the waist, with soft elbows.",
+        "Keeping your arms straight, sweep the bar down with your lats until your hands are beside your thighs.",
+        "Return slowly along the same path to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Straight-Arm_Pulldown",
+        "TITAN cue"
+      ]
     },
     "hanging-knee-raise": {
       "id": "hanging-knee-raise",
@@ -138,7 +208,16 @@
         "hanging knee raise"
       ],
       "primaryMuscle": "Abs",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Hang from a pull-up bar with your arms straight and shoulders engaged.",
+        "Raise your knees (or straight legs) toward your chest by curling your pelvis up, without swinging.",
+        "Pause briefly at the top.",
+        "Lower slowly back to the hang."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hanging_Leg_Raise"
+      ]
     },
     "cable-crunch": {
       "id": "cable-crunch",
@@ -150,7 +229,16 @@
         "cable crunch"
       ],
       "primaryMuscle": "Abs",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Kneel below a high pulley holding a rope attachment by the sides of your head.",
+        "Keep your hips still and crunch down by rounding your spine, bringing your elbows toward your thighs.",
+        "Squeeze your abs at the bottom.",
+        "Return slowly to the start with your abs stretched."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Crunch"
+      ]
     },
     "barbell-incline-bench": {
       "id": "barbell-incline-bench",
@@ -158,7 +246,17 @@
       "demo": "demos/illustrations/incline-bench-press.gif",
       "license": "CC BY-SA 4.0",
       "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Lie back on an incline bench and grip the bar a bit wider than shoulder-width.",
+        "Unrack the bar and hold it over your upper chest with straight arms.",
+        "Lower the bar under control to your upper chest, elbows about 45-60 degrees from your body.",
+        "Press the bar back up without bouncing."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip",
+        "TITAN cue"
+      ]
     },
     "hammer-strength-incline-press": {
       "id": "hammer-strength-incline-press",
@@ -166,14 +264,33 @@
       "demo": "demos/library/hammer-strength-incline-press.gif",
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Sit on the incline press machine with your back against the pad and grip the handles.",
+        "Press the handles up and forward until your arms are extended.",
+        "Lower under control until you feel a stretch in your chest.",
+        "Press back up without slamming into lockout."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Leverage_Incline_Chest_Press"
+      ]
     },
     "machine-chest-press": {
       "id": "machine-chest-press",
       "name": "Machine chest press",
       "demo": "demos/illustrations/machine-chest-press.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Sit on the chest press machine, select the weight, and grip the handles with your upper arms out to the sides.",
+        "Push the handles forward until your arms are extended, keeping your elbows about 45-60 degrees from your body.",
+        "Bring the handles back slowly to a full stretch in your chest.",
+        "Press again without resting at lockout."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Bench_Press",
+        "TITAN cue"
+      ]
     },
     "underhand-cable-fly": {
       "id": "underhand-cable-fly",
@@ -181,35 +298,84 @@
       "demo": "demos/library/underhand-cable-fly.gif",
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Set both pulleys low and take a handle in each hand with an underhand (palms up) grip.",
+        "Stand in the middle with your arms out to your sides, a slight bend in the elbows, and one foot forward.",
+        "Sweep your hands up and together in front of your upper chest, keeping the elbow bend fixed.",
+        "Lower slowly back out to the stretch."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Low_Cable_Crossover",
+        "TITAN cue"
+      ]
     },
     "machine-pec-fly": {
       "id": "machine-pec-fly",
       "name": "Machine pec fly",
       "demo": "demos/illustrations/pec-deck.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide)."
+      "attribution": "Bryl Lim (Workout Guide).",
+      "steps": [
+        "Sit on the pec deck with your back flat on the pad and take hold of the handles, upper arms about parallel to the floor.",
+        "Bring the handles together in front of your chest, squeeze, and hold for 1 second.",
+        "Return slowly until your chest is fully stretched.",
+        "Repeat for the prescribed reps."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Butterfly",
+        "TITAN cue"
+      ]
     },
     "single-arm-hammer-strength-row": {
       "id": "single-arm-hammer-strength-row",
       "name": "Single-arm Hammer Strength row",
       "demo": "demos/original/single-arm-hammer-strength-row.gif",
       "attribution": "My Fitness Tracker original movement diagram",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "steps": [
+        "Sit on the row machine with your chest on the pad and grip one handle.",
+        "Pull the handle back by driving your elbow past your torso.",
+        "Pause and squeeze your back.",
+        "Return slowly to a full stretch, then do the other arm."
+      ],
+      "stepsSource": [
+        "TITAN cue",
+        "demos/CREDITS.md (original chest-supported lever row diagram)"
+      ]
     },
     "face-pull": {
       "id": "face-pull",
       "name": "Face pull",
       "demo": "demos/illustrations/face-pull.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide)."
+      "attribution": "Bryl Lim (Workout Guide).",
+      "steps": [
+        "Face a high pulley with a rope attached and grip it with your arms extended.",
+        "Pull the rope toward your face, separating your hands as you pull.",
+        "Keep your elbows high, about parallel to the floor, and rotate out to squeeze your rear delts.",
+        "Return slowly to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Face_Pull",
+        "TITAN cue"
+      ]
     },
     "belt-squat": {
       "id": "belt-squat",
       "name": "Belt squat",
       "demo": "demos/illustrations/belt-squat.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide)."
+      "attribution": "Bryl Lim (Workout Guide).",
+      "steps": [
+        "Attach the belt around your hips and stand on the platform with your chest tall.",
+        "Sit straight down between your heels, keeping your chest up.",
+        "Lower under control for about 2 seconds.",
+        "Drive back up through your whole foot."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
     },
     "smith-machine-rdl": {
       "id": "smith-machine-rdl",
@@ -217,63 +383,152 @@
       "demo": "demos/illustrations/smith-machine-romanian-deadlift.gif",
       "license": "CC BY-SA 4.0",
       "attribution": "Bryl Lim (Workout Guide).",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Set the Smith machine bar at about mid-thigh height and grip it overhand, about shoulder-width.",
+        "Stand tall with soft knees and a straight back.",
+        "Push your hips back and lower the bar along your thighs to about mid-shin, keeping your back flat.",
+        "Squeeze your glutes and drive your hips forward to stand tall again."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Romanian_Deadlift",
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Smith_Machine_Stiff-Legged_Deadlift",
+        "TITAN cue"
+      ]
     },
     "leg-curl": {
       "id": "leg-curl",
       "name": "Leg curl",
       "demo": "demos/illustrations/leg-curl.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Lie face down on the leg curl machine with the pad on the back of your lower legs, just below the calves.",
+        "Keep your torso and hips pinned to the pad and grip the handles.",
+        "Curl your heels up toward your glutes as far as you can without lifting your hips, and hold for a second.",
+        "Lower slowly (about 2 seconds) without using momentum."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Lying_Leg_Curls",
+        "TITAN cue"
+      ]
     },
     "standing-calf-raise": {
       "id": "standing-calf-raise",
       "name": "Standing calf raise",
       "demo": "demos/illustrations/standing-calf-raise.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Stand with your shoulders under the pads of the calf raise and the balls of your feet on the platform, heels hanging off.",
+        "Stand tall with your knees slightly bent, not locked.",
+        "Raise your heels as high as possible and hold for a second.",
+        "Lower your heels slowly to a full stretch, pause about 1 second, and repeat."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Calf_Raises",
+        "TITAN cue"
+      ]
     },
     "seated-barbell-shoulder-press": {
       "id": "seated-barbell-shoulder-press",
       "name": "Seated barbell shoulder press",
       "demo": "demos/library/seated-barbell-shoulder-press.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit on a bench with back support and take the bar from the rack at about shoulder height, overhand grip a bit wider than shoulder-width.",
+        "Brace hard and press the bar from chin level to overhead until your arms are straight.",
+        "At the top, move your head slightly through.",
+        "Lower under control back to chin level without arching your lower back."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Barbell_Military_Press",
+        "TITAN cue"
+      ]
     },
     "iso-lateral-shoulder-press": {
       "id": "iso-lateral-shoulder-press",
       "name": "Iso-lateral shoulder press",
       "demo": "demos/library/iso-lateral-shoulder-press.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit on the shoulder press machine with your back against the pad and grip the handles at shoulder height.",
+        "Press the handles up until your arms are extended.",
+        "Lower slowly back to shoulder height.",
+        "Repeat without arching your lower back."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Leverage_Shoulder_Press"
+      ]
     },
     "dumbbell-lateral-raise": {
       "id": "dumbbell-lateral-raise",
       "name": "DB lateral raise",
       "demo": "demos/illustrations/lateral-raise.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Stand tall with a dumbbell in each hand at your sides, palms facing your body.",
+        "Keeping your torso still, raise the dumbbells out to your sides with a slight bend in the elbows, hands tilted slightly forward.",
+        "Stop when your arms are about parallel to the floor and pause for a second.",
+        "Lower the dumbbells slowly back to your sides without swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Side_Lateral_Raise"
+      ]
     },
     "machine-curl": {
       "id": "machine-curl",
       "name": "Machine curl",
       "demo": "demos/library/machine-curl.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit at the curl machine with your arms in front of you on the pad and grip the handles, palms up.",
+        "Curl the handles up toward your shoulders, keeping your upper arms on the pad.",
+        "Squeeze at the top.",
+        "Lower slowly to a full stretch at the bottom."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Preacher_Curls",
+        "TITAN cue"
+      ]
     },
     "standing-ez-bar-curl": {
       "id": "standing-ez-bar-curl",
       "name": "Standing EZ-bar curl",
       "demo": "demos/illustrations/ez-bar-curl.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Stand tall holding an EZ bar with an underhand grip, elbows close to your torso.",
+        "Keeping your upper arms still, curl the bar up until it reaches shoulder level.",
+        "Squeeze at the top without swinging your hips.",
+        "Lower the bar slowly back to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/EZ-Bar_Curl",
+        "TITAN cue"
+      ]
     },
     "seated-concentration-curl": {
       "id": "seated-concentration-curl",
       "name": "Seated concentration curl",
       "demo": "demos/illustrations/concentration-curl.gif",
       "license": "CC BY-SA 4.0",
-      "attribution": "Bryl Lim (Workout Guide) and Everkinetic."
+      "attribution": "Bryl Lim (Workout Guide) and Everkinetic.",
+      "steps": [
+        "Sit on a flat bench with your legs spread and pick up a dumbbell, placing the back of your upper arm on your inner thigh, palm facing forward.",
+        "Keeping your upper arm still, curl the dumbbell up toward your shoulder.",
+        "At the top, turn so your pinky is higher than your thumb, and squeeze for a second.",
+        "Lower slowly without swinging, then repeat with the other arm."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Concentration_Curls",
+        "TITAN cue"
+      ]
     },
     "dumbbell-front-raise": {
       "id": "dumbbell-front-raise",
@@ -281,7 +536,16 @@
       "aliases": [],
       "demo": "demos/library/dumbbell-front-raise.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Stand tall with a dumbbell in each hand in front of your thighs, palms facing your thighs.",
+        "Keeping your torso still, raise one dumbbell forward and up with a slight bend in the elbow, palm facing down.",
+        "Stop when your arm is slightly above shoulder height.",
+        "Lower slowly and alternate arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Front_Dumbbell_Raise"
+      ]
     },
     "rear-delt-fly": {
       "id": "rear-delt-fly",
@@ -291,7 +555,17 @@
       ],
       "demo": "demos/library/rear-delt-fly.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit on the end of a bench holding a dumbbell in each hand and bend fully forward, feet out in front.",
+        "Let your arms hang straight down with a slight bend in the elbows.",
+        "Raise the dumbbells out to your sides until your arms are about parallel to the floor, squeezing your rear delts.",
+        "Lower slowly without swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Bent-Over_Rear_Delt_Raise",
+        "TITAN cue"
+      ]
     },
     "dumbbell-shrug": {
       "id": "dumbbell-shrug",
@@ -299,7 +573,16 @@
       "aliases": [],
       "demo": "demos/library/dumbbell-shrug.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Stand erect with a dumbbell in each hand at your sides, palms facing your body.",
+        "Shrug your shoulders straight up toward your ears as high as you can, keeping your arms straight.",
+        "Hold for a second at the top.",
+        "Lower slowly back down."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Shrug"
+      ]
     },
     "lateral-raise-partials": {
       "id": "lateral-raise-partials",
@@ -307,7 +590,16 @@
       "aliases": [],
       "demo": "demos/original/lateral-raise-partials.gif",
       "attribution": "My Fitness Tracker original movement diagram",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "steps": [
+        "Stand tall with a dumbbell in each hand, arms straight and locked, dumbbells hovering about 6 inches off your hips.",
+        "Raise the dumbbells out to the sides only about 6 inches.",
+        "Bring them back in along the same short path.",
+        "Keep the partial reps short and controlled, and squeeze."
+      ],
+      "stepsSource": [
+        "demos/CREDITS.md (original diagram illustrates TITAN's short lower-range prescription)"
+      ]
     },
     "seated-dumbbell-lateral-raise": {
       "id": "seated-dumbbell-lateral-raise",
@@ -317,7 +609,17 @@
       ],
       "demo": "demos/library/seated-dumbbell-lateral-raise.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit at the end of a bench with a dumbbell in each hand, arms straight down at your sides, palms facing in.",
+        "Start the dumbbells slightly in front of you.",
+        "Raise them out to your sides, leading with your elbows and keeping your arms straight, up to shoulder height.",
+        "Lower slowly without swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Side_Lateral_Raise",
+        "TITAN cue"
+      ]
     },
     "chest-supported-dumbbell-row": {
       "id": "chest-supported-dumbbell-row",
@@ -327,7 +629,17 @@
       ],
       "demo": "demos/library/chest-supported-dumbbell-row.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Lie chest-down on an incline bench with a dumbbell in each hand, arms hanging straight, neutral grip.",
+        "Pull the dumbbells up toward your hips with your elbows about 45 degrees from your body, squeezing your shoulder blades.",
+        "Pause and squeeze at the top.",
+        "Lower slowly to a full stretch."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Incline_Row",
+        "TITAN cue"
+      ]
     },
     "seated-dumbbell-front-raise": {
       "id": "seated-dumbbell-front-raise",
@@ -337,7 +649,16 @@
       ],
       "demo": "demos/original/seated-dumbbell-front-raise.gif",
       "attribution": "My Fitness Tracker original movement diagram",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "steps": [
+        "Sit on a bench leaning back a little, a dumbbell in each hand at your thighs, neutral grip.",
+        "Raise the dumbbells forward and slightly toward the center.",
+        "Stop just above shoulder height.",
+        "Lower under control without pausing at the bottom."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
     },
     "seated-dumbbell-shrug": {
       "id": "seated-dumbbell-shrug",
@@ -347,7 +668,17 @@
       ],
       "demo": "demos/original/seated-dumbbell-shrug.gif",
       "attribution": "My Fitness Tracker original movement diagram",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "steps": [
+        "Sit tall on a bench with a dumbbell in each hand at your sides.",
+        "Lean forward slightly to stretch your traps, then sit tall.",
+        "Shrug your shoulders up and back, keeping your arms straight.",
+        "Lower slowly to the stretch."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Shrug",
+        "TITAN cue"
+      ]
     },
     "bent-arm-lateral-raise": {
       "id": "bent-arm-lateral-raise",
@@ -357,7 +688,16 @@
       ],
       "demo": "demos/original/bent-arm-lateral-raise.gif",
       "attribution": "My Fitness Tracker original movement diagram",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "steps": [
+        "Sit tall with a dumbbell in each hand, elbows bent about 90 degrees.",
+        "Keeping the elbow bend, drive your elbows out to your sides.",
+        "Stop around shoulder height.",
+        "Lower slowly without swinging."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
     },
     "close-grip-bench-press": {
       "id": "close-grip-bench-press",
@@ -367,7 +707,17 @@
       ],
       "demo": "demos/library/close-grip-bench-press.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Lie on the bench and grip the bar about shoulder-width.",
+        "Unrack the bar over your chest with straight arms.",
+        "Lower the bar to your lower chest with your elbows tucked close to your body.",
+        "Press back up by driving with your triceps."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Close-Grip_Barbell_Bench_Press",
+        "TITAN cue"
+      ]
     },
     "rope-tricep-pushdown": {
       "id": "rope-tricep-pushdown",
@@ -378,7 +728,17 @@
       ],
       "demo": "demos/library/rope-tricep-pushdown.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Attach a rope to a high pulley and grip it with your elbows pinned at your sides.",
+        "Push the rope down until your arms are straight.",
+        "Split the rope apart at the bottom and squeeze for a second.",
+        "Let the rope rise slowly back to the start, keeping your upper arms still."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Triceps_Pushdown_-_Rope_Attachment",
+        "TITAN cue"
+      ]
     },
     "overhead-cable-triceps-extension": {
       "id": "overhead-cable-triceps-extension",
@@ -388,7 +748,17 @@
       ],
       "demo": "demos/library/overhead-cable-triceps-extension.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Attach a rope to a low or mid pulley, face away from the stack, and bring the rope overhead with your elbows bent by your ears.",
+        "Keeping your upper arms still, extend your elbows until your arms are straight overhead.",
+        "Get a full stretch behind your head at the bottom.",
+        "Return slowly."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Rope_Overhead_Triceps_Extension",
+        "TITAN cue"
+      ]
     },
     "machine-dip": {
       "id": "machine-dip",
@@ -398,7 +768,17 @@
       ],
       "demo": "demos/library/machine-dip.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Sit securely in the dip machine and grip the handles, elbows bent, keeping your elbows in at your sides and your torso upright.",
+        "Extend your arms downward until they are straight and lock out.",
+        "Slowly let your arms come back up to the start.",
+        "Repeat for the prescribed reps."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dip_Machine",
+        "TITAN cue"
+      ]
     },
     "straight-bar-pushdown": {
       "id": "straight-bar-pushdown",
@@ -408,7 +788,16 @@
       ],
       "demo": "demos/library/straight-bar-pushdown.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Attach a straight bar to a high pulley and grip it overhand, elbows pinned at your sides.",
+        "Push the bar down until your arms are straight.",
+        "Squeeze your triceps at the bottom.",
+        "Let the bar rise slowly back up, keeping your upper arms still."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Triceps_Pushdown"
+      ]
     },
     "skull-crusher": {
       "id": "skull-crusher",
@@ -419,7 +808,17 @@
       ],
       "demo": "demos/library/skull-crusher.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Lie on a bench holding an EZ bar with your arms straight, perpendicular to the floor.",
+        "Keeping your upper arms still and your elbows pointed up, lower the bar by bending your elbows to just behind your head.",
+        "Extend your elbows to lift the bar back to the start.",
+        "Repeat for the prescribed reps."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/EZ-Bar_Skullcrusher",
+        "TITAN cue"
+      ]
     },
     "dumbbell-overhead-triceps-extension": {
       "id": "dumbbell-overhead-triceps-extension",
@@ -429,7 +828,16 @@
       ],
       "demo": "demos/library/dumbbell-overhead-triceps-extension.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand or sit holding one dumbbell with both hands overhead, arms straight.",
+        "Keeping your upper arms close to your head, lower the dumbbell behind your head by bending your elbows.",
+        "Extend your elbows to press the dumbbell back overhead.",
+        "Repeat without flaring your elbows."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Dumbbell_Triceps_Extension"
+      ]
     },
     "bench-dip": {
       "id": "bench-dip",
@@ -439,7 +847,16 @@
       ],
       "demo": "demos/library/bench-dip.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Sit on the edge of a bench and grip the edge next to your hips.",
+        "Slide your hips off the bench with your legs extended or bent, arms straight.",
+        "Lower your body by bending your elbows until your upper arms are about parallel to the floor.",
+        "Press back up to straight arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Bench_Dips"
+      ]
     },
     "preacher-curl": {
       "id": "preacher-curl",
@@ -449,7 +866,17 @@
       ],
       "demo": "demos/library/preacher-curl.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Sit at the preacher bench with your upper arms and armpits snug on the pad, holding the bar with an underhand grip.",
+        "Curl the bar up toward your shoulders.",
+        "Squeeze at the top.",
+        "Lower slowly to a full stretch at the bottom without bouncing."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Preacher_Curl",
+        "TITAN cue"
+      ]
     },
     "hammer-curl": {
       "id": "hammer-curl",
@@ -459,7 +886,16 @@
       ],
       "demo": "demos/library/hammer-curl.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand tall with a dumbbell in each hand at your sides, palms facing each other (neutral grip).",
+        "Keeping your elbows at your sides, curl the dumbbells up without turning your wrists.",
+        "Squeeze at the top.",
+        "Lower slowly to straight arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hammer_Curls"
+      ]
     },
     "cable-curl": {
       "id": "cable-curl",
@@ -469,7 +905,16 @@
       ],
       "demo": "demos/library/cable-curl.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand facing a low pulley with a straight or EZ bar, underhand grip, arms extended.",
+        "Keeping your elbows at your sides, curl the bar up toward your shoulders.",
+        "Squeeze at the top.",
+        "Lower slowly to a full stretch."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Biceps_Cable_Curl"
+      ]
     },
     "leg-press": {
       "id": "leg-press",
@@ -477,7 +922,17 @@
       "aliases": [],
       "demo": "demos/library/leg-press.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Sit on the leg press with your back and hips against the pad and your feet mid-platform, about shoulder-width.",
+        "Lower the platform under control until your knees are bent and just before your hips start to tuck.",
+        "Press back up through your whole foot.",
+        "Stop just short of locking your knees hard."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Leg_Press",
+        "TITAN cue"
+      ]
     },
     "hack-squat": {
       "id": "hack-squat",
@@ -487,7 +942,17 @@
       ],
       "demo": "demos/library/hack-squat.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand on the hack squat with your back against the pad and your shoulders under the pads, feet about shoulder-width.",
+        "Release the safeties and lower under control for about 2 seconds, knees tracking over your toes.",
+        "Go down to a comfortable depth.",
+        "Press back up through your whole foot."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hack_Squat",
+        "TITAN cue"
+      ]
     },
     "barbell-row": {
       "id": "barbell-row",
@@ -497,7 +962,16 @@
       ],
       "demo": "demos/library/barbell-row.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand holding a barbell with an overhand grip, knees slightly bent.",
+        "Hinge forward at the hips until your torso is near parallel to the floor, back flat.",
+        "Pull the bar to your lower chest or upper stomach, driving your elbows back.",
+        "Lower slowly to straight arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Bent_Over_Barbell_Row"
+      ]
     },
     "reverse-pec-deck": {
       "id": "reverse-pec-deck",
@@ -508,7 +982,16 @@
       ],
       "demo": "demos/library/reverse-pec-deck.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Sit facing the pec deck pad with your chest against it and grip the handles in front of you.",
+        "Keeping a slight bend in your elbows, sweep your arms out and back in an arc.",
+        "Squeeze your rear delts when your arms are out to your sides.",
+        "Return slowly to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Machine_Flyes"
+      ]
     },
     "cable-lateral-raise": {
       "id": "cable-lateral-raise",
@@ -518,7 +1001,17 @@
       ],
       "demo": "demos/library/cable-lateral-raise.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Stand sideways to a low pulley so the cable comes from behind your body, and hold the handle in your far hand.",
+        "Raise your arm out to the side, leading with your elbow, until it reaches shoulder height.",
+        "Lower slowly under constant tension.",
+        "Finish your reps, then switch arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Low-Pulley_Deltoid_Raise",
+        "TITAN cue"
+      ]
     },
     "plank": {
       "id": "plank",
@@ -528,7 +1021,16 @@
       ],
       "demo": "demos/library/plank.gif",
       "attribution": "Free Exercise DB contributors",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "steps": [
+        "Lie face down and prop yourself on your forearms and toes.",
+        "Keep your elbows under your shoulders and your body in a straight line from head to heels.",
+        "Brace your abs and glutes without letting your hips sag or pike.",
+        "Hold for the prescribed time while breathing steadily."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Plank"
+      ]
     },
     "dumbbell-bench-press": {
       "id": "dumbbell-bench-press",
@@ -542,7 +1044,16 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Chest",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Lie on a flat bench with a dumbbell in each hand at chest level, palms facing forward.",
+        "Press the dumbbells up until your arms are straight.",
+        "Lower slowly until your elbows are about level with your chest, elbows about 45-60 degrees from your body.",
+        "Press back up without clanking the dumbbells."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Bench_Press"
+      ]
     },
     "incline-dumbbell-press": {
       "id": "incline-dumbbell-press",
@@ -555,7 +1066,17 @@
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Chest",
       "laterality": "bilateral",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Lie back on an incline bench with a dumbbell in each hand at shoulder level, palms facing forward.",
+        "Press the dumbbells up until your arms are straight.",
+        "Lower slowly to the sides of your upper chest, elbows about 45-60 degrees from your body.",
+        "Press back up without clanking the dumbbells or resting at lockout."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Press",
+        "TITAN cue"
+      ]
     },
     "seated-dumbbell-shoulder-press": {
       "id": "seated-dumbbell-shoulder-press",
@@ -569,7 +1090,16 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Shoulders",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Sit on a bench with back support holding a dumbbell in each hand at shoulder height, palms facing forward.",
+        "Press the dumbbells up until your arms are straight overhead.",
+        "Lower slowly back to shoulder height.",
+        "Repeat without arching your lower back."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dumbbell_Shoulder_Press"
+      ]
     },
     "incline-dumbbell-curl": {
       "id": "incline-dumbbell-curl",
@@ -581,7 +1111,17 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Biceps",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Sit back on an incline bench set to about 45 degrees with a dumbbell in each hand hanging straight down, palms forward.",
+        "Keeping your upper arms still behind your body, curl the dumbbells up.",
+        "Squeeze at the top.",
+        "Lower slowly to a full stretch without swinging your shoulders."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Curl",
+        "TITAN cue"
+      ]
     },
     "cross-body-hammer-curl": {
       "id": "cross-body-hammer-curl",
@@ -593,7 +1133,17 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Biceps",
-      "laterality": "unilateral"
+      "laterality": "unilateral",
+      "steps": [
+        "Stand tall with a dumbbell in each hand at your sides, palms facing in (neutral grip).",
+        "Curl one dumbbell up and across your body toward the opposite side of your chest, keeping the neutral grip.",
+        "Lower slowly along the same path.",
+        "Alternate arms."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cross_Body_Hammer_Curl",
+        "TITAN cue"
+      ]
     },
     "seated-dumbbell-wrist-curl": {
       "id": "seated-dumbbell-wrist-curl",
@@ -606,7 +1156,17 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Forearms",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Sit on a bench with a dumbbell in each hand and rest your forearms on your thighs, palms facing up, wrists hanging past your knees.",
+        "Let the dumbbells roll down toward your fingertips by extending your wrists.",
+        "Curl the dumbbells back up by flexing only your wrists, keeping your forearms still on your thighs.",
+        "Lower slowly through the full range without bouncing."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl",
+        "TITAN cue"
+      ]
     },
     "reverse-cable-crossover": {
       "id": "reverse-cable-crossover",
@@ -619,7 +1179,17 @@
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors",
       "primaryMuscle": "Shoulders",
-      "laterality": "bilateral"
+      "laterality": "bilateral",
+      "steps": [
+        "Set both pulleys above your head and grab the left handle with your right hand and the right handle with your left, so the cables cross in front of you.",
+        "With soft elbows, open your arms out and back into a T.",
+        "Squeeze your rear delts and pause.",
+        "Return slowly with constant tension, without swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Rear_Delt_Fly",
+        "TITAN cue"
+      ]
     },
     "side-plank": {
       "id": "side-plank",
@@ -629,7 +1199,17 @@
       ],
       "primaryMuscle": "Abs",
       "laterality": "unilateral",
-      "priority": true
+      "priority": true,
+      "steps": [
+        "Lie on your side with your body in a straight line, feet stacked or staggered, and your forearm on the floor with your elbow directly under your shoulder.",
+        "Brace your core and lift your hips until your body forms a straight line from head to feet.",
+        "Hold with your hips lifted, without letting them sag or rotate.",
+        "Lower your hips when the hold is done, then repeat on the other side."
+      ],
+      "stepsSource": [
+        "https://www.nasm.org/resource-center/exercise-library/side-plank",
+        "https://www.acefitness.org/resources/everyone/exercise-library/101/side-plank-with-straight-leg/"
+      ]
     },
     "cable-woodchop": {
       "id": "cable-woodchop",
@@ -645,7 +1225,16 @@
       "priority": true,
       "demo": "demos/library/cable-woodchop.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Stand sideways to a high pulley holding the handle with both hands.",
+        "Keeping your arms fairly straight, pull the handle down and across your body toward the opposite knee, rotating through your torso and hips.",
+        "Return slowly along the same path.",
+        "Finish your reps, then switch sides."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Cable_Wood_Chop"
+      ]
     },
     "russian-twist": {
       "id": "russian-twist",
@@ -658,7 +1247,16 @@
       "priority": true,
       "demo": "demos/library/russian-twist.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Sit on the floor with your knees bent and your feet secured, and lean your torso back so it forms a V with your thighs.",
+        "Extend your arms straight out in front of you with your hands clasped, or hold a weight.",
+        "Twist your torso to one side until your arms are parallel to the floor, and hold for a second.",
+        "Return to the center and twist to the other side."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Russian_Twist"
+      ]
     },
     "back-extension-45": {
       "id": "back-extension-45",
@@ -674,7 +1272,214 @@
       "priority": true,
       "demo": "demos/library/back-extension-45.gif",
       "license": "Unlicense",
-      "attribution": "Free Exercise DB contributors"
+      "attribution": "Free Exercise DB contributors",
+      "steps": [
+        "Lie face down on the back extension bench with your ankles secured under the pads and your upper thighs on the pad.",
+        "Cross your arms in front of you and keep your body straight.",
+        "Bend forward slowly at the waist as far as you can while keeping your back flat, feeling the stretch in your hamstrings.",
+        "Raise your torso back up to a straight line without arching past it or swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hyperextensions_Back_Extensions"
+      ]
+    },
+    "zottman-curl": {
+      "id": "zottman-curl",
+      "name": "Zottman curl",
+      "aliases": [
+        "Zoltman curl"
+      ],
+      "demo": "demos/library/zottman-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Biceps",
+      "laterality": "bilateral",
+      "steps": [
+        "Stand tall with a dumbbell in each hand at your sides, palms facing up, elbows pinned at your sides.",
+        "Curl up with palms up, keeping your upper arms still.",
+        "At the top, rotate your wrists so your palms face down.",
+        "Lower slowly with palms down.",
+        "At the bottom, rotate back to palms up and repeat."
+      ],
+      "stepsSource": [
+        "https://learn.athleanx.com/articles/how-to-do-zottman-curls",
+        "https://www.setforset.com/blogs/news/zottman-curls",
+        "https://www.jimstoppani.com/training/zottman-curl-master-class"
+      ]
+    },
+    "reverse-wrist-curl": {
+      "id": "reverse-wrist-curl",
+      "name": "Reverse wrist curl",
+      "aliases": [
+        "Seated DB reverse wrist curl",
+        "Palms-down wrist curl"
+      ],
+      "demo": "demos/library/reverse-wrist-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Forearms",
+      "laterality": "bilateral",
+      "steps": [
+        "Sit on a bench with a dumbbell in each hand, palms facing down, and rest your forearms on your thighs or a bench, wrists hanging past the edge.",
+        "Lower the dumbbells by letting your wrists bend down toward the floor.",
+        "Lift the dumbbells by curling your wrists upward, raising your knuckles, and moving only at the wrists.",
+        "Keep your forearms still throughout, and lower slowly through the full range without bouncing."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl",
+        "https://www.liveleantv.com/how-to-do-seated-dumbbell-reverse-wrist-curls/",
+        "TITAN cue"
+      ]
+    },
+    "dead-bug": {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "aliases": [],
+      "demo": "demos/library/dead-bug.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Abs",
+      "laterality": "bilateral",
+      "steps": [
+        "Lie on your back with your arms reaching toward the ceiling and your hips and knees bent to 90 degrees.",
+        "Exhale, bring your ribcage down, and flatten your lower back onto the floor. Hold this position throughout.",
+        "Straighten one leg and lower it until it is just above the floor, without letting your lower back arch.",
+        "Return the leg to the start and repeat with the other leg, alternating."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dead_Bug"
+      ]
+    },
+    "reverse-crunch": {
+      "id": "reverse-crunch",
+      "name": "Reverse crunch",
+      "aliases": [],
+      "demo": "demos/library/reverse-crunch.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Abs",
+      "laterality": "bilateral",
+      "steps": [
+        "Lie on your back with your arms at your sides, palms down, and bring your thighs straight up with your knees bent.",
+        "Roll your pelvis backward and bring your knees toward your chest, lifting your hips off the floor.",
+        "Hold for a second at the top.",
+        "Lower your legs slowly back to the start without swinging."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Crunch"
+      ]
+    },
+    "ab-crunch-machine": {
+      "id": "ab-crunch-machine",
+      "name": "Ab crunch machine",
+      "aliases": [],
+      "demo": "demos/library/ab-crunch-machine.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Abs",
+      "laterality": "bilateral",
+      "steps": [
+        "Sit on the ab crunch machine with your feet under the pads, grip the top handles, and rest your arms on the pads.",
+        "Crunch your upper body down while lifting your legs, using your abs to move the weight.",
+        "Pause for a second.",
+        "Return slowly to the start."
+      ],
+      "stepsSource": [
+        "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Ab_Crunch_Machine"
+      ]
+    }
+  },
+  "movementGuides": {
+    "behind the body bayesian cable curl": {
+      "name": "Behind-the-body (Bayesian) cable curl",
+      "fallbackId": "cable-curl",
+      "steps": [
+        "Stand facing away from a low cable with the handle in one hand, arm hanging.",
+        "Let your arm drift behind your body to get a full stretch at the bottom, keeping your elbow back.",
+        "Curl the handle forward and up without letting your elbow swing forward.",
+        "Lower slowly back to the stretch behind your body. Do each arm."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "cable front raise": {
+      "name": "Cable front raise",
+      "fallbackId": "dumbbell-front-raise",
+      "steps": [
+        "Stand facing away from low dual cables, holding a handle in each hand, with a slight forward lean.",
+        "Raise the handles forward and up, punching forward and up as if through a wall.",
+        "Stop around shoulder height.",
+        "Lower under control."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "cross body single arm cable extension": {
+      "name": "Cross-body single-arm cable extension",
+      "fallbackId": "rope-tricep-pushdown",
+      "steps": [
+        "Set the cable to the side at chest height and stand side-on, holding the handle across your body.",
+        "Keep your elbow fixed and extend your arm out to the side across your body.",
+        "Squeeze at lockout.",
+        "Return slowly. Do each arm."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "lying single arm db reverse fly": {
+      "name": "Lying single-arm DB reverse fly",
+      "fallbackId": "rear-delt-fly",
+      "steps": [
+        "Lie face down on a flat bench with a dumbbell in one hand and your other arm tucked.",
+        "Sweep the dumbbell out wide to the side until your arm is in line with your torso.",
+        "Lower under control without swinging.",
+        "Finish your reps, then switch arms."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "seated cable external rotation": {
+      "name": "Seated cable external rotation",
+      "fallbackId": "face-pull",
+      "steps": [
+        "Sit facing a high pulley with a straight bar and pull the bar down.",
+        "Rotate your shoulders back, bringing the bar to ear or forehead level, NOT behind the neck.",
+        "Move slowly and pain-free.",
+        "Stop if you feel any pinch."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "seated smith underhand shoulder press": {
+      "name": "Seated Smith underhand shoulder press",
+      "fallbackId": "seated-barbell-shoulder-press",
+      "steps": [
+        "Sit at the Smith machine and grip the bar underhand, palms facing you, about shoulder-width, thumbs wrapped.",
+        "Start with the bar in front of your face at chin level.",
+        "Press up to near lockout with a moderate weight.",
+        "Lower under control. Stop on any wrist or shoulder discomfort."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
+    },
+    "smith wide grip bent over row": {
+      "name": "Smith wide-grip bent-over row",
+      "fallbackId": "barbell-row",
+      "steps": [
+        "Stand at the Smith machine and grip the bar with a very wide overhand grip.",
+        "Hinge forward to about 45 degrees with a flat back.",
+        "Pull the bar to your upper chest with your elbows out about 90 degrees, and squeeze your rear delts and upper traps.",
+        "Lower slowly to the stretch."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ]
     }
   }
 }

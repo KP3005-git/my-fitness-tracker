@@ -36,3 +36,26 @@ export function movementFor(ex, catalog, mapping, files) {
     caption: matched ? [matched.credit,matched.license].filter(Boolean).join(' · ') || 'TITAN demo override.' :
       'Equipment placeholder · Demo pending.'};
 }
+
+// Steps belong to the movement the demo shows, which follows the exercise name
+// when the sheet's Exercise ID points at a different lift.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+export function movementSteps(ex, catalog) {
+  const exercises = catalog?.exercises || {};
+  const named = lookup({name: ex.name}, catalog).id;
+  let steps;
+  if (Object.hasOwn(exercises, named)) {
+    // The name is a catalog exercise (or alias), so its own steps apply.
+    steps = exercises[named].steps;
+  } else {
+    // The name is not cataloged. A guide keyed by the name covers lifts whose
+    // sheet Exercise ID points at a different movement, so the fallback lift's
+    // steps are never shown for them.
+    const guide = catalog?.movementGuides?.[normalize(ex.name)];
+    if (guide) steps = guide.steps;
+    else if (ex.exerciseId && ex.exerciseId === named) steps = exercises[ex.exerciseId]?.steps;
+  }
+  if (!Array.isArray(steps) || !steps.length) return '';
+  return '<ol class="movement-steps">' + steps.map((step) => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol>';
+}

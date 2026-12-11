@@ -47,6 +47,7 @@ MOVES = {
     "cable-woodchop": "Standing_Cable_Wood_Chop",
     "russian-twist": "Russian_Twist",
     "back-extension-45": "Hyperextensions_Back_Extensions",
+    "zottman-curl": "Zottman_Curl",
 }
 
 if __name__ == "__main__":

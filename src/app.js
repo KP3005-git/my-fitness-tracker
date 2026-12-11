@@ -25,7 +25,7 @@ import {
   csvText,
 } from './model.js';
 import { fieldKey, save, openStore, readSessions, fetchFeed } from './storage.js';
-import { movementFor } from './movement.js';
+import { movementFor, movementSteps } from './movement.js';
 import { coachingVideoFor, loadCoachingVideos, watchFormButton } from './coaching-videos.js';
 import { demoFiles, demoMap } from './demo-files.js';
 import { icon } from './icons.js';
@@ -1237,7 +1237,9 @@ function demoDialog(ex) {
         (d.src === d.fallback ? 'Equipment placeholder for ' : 'Demonstration of ') +
           (ex.name || ex.exerciseId),
       ) +
-      '"><p class="muted demo-caption">' +
+      '">' +
+      movementSteps(ex, feed.exercises) +
+      '<p class="muted demo-caption">' +
       esc(d.caption) +
       '</p><a href="#attribution" data-action="credits">Attribution</a>',
   );
