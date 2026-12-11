@@ -328,5 +328,30 @@
     "src": "demos/library/ab-crunch-machine.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "bayesian-cable-curl": {
+    "src": "demos/library/bayesian-cable-curl.gif",
+    "credit": "Open Exercises Dataset (Laurent Wu)",
+    "license": "CC BY 4.0"
+  },
+  "cable-front-raise": {
+    "src": "demos/library/cable-front-raise.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "lying-single-arm-db-reverse-fly": {
+    "src": "demos/library/lying-single-arm-db-reverse-fly.gif",
+    "credit": "Open Exercises Dataset (Laurent Wu)",
+    "license": "CC BY 4.0"
+  },
+  "smith-wide-grip-bent-over-row": {
+    "src": "demos/library/smith-wide-grip-bent-over-row.gif",
+    "credit": "Open Exercises Dataset (Laurent Wu)",
+    "license": "CC BY 4.0"
+  },
+  "side-plank": {
+    "src": "demos/library/side-plank.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }

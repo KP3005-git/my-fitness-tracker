@@ -61,7 +61,14 @@
     "rope pushdown": "rope-tricep-pushdown",
     "low to high cable fly": "underhand-cable-fly",
     "hanging leg raise": "hanging-knee-raise",
-    "single arm overhead cable extension": "overhead-cable-triceps-extension"
+    "single arm overhead cable extension": "overhead-cable-triceps-extension",
+    "behind the body bayesian cable curl": "bayesian-cable-curl",
+    "cable front raise": "cable-front-raise",
+    "lying single arm db reverse fly": "lying-single-arm-db-reverse-fly",
+    "smith wide grip bent over row": "smith-wide-grip-bent-over-row",
+    "cross body single arm cable extension": "cross-body-single-arm-cable-extension",
+    "seated cable external rotation": "seated-cable-external-rotation",
+    "seated smith underhand shoulder press": "seated-smith-underhand-shoulder-press"
   },
   "exercises": {
     "deadlift": {
@@ -1209,7 +1216,10 @@
       "stepsSource": [
         "https://www.nasm.org/resource-center/exercise-library/side-plank",
         "https://www.acefitness.org/resources/everyone/exercise-library/101/side-plank-with-straight-leg/"
-      ]
+      ],
+      "demo": "demos/library/side-plank.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors"
     },
     "cable-woodchop": {
       "id": "cable-woodchop",
@@ -1387,12 +1397,19 @@
       "stepsSource": [
         "https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Ab_Crunch_Machine"
       ]
-    }
-  },
-  "movementGuides": {
-    "behind the body bayesian cable curl": {
+    },
+    "bayesian-cable-curl": {
+      "id": "bayesian-cable-curl",
       "name": "Behind-the-body (Bayesian) cable curl",
-      "fallbackId": "cable-curl",
+      "aliases": [
+        "Bayesian cable curl",
+        "Behind-the-back cable curl"
+      ],
+      "demo": "demos/library/bayesian-cable-curl.gif",
+      "license": "CC BY 4.0",
+      "attribution": "Open Exercises Dataset (Laurent Wu)",
+      "primaryMuscle": "Biceps",
+      "laterality": "unilateral",
       "steps": [
         "Stand facing away from a low cable with the handle in one hand, arm hanging.",
         "Let your arm drift behind your body to get a full stretch at the bottom, keeping your elbow back.",
@@ -1403,9 +1420,15 @@
         "TITAN cue"
       ]
     },
-    "cable front raise": {
+    "cable-front-raise": {
+      "id": "cable-front-raise",
       "name": "Cable front raise",
-      "fallbackId": "dumbbell-front-raise",
+      "aliases": [],
+      "demo": "demos/library/cable-front-raise.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral",
       "steps": [
         "Stand facing away from low dual cables, holding a handle in each hand, with a slight forward lean.",
         "Raise the handles forward and up, punching forward and up as if through a wall.",
@@ -1416,22 +1439,17 @@
         "TITAN cue"
       ]
     },
-    "cross body single arm cable extension": {
-      "name": "Cross-body single-arm cable extension",
-      "fallbackId": "rope-tricep-pushdown",
-      "steps": [
-        "Set the cable to the side at chest height and stand side-on, holding the handle across your body.",
-        "Keep your elbow fixed and extend your arm out to the side across your body.",
-        "Squeeze at lockout.",
-        "Return slowly. Do each arm."
-      ],
-      "stepsSource": [
-        "TITAN cue"
-      ]
-    },
-    "lying single arm db reverse fly": {
+    "lying-single-arm-db-reverse-fly": {
+      "id": "lying-single-arm-db-reverse-fly",
       "name": "Lying single-arm DB reverse fly",
-      "fallbackId": "rear-delt-fly",
+      "aliases": [
+        "Lying single-arm dumbbell reverse fly"
+      ],
+      "demo": "demos/library/lying-single-arm-db-reverse-fly.gif",
+      "license": "CC BY 4.0",
+      "attribution": "Open Exercises Dataset (Laurent Wu)",
+      "primaryMuscle": "Shoulders",
+      "laterality": "unilateral",
       "steps": [
         "Lie face down on a flat bench with a dumbbell in one hand and your other arm tucked.",
         "Sweep the dumbbell out wide to the side until your arm is in line with your torso.",
@@ -1442,35 +1460,17 @@
         "TITAN cue"
       ]
     },
-    "seated cable external rotation": {
-      "name": "Seated cable external rotation",
-      "fallbackId": "face-pull",
-      "steps": [
-        "Sit facing a high pulley with a straight bar and pull the bar down.",
-        "Rotate your shoulders back, bringing the bar to ear or forehead level, NOT behind the neck.",
-        "Move slowly and pain-free.",
-        "Stop if you feel any pinch."
-      ],
-      "stepsSource": [
-        "TITAN cue"
-      ]
-    },
-    "seated smith underhand shoulder press": {
-      "name": "Seated Smith underhand shoulder press",
-      "fallbackId": "seated-barbell-shoulder-press",
-      "steps": [
-        "Sit at the Smith machine and grip the bar underhand, palms facing you, about shoulder-width, thumbs wrapped.",
-        "Start with the bar in front of your face at chin level.",
-        "Press up to near lockout with a moderate weight.",
-        "Lower under control. Stop on any wrist or shoulder discomfort."
-      ],
-      "stepsSource": [
-        "TITAN cue"
-      ]
-    },
-    "smith wide grip bent over row": {
+    "smith-wide-grip-bent-over-row": {
+      "id": "smith-wide-grip-bent-over-row",
       "name": "Smith wide-grip bent-over row",
-      "fallbackId": "barbell-row",
+      "aliases": [
+        "Smith machine rear delt row"
+      ],
+      "demo": "demos/library/smith-wide-grip-bent-over-row.gif",
+      "license": "CC BY 4.0",
+      "attribution": "Open Exercises Dataset (Laurent Wu)",
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral",
       "steps": [
         "Stand at the Smith machine and grip the bar with a very wide overhand grip.",
         "Hinge forward to about 45 degrees with a flat back.",
@@ -1480,6 +1480,57 @@
       "stepsSource": [
         "TITAN cue"
       ]
+    },
+    "cross-body-single-arm-cable-extension": {
+      "id": "cross-body-single-arm-cable-extension",
+      "name": "Cross-body single-arm cable extension",
+      "aliases": [],
+      "primaryMuscle": "Triceps",
+      "laterality": "unilateral",
+      "steps": [
+        "Set the cable to the side at chest height and stand side-on, holding the handle across your body.",
+        "Keep your elbow fixed and extend your arm out to the side across your body.",
+        "Squeeze at lockout.",
+        "Return slowly. Do each arm."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ],
+      "demoPending": true
+    },
+    "seated-cable-external-rotation": {
+      "id": "seated-cable-external-rotation",
+      "name": "Seated cable external rotation",
+      "aliases": [],
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral",
+      "steps": [
+        "Sit facing a high pulley with a straight bar and pull the bar down.",
+        "Rotate your shoulders back, bringing the bar to ear or forehead level, NOT behind the neck.",
+        "Move slowly and pain-free.",
+        "Stop if you feel any pinch."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ],
+      "demoPending": true
+    },
+    "seated-smith-underhand-shoulder-press": {
+      "id": "seated-smith-underhand-shoulder-press",
+      "name": "Seated Smith underhand shoulder press",
+      "aliases": [],
+      "primaryMuscle": "Shoulders",
+      "laterality": "bilateral",
+      "steps": [
+        "Sit at the Smith machine and grip the bar underhand, palms facing you, about shoulder-width, thumbs wrapped.",
+        "Start with the bar in front of your face at chin level.",
+        "Press up to near lockout with a moderate weight.",
+        "Lower under control. Stop on any wrist or shoulder discomfort."
+      ],
+      "stepsSource": [
+        "TITAN cue"
+      ],
+      "demoPending": true
     }
   }
 }
