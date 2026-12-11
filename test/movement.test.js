@@ -136,3 +136,46 @@ test('sheet names with the wrong Exercise ID resolve to a matching movement demo
   assert.equal(demo(card('Hammer curl', 'hammer-curl')).src, map['hammer-curl'].src);
   assert.equal(demo(card('Rear delt fly', 'rear-delt-fly')).src, map['rear-delt-fly'].src);
 });
+
+test('Zottman curl uses its own demo and steps, not the standing EZ-bar curl from the sheet ID', async () => {
+  const { movementExerciseId, movementSteps } = await import('../src/movement.js');
+  const { coachingVideoFor, parseCoachingVideos, watchFormButton } = await import('../src/coaching-videos.js');
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const files = new Set(Object.values(map).map(demo => demo.src));
+  const date = '2026-12-11';
+  const header = 'Date,Title,Order,Block ID,Block Type,Exercise,Item ID,Exercise ID,Demo';
+  const card = (name, givenId = '') => {
+    const csv = header + '\n' + [date, 'Arms', 6, 'arms', 'exercise', name, 'zottman', givenId, ''].join(',');
+    return blocksFor(parseTab('workouts', csv, catalog)[date], catalog)[0].items[0];
+  };
+
+  for (const name of ['Zottman curl', 'Zoltman curl']) {
+    const ex = card(name, 'standing-ez-bar-curl');
+    assert.equal(ex.exerciseId, 'standing-ez-bar-curl', name + ' keeps the sheet ID for logging');
+    assert.equal(movementExerciseId(ex, catalog), 'zottman-curl', name);
+    assert.equal(movementFor(ex, catalog, map, files).src, 'demos/library/zottman-curl.gif', name);
+    assert.notEqual(movementFor(ex, catalog, map, files).src, map['standing-ez-bar-curl'].src, name);
+    const steps = movementSteps(ex, catalog);
+    assert.match(steps, /palms facing up, elbows pinned at your sides/);
+    assert.match(steps, /rotate your wrists so your palms face down/);
+    assert.match(steps, /Lower slowly with palms down/);
+    assert.match(steps, /rotate back to palms up/);
+  }
+  assert.equal(movementFor(card('Zottman curl'), catalog, map, files).src, 'demos/library/zottman-curl.gif');
+
+  // The real EZ-bar curl keeps its own demo, and lifts without steps show none.
+  const ez = card('Standing EZ-bar curl', 'standing-ez-bar-curl');
+  assert.equal(movementFor(ez, catalog, map, files).src, map['standing-ez-bar-curl'].src);
+  assert.equal(movementSteps(ez, catalog), '');
+
+  // Watch form must not fall back to the EZ-bar curl video.
+  const videos = parseCoachingVideos(
+    'Exercise ID,Video URL,Title,Source\nstanding-ez-bar-curl,https://www.youtube.com/shorts/d2r5TCqnR4Y,Do EZ Bar Curls Like This (IMPORTANT),ATHLEAN-X',
+    catalog,
+  );
+  const zottman = card('Zottman curl', 'standing-ez-bar-curl');
+  assert.equal(coachingVideoFor(zottman, catalog, videos), undefined);
+  assert.equal(watchFormButton(zottman, catalog, videos, 0), '');
+  assert.equal(coachingVideoFor(ez, catalog, videos).id, 'd2r5TCqnR4Y');
+});

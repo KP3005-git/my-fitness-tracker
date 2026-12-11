@@ -51,7 +51,9 @@
     "45 degree back extension": "back-extension-45",
     "45 degree hyperextension": "back-extension-45",
     "back extension": "back-extension-45",
-    "hyperextension": "back-extension-45"
+    "hyperextension": "back-extension-45",
+    "zottman curl": "zottman-curl",
+    "zoltman curl": "zottman-curl"
   },
   "exercises": {
     "deadlift": {
@@ -675,6 +677,25 @@
       "demo": "demos/library/back-extension-45.gif",
       "license": "Unlicense",
       "attribution": "Free Exercise DB contributors"
+    },
+    "zottman-curl": {
+      "id": "zottman-curl",
+      "name": "Zottman curl",
+      "aliases": [
+        "Zoltman curl"
+      ],
+      "demo": "demos/library/zottman-curl.gif",
+      "license": "Unlicense",
+      "attribution": "Free Exercise DB contributors",
+      "primaryMuscle": "Biceps",
+      "laterality": "bilateral",
+      "steps": [
+        "Stand tall with a dumbbell in each hand at your sides, palms facing up, elbows pinned at your sides.",
+        "Curl up with palms up, keeping your upper arms still.",
+        "At the top, rotate your wrists so your palms face down.",
+        "Lower slowly with palms down.",
+        "At the bottom, rotate back to palms up and repeat."
+      ]
     }
   }
 }

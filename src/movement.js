@@ -36,3 +36,13 @@ export function movementFor(ex, catalog, mapping, files) {
     caption: matched ? [matched.credit,matched.license].filter(Boolean).join(' · ') || 'TITAN demo override.' :
       'Equipment placeholder · Demo pending.'};
 }
+
+// Steps belong to the movement the demo shows, which follows the exercise name
+// when the sheet's Exercise ID points at a different lift.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+export function movementSteps(ex, catalog) {
+  const steps = catalog?.exercises?.[movementExerciseId(ex, catalog)]?.steps;
+  if (!Array.isArray(steps) || !steps.length) return '';
+  return '<ol class="movement-steps">' + steps.map((step) => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol>';
+}

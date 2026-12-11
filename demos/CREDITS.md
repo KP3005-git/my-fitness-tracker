@@ -60,6 +60,7 @@ All mapped demos are served from this repository. Free Exercise DB sequences alt
 | cable-woodchop | [cable-woodchop.gif](library/cable-woodchop.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Cable_Wood_Chop) | Unlicense |
 | russian-twist | [russian-twist.gif](library/russian-twist.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Russian_Twist) | Unlicense |
 | back-extension-45 | [back-extension-45.gif](library/back-extension-45.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hyperextensions_Back_Extensions) | Unlicense |
+| zottman-curl | [zottman-curl.gif](library/zottman-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Zottman_Curl) | Unlicense |
 
 Licenses: [Unlicense](licenses/Unlicense.txt) and [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
 

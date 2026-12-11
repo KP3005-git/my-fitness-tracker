@@ -303,5 +303,10 @@
     "src": "demos/library/back-extension-45.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "zottman-curl": {
+    "src": "demos/library/zottman-curl.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }
