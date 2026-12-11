@@ -115,6 +115,7 @@ test('Watch form follows the movement id, not a mismatched sheet Exercise ID', (
   assert.equal(coachingVideoFor(incline, catalog, videos), undefined);
   assert.equal(watchFormButton(incline, catalog, videos, 0), '');
   assert.equal(coachingVideoFor(crossHammer, catalog, videos), undefined);
-  // No verified catalog entry yet, so this still follows the sheet ID (flagged, not guessed).
-  assert.equal(coachingVideoFor(crossExt, catalog, videos).url, 'https://www.youtube.com/shorts/IVoL1BAEY6M');
+  // Its own catalog entry has no video, so Watch form hides instead of playing the rope pushdown.
+  assert.equal(coachingVideoFor(crossExt, catalog, videos), undefined);
+  assert.equal(watchFormButton(crossExt, catalog, videos, 3), '');
 });

@@ -65,8 +65,13 @@ All mapped demos are served from this repository. Free Exercise DB sequences alt
 | dead-bug | [dead-bug.gif](library/dead-bug.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dead_Bug) | Unlicense |
 | reverse-crunch | [reverse-crunch.gif](library/reverse-crunch.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Crunch) | Unlicense |
 | ab-crunch-machine | [ab-crunch-machine.gif](library/ab-crunch-machine.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Ab_Crunch_Machine) | Unlicense |
+| cable-front-raise | [cable-front-raise.gif](library/cable-front-raise.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Front_Cable_Raise) | Unlicense |
+| side-plank | [side-plank.gif](library/side-plank.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Side_Bridge) | Unlicense |
+| bayesian-cable-curl | [bayesian-cable-curl.gif](library/bayesian-cable-curl.gif) | [Open Exercises Dataset, Laurent Wu](https://github.com/laurentwu/open-exercises-dataset/blob/02e4fd1a676455a4a7624d8d2d96cb8e2fd59e70/media/cable-bayesian-curl.gif) (unchanged) | CC BY 4.0 |
+| lying-single-arm-db-reverse-fly | [lying-single-arm-db-reverse-fly.gif](library/lying-single-arm-db-reverse-fly.gif) | [Open Exercises Dataset, Laurent Wu](https://github.com/laurentwu/open-exercises-dataset/blob/02e4fd1a676455a4a7624d8d2d96cb8e2fd59e70/media/dumbbell-lying-single-arm-reverse-fly.gif) (unchanged) | CC BY 4.0 |
+| smith-wide-grip-bent-over-row | [smith-wide-grip-bent-over-row.gif](library/smith-wide-grip-bent-over-row.gif) | [Open Exercises Dataset, Laurent Wu](https://github.com/laurentwu/open-exercises-dataset/blob/02e4fd1a676455a4a7624d8d2d96cb8e2fd59e70/media/smith-machine-rear-delt-row.gif) (unchanged) | CC BY 4.0 |
 
-Licenses: [Unlicense](licenses/Unlicense.txt) and [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
+Licenses: [Unlicense](licenses/Unlicense.txt), [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt), and [CC BY 4.0](licenses/CC-BY-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
 
 ## Original movement diagrams
 
@@ -77,3 +82,5 @@ Rendered for this tracker with [draw_demos.py](../scripts/draw_demos.py). Each a
 - [seated-dumbbell-front-raise](original/seated-dumbbell-front-raise.gif)
 - [seated-dumbbell-shrug](original/seated-dumbbell-shrug.gif)
 - [bent-arm-lateral-raise](original/bent-arm-lateral-raise.gif)
+
+Cross-body single-arm cable extension, Seated cable external rotation, and Seated Smith underhand shoulder press have no verified demo of their exact movement in these sources, so they show the equipment placeholder ("Demo pending") instead of another lift's demo.

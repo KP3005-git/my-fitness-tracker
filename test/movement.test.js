@@ -79,19 +79,26 @@ test('dumbbell press names and sheet IDs resolve to the correct dumbbell demos',
   assert.equal(demo(card('Uncataloged DB press variation',hammerId)),map[hammerId].src);
 });
 
-test('catalog demos are unique, with a placeholder for the unverified side plank', async () => {
+test('catalog demos are unique, and catalog entries without a demo show the placeholder', async () => {
   const { readFile } = await import('node:fs/promises');
   const { access } = await import('node:fs/promises');
   const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
   const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
-  const ids = Object.keys(catalog.exercises).filter(id => id !== 'side-plank').sort();
+  // Entries marked demoPending have no verified demo of their own and must show the placeholder.
+  const pending = Object.keys(catalog.exercises).filter(id => catalog.exercises[id].demoPending).sort();
+  assert.deepEqual(pending, ['cross-body-single-arm-cable-extension', 'seated-cable-external-rotation',
+    'seated-smith-underhand-shoulder-press']);
+  const ids = Object.keys(catalog.exercises).filter(id => !pending.includes(id)).sort();
   const demoIds = Object.keys(map).sort();
-  assert.deepEqual(demoIds, ids, 'only side plank may be omitted from demos.json');
-  const { demo, ...sidePlank } = catalog.exercises['side-plank'];
-  assert.equal(demo, undefined);
-  const preview = movementFor({ ...sidePlank, exerciseId: sidePlank.id }, catalog, map, new Set());
-  assert.equal(preview.src, preview.fallback);
-  assert.equal(preview.caption, 'Equipment placeholder · Demo pending.');
+  assert.deepEqual(demoIds, ids, 'every catalog entry except the demo-pending ones has a demo');
+  for (const id of pending) {
+    const entry = catalog.exercises[id];
+    assert.equal(entry.demo, undefined, id);
+    const preview = movementFor({ ...entry, exerciseId: id }, catalog, map, new Set());
+    assert.equal(preview.src, preview.fallback, id);
+    assert.equal(preview.caption, 'Equipment placeholder · Demo pending.', id);
+  }
+  assert.equal(map['side-plank'].src, 'demos/library/side-plank.gif');
   const seen = new Map();
   for (const id of ids) {
     const src = map[id].src;
@@ -114,7 +121,7 @@ test('sheet names with the wrong Exercise ID resolve to a matching movement demo
     return blocksFor(parseTab('workouts', csv, catalog)[date], catalog)[0].items[0];
   };
   const demo = exercise => movementFor(exercise, catalog, map, files);
-  const { movementExerciseId } = await import('../src/movement.js');
+  const { movementExerciseId, movementSteps } = await import('../src/movement.js');
 
   const cases = [
     ['Incline DB curl', 'cable-curl', 'incline-dumbbell-curl'],
@@ -257,7 +264,7 @@ test('every exercise has movement steps, including both wrist curls (#79)', asyn
 });
 
 test('reverse wrist curl and uncataloged abs finishers have their own Free Exercise DB demos', async () => {
-  const { movementExerciseId } = await import('../src/movement.js');
+  const { movementExerciseId, movementSteps } = await import('../src/movement.js');
   const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
   const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
   const files = new Set(Object.values(map).map(demo => demo.src));
@@ -271,4 +278,103 @@ test('reverse wrist curl and uncataloged abs finishers have their own Free Exerc
   // The palms-up wrist curl keeps its own demo.
   assert.equal(movementFor({ name: 'Seated DB wrist curl', exerciseId: '' }, catalog, map, files).src,
     'demos/library/seated-dumbbell-wrist-curl.gif');
+});
+
+test('no programmed exercise shows another lift\'s movement demo or Watch form video', async () => {
+  const { movementExerciseId, movementSteps } = await import('../src/movement.js');
+  const { lookup, normalize } = await import('../src/model.js');
+  const { coachingVideoFor, parseCoachingVideos } = await import('../src/coaching-videos.js');
+  const { readdir } = await import('node:fs/promises');
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const files = new Set(Object.values(map).map(demo => demo.src));
+  const exercises = catalog.exercises;
+
+  const programmed = new Map();
+  const add = (name, exerciseId, laterality) => {
+    if (name?.trim()) programmed.set(name.trim() + '|' + (exerciseId || ''), { name: name.trim(), exerciseId: exerciseId || '', laterality });
+  };
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== 'object') return;
+    if (typeof node.name === 'string' && ('exerciseId' in node || 'sets' in node || 'reps' in node)) add(node.name, node.exerciseId, node.laterality);
+    Object.values(node).forEach(walk);
+  };
+  for (const dir of ['weekly', 'workouts']) {
+    const base = new URL('../data/' + dir + '/', import.meta.url);
+    for (const file of await readdir(base)) if (file.endsWith('.json')) walk(JSON.parse(await readFile(new URL(file, base))));
+  }
+  const example = await readFile(new URL('../docs/workouts-example.csv', import.meta.url), 'utf8');
+  for (const day of Object.values(parseTab('workouts', example, catalog))) walk(day);
+  // Names programmed on the live TITAN Workouts tab, with the Exercise ID the sheet gives them.
+  const live = [
+    ['Behind-the-body (Bayesian) cable curl', 'cable-curl', 'unilateral'],
+    ['Cable front raise', 'dumbbell-front-raise', 'bilateral'],
+    ['Cross-body single-arm cable extension', 'rope-tricep-pushdown', 'unilateral'],
+    ['Lying single-arm DB reverse fly', 'rear-delt-fly', 'unilateral'],
+    ['Seated cable external rotation', 'face-pull', 'bilateral'],
+    ['Seated Smith underhand shoulder press', 'seated-barbell-shoulder-press', 'bilateral'],
+    ['Smith wide-grip bent-over row', 'barbell-row', 'bilateral'],
+    ['Side plank', '', 'unilateral'],
+    ['Reverse wrist curl', '', 'bilateral'],
+    ['Zottman curl', 'standing-ez-bar-curl', 'bilateral'],
+  ];
+  for (const [name, exerciseId, laterality] of live) add(name, exerciseId, laterality);
+
+  // Coaching Videos rows for every catalog entry, so a fallback to another lift's video is visible.
+  const videos = parseCoachingVideos(
+    'Exercise ID,Video URL,Title,Source\n' + Object.keys(exercises)
+      .map((id, i) => `${id},https://www.youtube.com/watch?v=${String(i).padStart(8, '0')}abc,${id},test`).join('\n'),
+    catalog,
+  );
+
+  const wrong = [];
+  for (const ex of programmed.values()) {
+    const named = lookup({ name: ex.name }, catalog).id;
+    const shown = movementExerciseId(ex, catalog);
+    const demo = movementFor(ex, catalog, map, files);
+    const placeholder = demo.src === demo.fallback;
+    if (Object.hasOwn(exercises, named)) {
+      // The name is its own catalog exercise: show that demo, or the placeholder if it has none.
+      if (shown !== named) wrong.push(`${ex.name}: shows ${shown}, expected ${named}`);
+      else if (exercises[named].demoPending ? !placeholder : placeholder) wrong.push(`${ex.name}: demo ${demo.src}`);
+    } else if (ex.exerciseId && Object.hasOwn(exercises, ex.exerciseId)) {
+      // Not cataloged by name: the sheet ID's demo is only acceptable if it is the same movement,
+      // which needs an alias or lookup entry. Otherwise the demo must be hidden.
+      if (!placeholder) wrong.push(`${ex.name}: uncataloged name shows ${shown} (${demo.src})`);
+    }
+    const video = coachingVideoFor(ex, catalog, videos);
+    if (video && !(Object.hasOwn(exercises, named) && video.title === named) &&
+        !(!Object.hasOwn(exercises, named) && placeholder && video.title === shown))
+      wrong.push(`${ex.name}: Watch form plays ${video.title}`);
+  }
+  assert.deepEqual(wrong, [], 'programmed exercises showing another lift\'s demo or video');
+
+  // Each of the eight lifts: its own verified demo, or hidden.
+  const expected = {
+    'Behind-the-body (Bayesian) cable curl|cable-curl': 'demos/library/bayesian-cable-curl.gif',
+    'Cable front raise|dumbbell-front-raise': 'demos/library/cable-front-raise.gif',
+    'Lying single-arm DB reverse fly|rear-delt-fly': 'demos/library/lying-single-arm-db-reverse-fly.gif',
+    'Smith wide-grip bent-over row|barbell-row': 'demos/library/smith-wide-grip-bent-over-row.gif',
+    'Side plank|': 'demos/library/side-plank.gif',
+    'Cross-body single-arm cable extension|rope-tricep-pushdown': null,
+    'Seated cable external rotation|face-pull': null,
+    'Seated Smith underhand shoulder press|seated-barbell-shoulder-press': null,
+  };
+  for (const [key, src] of Object.entries(expected)) {
+    const ex = programmed.get(key);
+    const demo = movementFor(ex, catalog, map, files);
+    if (src) assert.equal(demo.src, src, ex.name);
+    else {
+      assert.equal(demo.src, demo.fallback, ex.name + ' is hidden');
+      assert.equal(demo.caption, 'Equipment placeholder · Demo pending.', ex.name);
+    }
+    assert.match(movementSteps(ex, catalog), /<li>/, ex.name + ' keeps its steps');
+  }
+  // The lifts that lent their IDs keep their own demos.
+  for (const [name, id] of [['Cable curl', 'cable-curl'], ['Dumbbell front raise', 'dumbbell-front-raise'],
+    ['Rope tricep pushdown', 'rope-tricep-pushdown'], ['Seated rear delt fly (2 grips)', 'rear-delt-fly'],
+    ['Face pull', 'face-pull'], ['Seated barbell shoulder press', 'seated-barbell-shoulder-press'], ['Barbell row', 'barbell-row']]) {
+    assert.equal(movementFor({ name, exerciseId: id }, catalog, map, files).src, map[id].src, name);
+  }
 });
