@@ -42,7 +42,20 @@ export function movementFor(ex, catalog, mapping, files) {
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 export function movementSteps(ex, catalog) {
-  const steps = catalog?.exercises?.[movementExerciseId(ex, catalog)]?.steps;
+  const exercises = catalog?.exercises || {};
+  const named = lookup({name: ex.name}, catalog).id;
+  let steps;
+  if (Object.hasOwn(exercises, named)) {
+    // The name is a catalog exercise (or alias), so its own steps apply.
+    steps = exercises[named].steps;
+  } else {
+    // The name is not cataloged. A guide keyed by the name covers lifts whose
+    // sheet Exercise ID points at a different movement, so the fallback lift's
+    // steps are never shown for them.
+    const guide = catalog?.movementGuides?.[normalize(ex.name)];
+    if (guide) steps = guide.steps;
+    else if (ex.exerciseId && ex.exerciseId === named) steps = exercises[ex.exerciseId]?.steps;
+  }
   if (!Array.isArray(steps) || !steps.length) return '';
   return '<ol class="movement-steps">' + steps.map((step) => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol>';
 }

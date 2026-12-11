@@ -61,6 +61,10 @@ All mapped demos are served from this repository. Free Exercise DB sequences alt
 | russian-twist | [russian-twist.gif](library/russian-twist.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Russian_Twist) | Unlicense |
 | back-extension-45 | [back-extension-45.gif](library/back-extension-45.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hyperextensions_Back_Extensions) | Unlicense |
 | zottman-curl | [zottman-curl.gif](library/zottman-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Zottman_Curl) | Unlicense |
+| reverse-wrist-curl | [reverse-wrist-curl.gif](library/reverse-wrist-curl.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl) | Unlicense |
+| dead-bug | [dead-bug.gif](library/dead-bug.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Dead_Bug) | Unlicense |
+| reverse-crunch | [reverse-crunch.gif](library/reverse-crunch.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Crunch) | Unlicense |
+| ab-crunch-machine | [ab-crunch-machine.gif](library/ab-crunch-machine.gif) | [Free Exercise DB contributors](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Ab_Crunch_Machine) | Unlicense |
 
 Licenses: [Unlicense](licenses/Unlicense.txt) and [CC BY-SA 4.0](licenses/CC-BY-SA-4.0.txt). The fallback equipment previews use [CC0](licenses/CC0-1.0.txt).
 

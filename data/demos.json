@@ -308,5 +308,25 @@
     "src": "demos/library/zottman-curl.gif",
     "credit": "Free Exercise DB contributors",
     "license": "Unlicense"
+  },
+  "reverse-wrist-curl": {
+    "src": "demos/library/reverse-wrist-curl.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "dead-bug": {
+    "src": "demos/library/dead-bug.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "reverse-crunch": {
+    "src": "demos/library/reverse-crunch.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
+  },
+  "ab-crunch-machine": {
+    "src": "demos/library/ab-crunch-machine.gif",
+    "credit": "Free Exercise DB contributors",
+    "license": "Unlicense"
   }
 }

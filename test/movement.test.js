@@ -164,10 +164,10 @@ test('Zottman curl uses its own demo and steps, not the standing EZ-bar curl fro
   }
   assert.equal(movementFor(card('Zottman curl'), catalog, map, files).src, 'demos/library/zottman-curl.gif');
 
-  // The real EZ-bar curl keeps its own demo, and lifts without steps show none.
+  // The real EZ-bar curl keeps its own demo and its own steps.
   const ez = card('Standing EZ-bar curl', 'standing-ez-bar-curl');
   assert.equal(movementFor(ez, catalog, map, files).src, map['standing-ez-bar-curl'].src);
-  assert.equal(movementSteps(ez, catalog), '');
+  assert.match(movementSteps(ez, catalog), /EZ bar with an underhand grip/);
 
   // Watch form must not fall back to the EZ-bar curl video.
   const videos = parseCoachingVideos(
@@ -178,4 +178,97 @@ test('Zottman curl uses its own demo and steps, not the standing EZ-bar curl fro
   assert.equal(coachingVideoFor(zottman, catalog, videos), undefined);
   assert.equal(watchFormButton(zottman, catalog, videos, 0), '');
   assert.equal(coachingVideoFor(ez, catalog, videos).id, 'd2r5TCqnR4Y');
+});
+
+test('every exercise has movement steps, including both wrist curls (#79)', async () => {
+  const { movementSteps } = await import('../src/movement.js');
+  const { normalize } = await import('../src/model.js');
+  const { readdir } = await import('node:fs/promises');
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const exercises = catalog.exercises;
+
+  // 1. Every catalog exercise stores non-empty steps and cites where they came from.
+  const catalogMissing = Object.entries(exercises)
+    .filter(([, entry]) => !Array.isArray(entry.steps) || !entry.steps.length ||
+      entry.steps.some(step => typeof step !== 'string' || !step.trim()))
+    .map(([id]) => id);
+  assert.deepEqual(catalogMissing, [], 'catalog exercises without movement steps');
+  const unsourced = Object.entries(exercises)
+    .filter(([, entry]) => !Array.isArray(entry.stepsSource) || !entry.stepsSource.length)
+    .map(([id]) => id);
+  assert.deepEqual(unsourced, [], 'catalog exercises whose steps cite no source');
+  for (const [key, guide] of Object.entries(catalog.movementGuides || {})) {
+    assert.ok(Array.isArray(guide.steps) && guide.steps.length, 'movement guide without steps: ' + key);
+    assert.ok(Array.isArray(guide.stepsSource) && guide.stepsSource.length, 'movement guide cites no source: ' + key);
+  }
+
+  // 2. Every programmed exercise, including abs finishers, renders steps in its Movement dialog.
+  // "Triceps work" is a generic label in the Friday template, not a specific movement, so it has no steps.
+  const genericLabels = new Set(['triceps work']);
+  const programmed = new Map();
+  const add = (name, exerciseId) => {
+    if (name?.trim()) programmed.set(name.trim() + '|' + (exerciseId || ''), { name: name.trim(), exerciseId: exerciseId || '' });
+  };
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== 'object') return;
+    if (typeof node.name === 'string' && ('exerciseId' in node || 'sets' in node || 'reps' in node)) add(node.name, node.exerciseId);
+    Object.values(node).forEach(walk);
+  };
+  for (const dir of ['weekly', 'workouts']) {
+    const base = new URL('../data/' + dir + '/', import.meta.url);
+    for (const file of await readdir(base)) if (file.endsWith('.json')) walk(JSON.parse(await readFile(new URL(file, base))));
+  }
+  const example = await readFile(new URL('../docs/workouts-example.csv', import.meta.url), 'utf8');
+  for (const day of Object.values(parseTab('workouts', example, catalog))) walk(day);
+  // Names programmed on the live TITAN Workouts tab that are not in the bundled program files.
+  for (const [name, exerciseId] of [
+    ['Reverse wrist curl', ''], ['Seated DB wrist curl', ''], ['Dead bug', ''], ['Reverse crunch', ''],
+    ['Ab crunch machine', ''], ['Side plank', ''], ['Behind-the-body (Bayesian) cable curl', 'cable-curl'],
+    ['Cable front raise', 'dumbbell-front-raise'], ['Cross-body single-arm cable extension', 'rope-tricep-pushdown'],
+    ['Lying single-arm DB reverse fly', 'rear-delt-fly'], ['Seated cable external rotation', 'face-pull'],
+    ['Seated Smith underhand shoulder press', 'seated-barbell-shoulder-press'],
+    ['Smith wide-grip bent-over row', 'barbell-row'], ['Zottman curl', 'standing-ez-bar-curl'],
+  ]) add(name, exerciseId);
+  assert.ok(programmed.size > 25, 'programmed exercises were collected');
+
+  const empty = [];
+  for (const ex of programmed.values()) {
+    if (genericLabels.has(normalize(ex.name))) continue;
+    if (!movementSteps(ex, catalog).includes('<li>')) empty.push(ex.name + (ex.exerciseId ? ' (' + ex.exerciseId + ')' : ''));
+  }
+  assert.deepEqual(empty, [], 'programmed exercises whose Movement dialog shows no steps');
+
+  // 3. Wrist curls: palms-up and reverse (palms-down) both show their own steps.
+  const seated = movementSteps({ name: 'Seated DB wrist curl', exerciseId: '' }, catalog);
+  assert.match(seated, /forearms on your thighs, palms facing up, wrists hanging past/);
+  assert.match(seated, /extending your wrists/);
+  assert.match(seated, /flexing only your wrists, keeping your forearms still/);
+  const reverse = movementSteps({ name: 'Reverse wrist curl', exerciseId: '' }, catalog);
+  assert.match(reverse, /palms facing down/);
+  assert.match(reverse, /wrists hanging past the edge/);
+  assert.match(reverse, /raising your knuckles/);
+  assert.match(reverse, /forearms still/);
+
+  // 4. A lift whose sheet ID points at a different movement never borrows that movement's steps.
+  const cableFront = movementSteps({ name: 'Cable front raise', exerciseId: 'dumbbell-front-raise' }, catalog);
+  assert.match(cableFront, /low dual cables/);
+  assert.doesNotMatch(cableFront, /dumbbell in each hand/);
+});
+
+test('reverse wrist curl and uncataloged abs finishers have their own Free Exercise DB demos', async () => {
+  const { movementExerciseId } = await import('../src/movement.js');
+  const catalog = JSON.parse(await readFile(new URL('../data/exercises.json', import.meta.url)));
+  const map = JSON.parse(await readFile(new URL('../data/demos.json', import.meta.url)));
+  const files = new Set(Object.values(map).map(demo => demo.src));
+  for (const [name, id] of [['Reverse wrist curl', 'reverse-wrist-curl'], ['Dead bug', 'dead-bug'],
+    ['Reverse crunch', 'reverse-crunch'], ['Ab crunch machine', 'ab-crunch-machine']]) {
+    const ex = { name, exerciseId: '' };
+    assert.equal(movementExerciseId(ex, catalog), id, name);
+    assert.equal(movementFor(ex, catalog, map, files).src, 'demos/library/' + id + '.gif', name);
+    await readFile(new URL('../demos/library/' + id + '.gif', import.meta.url));
+  }
+  // The palms-up wrist curl keeps its own demo.
+  assert.equal(movementFor({ name: 'Seated DB wrist curl', exerciseId: '' }, catalog, map, files).src,
+    'demos/library/seated-dumbbell-wrist-curl.gif');
 });
