@@ -2362,3 +2362,103 @@ dialog {
 }
 .movement-steps { margin: 12px 0 0; padding-left: 22px; text-align: left; }
 .movement-steps li { margin: 4px 0; }
+
+/* Apple Health */
+.health-synced {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.health-tile {
+  padding: 14px;
+  min-width: 0;
+}
+.health-tile .panel-title {
+  font-size: 0.9rem;
+  gap: 7px;
+}
+.health-tile .panel-title .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.health-value {
+  margin: 8px 0 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.health-tile p.health-value {
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+.health-none {
+  color: var(--muted);
+}
+.health-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  min-height: 1.35em;
+}
+.spark {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 8px 0 4px;
+  fill: var(--accent);
+  stroke: none;
+}
+.spark polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.spark .spark-gap {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+.health-workouts {
+  margin-bottom: 14px;
+  padding: 16px;
+}
+.health-workouts ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.health-workouts li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.health-workouts li span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.health-foot {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.health-empty h2 {
+  margin-top: 0;
+}
+@media (max-width: 740px) {
+  .appbar nav a {
+    font-size: 0.68rem;
+  }
+}

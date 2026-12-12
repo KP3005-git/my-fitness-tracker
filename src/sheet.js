@@ -7,6 +7,7 @@ const required = {
   coachComments: ['Date', 'Day', 'Comment', 'Author'],
   coachingVideos: ['Exercise ID', 'Video URL', 'Title', 'Source'],
   motivation: ['URL', 'Type', 'Title', 'Active'],
+  health: ['date'],
   avatar: ['Date'],
   avatarConfig: ['Key', 'Value'],
   avatarStandards: ['Exercise ID', 'Kind', 'Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite', 'Weight', 'In Strength'],
