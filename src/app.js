@@ -40,6 +40,7 @@ import { restIndex, setQuoteOrder } from './set-quotes.js';
 import { trainingPhoto } from './training-photo.js';
 import { createStatChanges } from './stat-changes.js';
 import { loadCoachComments, recentCoachComments } from './coach-comments.js';
+import { loadHealth, renderHealth } from './health.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
@@ -86,7 +87,7 @@ let activeTimer = null,
 const knownDemos = new Set(demoFiles);
 const startStatDisplay = createStatChanges();
 
-const navPages = ['today', 'history', 'avatar', 'targets', 'motivation'];
+const navPages = ['today', 'history', 'health', 'avatar', 'targets', 'motivation'];
 function route() {
   const page = location.hash.slice(1);
   return page === 'attribution' || navPages.includes(page) ? page : 'today';
@@ -152,6 +153,7 @@ async function loadDay(reset = true) {
     d = date;
   const avatarSheets = loadAvatarSheets();
   const coachComments = loadCoachComments();
+  const health = loadHealth();
   const specs = [
     ['workout', 'data/workouts/' + d + '.json'],
     ['exercises', 'data/exercises.json'],
@@ -162,12 +164,13 @@ async function loadDay(reset = true) {
   ];
   const results = await Promise.all(specs.map(([k, p]) => fetchFeed(k, p, d)));
   if (token !== serial) return;
-  const [[plans, log, targets], avatar, coachingVideos, comments] = await Promise.all([
+  const [[plans, log, targets], avatar, coachingVideos, comments, healthRows] = await Promise.all([
     Promise.all(['workouts','log','targets'].map(kind =>
       sheetFeed(kind, results[1].data || {}, {log:results[3].data,targets:results[2].data}[kind]))),
     avatarSheets,
     loadCoachingVideos(results[1].data || {}),
     coachComments,
+    health,
   ]);
   if (token !== serial) return;
   const sheetDate = Object.keys(plans?.data || {}).sort().at(-1);
@@ -206,6 +209,7 @@ async function loadDay(reset = true) {
     feed.avatar = {...avatar, plannedExercises, xpHistory};
     feed.coachingVideos = coachingVideos;
     feed.coachComments = comments;
+    feed.health = healthRows;
     program = feed.workout || (weekly?.data ? { ...weekly.data, date: d } : null);
     latest = validDate(latestDate) ? {date:latestDate,label:
       latestWorkout || latestDate !== feed.meta?.latestWorkoutDate || !feed.meta?.message
@@ -308,13 +312,15 @@ function render() {
         ? renderAvatar(progressAvatar, indicator)
         : page === 'targets'
           ? targetsView(indicator)
+          : page === 'health'
+            ? healthView()
           : page === 'attribution'
             ? creditsView()
             : page === 'motivation' ? '<article class="motivation"></article>' : workoutView(indicator);
   if (!document.hidden) save();
   if (page === 'motivation') mountMotivation($('#page .motivation'));
   document.title =
-    { today: 'Workout', history: 'History', avatar: 'Avatar', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[page] +
+    { today: 'Workout', history: 'History', health: 'Health', avatar: 'Avatar', targets: 'Next Targets', motivation: 'Motivation', attribution: 'Attribution' }[page] +
     ' · My Fitness Tracker';
   if (page === 'history') requestAnimationFrame(drawCharts);
   if (page === 'today') updateProgress();
@@ -828,6 +834,10 @@ function attendanceView() {
     '</ul><p class="attendance-note">' + (best
       ? 'Rest and optional days keep streaks going. A workout on any day counts.'
       : 'Logged workouts will appear here automatically.') + '</p></section>';
+}
+function healthView() {
+  const workoutDates = history.filter((row) => validDate(row.date) && detailsOf(row).length).map((row) => row.date);
+  return renderHealth(feed.health, { today: today(), workoutDates });
 }
 function historyView(indicator) {
   const choices = new Map(history.map((e) => [e.exerciseId, e.exercise || e.exerciseId]));

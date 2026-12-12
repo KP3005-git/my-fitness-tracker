@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,7 @@ const overflowAllow = new Set(
 const pages = [
   { name: 'today', hash: '#today' },
   { name: 'history', hash: '#history' },
+  { name: 'health', hash: '#health' },
   { name: 'avatar', hash: '#avatar' },
   { name: 'targets', hash: '#targets' },
   { name: 'motivation', hash: '#motivation' },
@@ -231,6 +232,39 @@ test('390px Today outlines individual priority lifts in grouped workouts on anot
       [false, true, false],
       [false, true, false],
     ]);
+  } finally {
+    await context.close();
+  }
+});
+
+test('390px Health page shows example data with gaps, workout days and last synced', async () => {
+  const { context, page } = await phonePage();
+  try {
+    const fixture = readFileSync(join(root, 'test/fixtures/health-example.csv'), 'utf8');
+    await page.route(/docs\.google\.com\/.*sheet=Health/, route => route.fulfill({
+      contentType: 'text/csv; charset=utf-8', body: fixture,
+    }));
+    await page.clock.setFixedTime(new Date(2026, 11, 12, 12));
+    await page.goto(app + '#health');
+    await page.locator('.health-tile').first().waitFor();
+    assert.equal(await page.locator('.health-tile').count(), 4);
+    assert.equal(await page.locator('.health-tile .spark').count(), 4);
+    assert.match(await page.locator('.health-synced').textContent(), /Last synced Dec 12, 8:50 AM/);
+    assert.ok(await page.locator('.health-workouts li').count() > 0, 'workout days list');
+    assert.ok(await page.locator('.spark-gap').count() > 0, 'gap ticks for the missing day');
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    assert.equal(wide, false, 'no horizontal overflow');
+    // Label the screenshot so nobody mistakes fixture values for Kaelen's real data.
+    await page.evaluate(() => {
+      const tag = document.createElement('div');
+      tag.textContent = 'EXAMPLE DATA - invented test fixture, not real Health data';
+      tag.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;background:#e3b78e;color:#000;font:700 12px system-ui;text-align:center;padding:4px';
+      document.body.append(tag);
+    });
+    const out = process.env.HEALTH_SHOTS || join(root, 'docs/screenshots/health');
+    mkdirSync(out, { recursive: true });
+    await page.screenshot({ path: join(out, 'health-example-data-390.png'), animations: 'disabled' });
+    await page.screenshot({ path: join(out, 'health-example-data-390-full.png'), animations: 'disabled', fullPage: true });
   } finally {
     await context.close();
   }

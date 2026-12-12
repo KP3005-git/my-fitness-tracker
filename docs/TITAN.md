@@ -172,3 +172,21 @@ On **Motivation Media**, use one public post per row. Use the full post URL copi
 | https://www.youtube.com/shorts/C-FWsRSLNQM | pre-set | Split jerk · Get off your toes | Y | 2026-11-28 |
 
 Use `walk-in` for longer listening and `pre-set` for short clips. Set Active to `N` to hide a row. Added is optional. The page reads this tab by name each time you open it. Supported URLs include TikTok videos, Instagram posts or reels, YouTube videos or Shorts, Spotify tracks, albums, playlists or episodes, and SoundCloud tracks or sets. Use full post URLs for shortened TikTok and Instagram share links. Playback uses each provider’s player and can depend on region, account and embedding settings. Offline, the tracker shows the last saved list or the bundled starter picks.
+
+## Apple Health tab (read-only)
+
+King Maker shows Kaelen's Apple Health numbers on the **Health** page. The app only reads them. Nothing is ever written back to Apple Health, and a web app cannot read HealthKit itself. TITAN reads the iPhone and hands each day's values to Forge, who appends the row to the **Health** tab of the same workbook (TITAN Lift Log - Kaelen, sheet ID `19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w`). The tracker reads it like Coach Comments, through `/gviz/tq?tqx=out:csv&headers=1&sheet=Health`, and keeps the last good copy for offline use.
+
+One row per day, header row exactly:
+
+```text
+date | steps | active_energy_kcal | exercise_min | resting_hr_bpm | updated_at
+```
+
+| Column | Format |
+| --- | --- |
+| `date` | `YYYY-MM-DD`, America/Indianapolis day. Store as plain text. `M/D/YYYY` is also read. |
+| `steps`, `active_energy_kcal`, `exercise_min`, `resting_hr_bpm` | Plain numbers. Leave a cell **blank** when Health has no value. A blank is a gap, never zero. |
+| `updated_at` | When the row was written, ISO with offset, e.g. `2026-12-12T08:47:00-05:00`. The newest one is the page's "Last synced". |
+
+Example row: `2026-12-11,6884,398,5,58,2026-12-12T08:47:00-05:00`. A repeated date keeps the last row, so re-writing a day updates it. A missing, empty, or malformed tab shows **No Health data yet**. Days with no row show as gaps in the 7-day trends.

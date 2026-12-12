@@ -4,6 +4,7 @@ const paths = {
   history: '<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/>',
   avatar: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
   targets: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  health: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/><path d="M5.5 12.5h3l1.5-3 3 5 1.5-2h4"/>',
   timer: '<circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m0 5v4l2-2m4-7 2-2"/>',
   time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
   lift: '<path d="m5 9 4-4m6 14 4-4M4 6l2-2 4 4-2 2zm10 10 2-2 4 4-2 2zm-5-7 6 6M2 8l2-2m14 14 2-2"/>',
