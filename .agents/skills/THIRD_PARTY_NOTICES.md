@@ -1,19 +1,44 @@
 # Third-party notices
 
-The skills `pr`, `grill-with-docs`, `prototype`, and `handoff` in this
-directory are plain-file copies from
-[mattpocock/skills](https://github.com/mattpocock/skills), commit
-`bbadaa631c37af594e5a05c9cefacd9956136b18` on `main`.
+The 27 stable skills from
+[mattpocock/skills](https://github.com/mattpocock/skills) (all of
+`skills/engineering/` and `skills/productivity/`, matching its plugin
+manifest) are plain-file copies in this directory, from commit
+`61703f8f71d668e40369940cc95e0d758d02e67b` on `main`.
 
 | Skill | Source path |
 | --- | --- |
-| `pr` | `skills/engineering/pr` |
+| `ask-matt` | `skills/engineering/ask-matt` |
+| `diagnosing-bugs` | `skills/engineering/diagnosing-bugs` |
 | `grill-with-docs` | `skills/engineering/grill-with-docs` |
+| `triage` | `skills/engineering/triage` |
+| `improve-codebase-architecture` | `skills/engineering/improve-codebase-architecture` |
+| `setup-matt-pocock-skills` | `skills/engineering/setup-matt-pocock-skills` |
+| `tdd` | `skills/engineering/tdd` |
+| `to-spec` | `skills/engineering/to-spec` |
+| `to-tickets` | `skills/engineering/to-tickets` |
+| `wayfinder` | `skills/engineering/wayfinder` |
+| `implement` | `skills/engineering/implement` |
+| `implement-spec` | `skills/engineering/implement-spec` |
 | `prototype` | `skills/engineering/prototype` |
+| `research` | `skills/engineering/research` |
+| `domain-modeling` | `skills/engineering/domain-modeling` |
+| `codebase-design` | `skills/engineering/codebase-design` |
+| `code-review` | `skills/engineering/code-review` |
+| `pr` | `skills/engineering/pr` |
+| `retro` | `skills/engineering/retro` |
+| `wizard` | `skills/engineering/wizard` |
+| `grill-me` | `skills/productivity/grill-me` |
+| `grilling` | `skills/productivity/grilling` |
 | `handoff` | `skills/productivity/handoff` |
+| `teach` | `skills/productivity/teach` |
+| `to-questionnaire` | `skills/productivity/to-questionnaire` |
+| `wait-what` | `skills/productivity/wait-what` |
+| `writing-for-agents` | `skills/productivity/writing-for-agents` |
 
 `pr/SKILL.md` has one repo-specific line added. The rest of each skill,
-including companion files, is copied verbatim. `pr/CREDITS.md` attributes
+including companion files and each skill's upstream `agents/openai.yaml`,
+is copied verbatim. `pr/CREDITS.md` attributes
 that skill's Summary visuals to Dex Horthy (Humanlayer).
 
 ## MIT License
