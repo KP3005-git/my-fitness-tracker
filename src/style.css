@@ -2362,3 +2362,70 @@ dialog {
 }
 .movement-steps { margin: 12px 0 0; padding-left: 22px; text-align: left; }
 .movement-steps li { margin: 4px 0; }
+
+.weekend-run {
+  margin-block: 12px;
+}
+.weekend-run form {
+  display: grid;
+  gap: 10px;
+}
+.run-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.weekend-run label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.weekend-run input,
+.weekend-run textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.weekend-run textarea {
+  min-height: 68px;
+}
+.run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.run-actions button {
+  min-height: 44px;
+}
+.weekend-run #run-error {
+  color: var(--attendance-missed, #e3b78e);
+}
+.weekend-run #run-error:empty,
+.weekend-run #run-pace:empty {
+  display: none;
+}
+.attendance-day {
+  position: relative;
+}
+.attendance [data-attendance="run"] {
+  color: #f8d58b;
+  border-color: currentColor;
+  font-weight: 750;
+}
+.attendance-day:has(.attendance-star) {
+  padding-right: 10px;
+}
+.attendance-star {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 10px;
+  line-height: 1;
+}
+.attendance-legend [data-attendance="run"] {
+  border: 0;
+  width: auto;
+  height: auto;
+}

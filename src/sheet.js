@@ -1,5 +1,6 @@
 import { isAbsKey, lookup, validDate, validDocument, summarizeSets } from './model.js';
 import { cached, remember } from './storage.js';
+import { isRunRow, runFromRow, splitWeekendRuns } from './weekend-runs.js';
 
 export const sheet = '19g00bi2iWNW5839rfUSRChroWvTohMUhAPt_TzBrm8w';
 const tabs = { workouts: 261126, log: 1048944897, targets: 867416185 };
@@ -172,12 +173,22 @@ export function parseTab(kind, text, catalog, quality = {}) {
   quality.missing = 0;
   quality.removed = 0;
   const skipped = () => quality.skipped++;
-  const rows = [];
+  const rows = [], weekendRuns = [];
   for (const row of parseCSV(text,kind)) {
     try {
       check(row, 'Malformed CSV row');
       if (kind === 'workouts') rows.push(workoutRow(row,catalog));
       else if (kind === 'log') {
+        if (isRunRow({ exercise: row.Exercise, id: row['Set ID'] })) {
+          const revision = Number(/^(\d+):/.exec(row['Set digest'])?.[1]);
+          const run = runFromRow({
+            date: dateOf(row.Date), sets: num(row.Sets), weightLb: row.Weight,
+            weightNote: row['Weight Note'], notes: row.Notes, revision,
+          });
+          if (run.removed) quality.removed++;
+          weekendRuns.push(run);
+          continue;
+        }
         if (row['Set ID']?.startsWith('titan:') && row.Sets === '0' && !row['Reps (per set)']) {
           quality.removed++;
           continue;
@@ -194,7 +205,8 @@ export function parseTab(kind, text, catalog, quality = {}) {
   }
   if (kind === 'workouts') return workouts(rows,skipped);
   if (kind === 'targets') return {schemaVersion:1,targets:targets(rows,catalog)};
-  return {schemaVersion:1,entries:groupLoggedSets([...new Map(rows.map(e => [JSON.stringify(e),e])).values()])};
+  return {schemaVersion:1,entries:groupLoggedSets([...new Map(rows.map(e => [JSON.stringify(e),e])).values()]),
+    ...(weekendRuns.length ? {weekendRuns: splitWeekendRuns({weekendRuns}).weekendRuns} : {})};
 }
 
 function groupLoggedSets(entries) {
@@ -252,14 +264,14 @@ export async function sheetFeed(kind, catalog, bundled) {
     if (incomplete) warnings.push('Google’s fallback Log feed has ' + quality.missing +
       (quality.missing === 1 ? ' row' : ' rows') + ' with a blank weight or set count.');
     const list = kind === 'log' ? 'entries' : kind === 'targets' ? 'targets' : null;
-    const empty = list && !data[list].length && !(quality.removed && !quality.skipped);
+    const empty = list && !data[list].length && !data.weekendRuns?.length && !(quality.removed && !quality.skipped);
     if (empty || incomplete) {
       const old = await cached(key);
-      if (old?.data[list]?.length && (empty || !old.incomplete)) {
+      if ((old?.data[list]?.length || old?.data.weekendRuns?.length) && (empty || !old.incomplete)) {
         warnings.push(empty ? label + ' returned no usable rows. Showing the saved copy.' : 'Showing the saved Log.');
         return {...old, warning:[old.warning, ...warnings].filter(Boolean).join(' ')};
       }
-      if (empty && bundled?.[list]?.length) {
+      if (empty && (bundled?.[list]?.length || bundled?.weekendRuns?.length)) {
         warnings.push(label + ' returned no usable rows. Showing the tracker file.');
         return {data:bundled,source:'file',warning:warnings.join(' ')};
       }

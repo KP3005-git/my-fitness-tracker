@@ -1,6 +1,8 @@
-import { fieldKey, records, save, readSessions } from './storage.js';
+import { fieldKey, records, save, readSessions, readWeekendRuns } from './storage.js';
 import { detailsOf, isAbsKey, sameSetDetails, summarizeSets, toLocalRow } from './model.js';
+import { isWeekend, runId, runPayload, validateRun } from './weekend-runs.js';
 
+const runKey = date => fieldKey(date, 'weekendRun');
 const settingsKey = fieldKey('settings', 'sheetWriter');
 const jobKey = (date, id) => fieldKey(date, 'writeback', id);
 const setId = (date, lift, number) => 'titan:' + JSON.stringify([date, lift, number]);
@@ -49,12 +51,51 @@ function setPayload(row, set, id, previous) {
   };
 }
 
+// Store the run and its writeback enrollment together, including offline deletions.
+export function saveWeekendRun(date, run) {
+  if (!isWeekend(date)) throw new Error('Choose a Saturday or Sunday.');
+  const value = run == null ? null : validateRun(date, run.distance, run.time, run.notes);
+  const key = jobKey(date, runId(date));
+  const previous = records.get(key);
+  save([[runKey(date), value], [key, {
+    ...previous, state: 'pending', removeRequested: !value, readyAt: Date.now(),
+  }]]);
+  scheduleSync();
+}
+
+// Hydrate accepted runs and tombstones. Pending device edits keep priority,
+// but advance their observed revision so the next write can supersede the sheet.
+export function reconcileWeekendRuns(runs) {
+  const updates = [];
+  for (const remote of runs) {
+    const { date, revision = 0 } = remote;
+    const key = jobKey(date, runId(date)), job = records.get(key);
+    const local = records.get(runKey(date));
+    const value = remote.removed ? null : validateRun(date, remote.distance, remote.time, remote.notes);
+    const payload = runPayload(date, value);
+    const desired = runPayload(date, local);
+    if (job && revision < Math.max(job.revision || 0, job.seenRevision || 0)) continue;
+    if (job && needsSync({ job, payload: desired }) && !sameSet(desired, payload)) {
+      if (revision > Math.max(job.revision || 0, job.seenRevision || 0))
+        updates.push([key, { ...job, seenRevision: revision }]);
+      continue;
+    }
+    if (job?.state === 'synced' && revision === job.revision) continue;
+    updates.push([runKey(date), value], [key, { state: 'synced', payload, revision }]);
+  }
+  if (updates.length) save(updates);
+}
+
 function jobs(sessions = readSessions()) {
   const result = new Map();
   for (const [key, job] of records) {
     const [date, group, id] = JSON.parse(key);
     if (group === 'writeback' && (job?.payload || job?.removeRequested))
       result.set(key, { key, date, job, payload: { id, date, removed: true } });
+  }
+  for (const [date, run] of readWeekendRuns()) {
+    const id = runId(date), key = jobKey(date, id), job = records.get(key);
+    if (job) result.set(key, { key, date, job, payload: runPayload(date, run) });
   }
   for (const [date, session] of sessions) {
     for (const lift of session.lifts.values()) {
@@ -285,6 +326,7 @@ export function deletion(date, entries, { lift, set, wholeWorkout }) {
   for (const [key, value] of records) {
     const [day, group, item, , slot] = JSON.parse(key);
     if (day !== date || value == null) continue;
+    if (group === 'weekendRun' && wholeWorkout) fields.push([key, null]);
     if (group === 'lift' && inScope(item, slot == null ? null : Number(slot) + 1))
       fields.push([key, null]);
     if (group === 'writeback') {

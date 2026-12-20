@@ -1,4 +1,5 @@
 import { validDocument, SCHEMA_VERSION } from './model.js';
+import { splitWeekendRuns } from './weekend-runs.js';
 
 const namespace = 'mft:' + new URL('../', import.meta.url).pathname;
 const fallbackKey = namespace + ':recovery';
@@ -145,6 +146,15 @@ export function save(pairs) {
   }
 }
 export const fieldKey = (...parts) => JSON.stringify(parts);
+export function readWeekendRuns() {
+  const runs = new Map();
+  for (const [key, value] of records) {
+    const [date, group] = JSON.parse(key);
+    if (group === 'weekendRun' && value) runs.set(date, value);
+  }
+  return runs;
+}
+
 export function readSessions() {
   const sessions = new Map();
   for (const [key, value] of records) {
@@ -210,9 +220,10 @@ export async function fetchFeed(kind, path, date) {
       missing = response.status === 404;
       throw new Error('network');
     }
-    const data = await response.json().catch(() => {
+    let data = await response.json().catch(() => {
       throw new Error('format');
     });
+    if (kind === 'log' && Array.isArray(data?.entries)) data = splitWeekendRuns(data);
     newer = data?.schemaVersion > SCHEMA_VERSION;
     if (!validDocument(kind, data, date)) throw new Error('format');
     const warning = newer ? 'App update needed for the latest workout format.' : '';

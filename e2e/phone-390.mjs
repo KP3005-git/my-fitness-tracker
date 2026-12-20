@@ -235,3 +235,81 @@ test('390px Today outlines individual priority lifts in grouped workouts on anot
     await context.close();
   }
 });
+
+test('390px weekend run logger saves, edits, persists, awards stars and deletes', async () => {
+  const { context, page } = await phonePage();
+  try {
+    await page.clock.setFixedTime(new Date('2026-12-21T17:00:00Z'));
+    await page.goto(app + '#today');
+    const logger = page.getByRole('region', { name: 'Weekend run' });
+    const chooseDay = async date => {
+      await page.getByRole('button', { name: 'Choose workout date' }).click();
+      await page.locator('#pick-date').fill(date);
+    };
+    // The bottom dock hides while scrolling down; navigate by hash like a tab tap after revealing it.
+    const go = async hash => {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(300);
+    };
+    await page.getByRole('button', { name: 'Choose workout date' }).waitFor();
+    assert.equal(await logger.count(), 0, 'Monday has no weekend logger');
+    await chooseDay('2026-12-19');
+    await logger.waitFor();
+    const distance = logger.getByLabel('Distance (mi)');
+    const time = logger.getByLabel('Time (optional, mm:ss)');
+    await logger.getByRole('button', { name: 'Log run' }).click();
+    assert.match(await logger.getByRole('alert').textContent(), /greater than zero/);
+    await distance.fill('0.99');
+    await time.fill('1:65');
+    await logger.getByRole('button', { name: 'Log run' }).click();
+    assert.match(await logger.getByRole('alert').textContent(), /mm:ss/);
+    await time.fill('');
+    await logger.getByRole('button', { name: 'Log run' }).click();
+    await logger.getByText('Saved · 0.99 mi').waitFor();
+    await go('#history');
+    const saturday = page.locator('time[datetime="2026-12-19"]');
+    await saturday.waitFor();
+    assert.equal(await saturday.locator('.attendance-star').count(), 0);
+    await go('#today');
+    await chooseDay('2026-12-19');
+    await logger.waitFor();
+    assert.equal(await distance.inputValue(), '0.99');
+    await distance.fill('1.5');
+    await time.fill('14:15');
+    await logger.getByLabel('Notes (optional)').fill('Hills');
+    await logger.getByText('Pace · 9:30 min/mi').waitFor();
+    await logger.getByRole('button', { name: 'Save changes' }).click();
+    await logger.getByText('★ Saved · 1.5 mi').waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= 391), true);
+    for (const control of await logger.locator('input, textarea, button').all()) {
+      assert.ok((await control.boundingBox()).height >= 44);
+    }
+    mkdirSync(shots, { recursive: true });
+    await logger.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(shots, 'weekend-run-saturday.png'), animations: 'disabled' });
+    await go('#history');
+    await saturday.locator('.attendance-star').waitFor();
+    assert.match(await saturday.textContent(), /Weekend run of at least 1 mile/);
+    await page.getByRole('region', { name: 'Gym attendance' }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(shots, 'weekend-run-attendance.png'), animations: 'disabled' });
+    await page.reload();
+    await saturday.locator('.attendance-star').waitFor();
+    await go('#today');
+    await chooseDay('2026-12-19');
+    await logger.getByRole('button', { name: 'Delete run' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+    await logger.getByRole('button', { name: 'Log run' }).waitFor();
+    assert.equal(await distance.inputValue(), '');
+    await chooseDay('2026-12-20');
+    await logger.waitFor();
+    await distance.fill('1');
+    await logger.getByRole('button', { name: 'Log run' }).click();
+    await logger.getByText('★ Saved · 1 mi').waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= 391), true);
+    await go('#history');
+    await page.locator('time[datetime="2026-12-20"] .attendance-star').waitFor();
+    assert.equal(await saturday.locator('.attendance-star').count(), 0);
+  } finally {
+    await context.close();
+  }
+});

@@ -24,7 +24,7 @@ import {
   compact,
   csvText,
 } from './model.js';
-import { fieldKey, save, openStore, readSessions, fetchFeed } from './storage.js';
+import { fieldKey, save, openStore, readSessions, readWeekendRuns, fetchFeed } from './storage.js';
 import { movementFor, movementSteps } from './movement.js';
 import { coachingVideoFor, loadCoachingVideos, watchFormButton } from './coaching-videos.js';
 import { demoFiles, demoMap } from './demo-files.js';
@@ -32,8 +32,9 @@ import { icon } from './icons.js';
 import { gymAttendance, monthWeeks, shiftMonth } from './gym-attendance.js';
 import {
   configureSync, currentLog, deletion, enrollSet, hasSessionSync, liftIsSynced, onDeleteConfirmation,
-  reconcileEntries, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
+  reconcileEntries, reconcileWeekendRuns, saveWeekendRun, scheduleSync, sessionSyncStatus, startSync, syncNow, syncSettings,
 } from './sync.js';
+import { isWeekend, runPace, splitWeekendRuns, earnsRunStar } from './weekend-runs.js';
 import { sheetFeed } from './sheet.js';
 import { mountMotivation } from './motivation.js';
 import { restIndex, setQuoteOrder } from './set-quotes.js';
@@ -179,8 +180,9 @@ async function loadDay(reset = true) {
   if (plans?.data[d]) results[0] = {data: plans.data[d]};
   if (plans) results[5] = {data: {schemaVersion:1, dates:[...new Set([
     ...(results[5].data?.dates || []), ...Object.keys(plans.data)])].sort().reverse()}};
-  const xpHistory = log && log.source !== 'file' ? log.data.entries : [];
-  if (log) results[3] = {data:log.data};
+  const normalizedLog = splitWeekendRuns(log?.data || results[3].data);
+  const xpHistory = log && log.source !== 'file' ? normalizedLog.entries : [];
+  results[3] = { ...(log ? {} : results[3]), data: normalizedLog };
   if (targets) results[2] = {data:targets.data};
   let weekly = null;
   if (!results[0].data && d === today()) {
@@ -194,6 +196,7 @@ async function loadDay(reset = true) {
   const apply = () => {
     if (token !== serial) return;
     feed = Object.fromEntries(specs.map(([k], i) => [k, results[i].data]));
+    reconcileWeekendRuns(feed.log.weekendRuns);
     const catalog = feed.exercises || {};
     const plannedExercises = Object.fromEntries(Object.entries(plans?.data || {}).map(([day, workout]) => [
       day, [
@@ -229,7 +232,7 @@ async function loadDay(reset = true) {
     render();
     scheduleSync();
   };
-  if (!reset && (document.activeElement?.matches('input,textarea,select') || $('#dialog').open))
+  if (!reset && (document.activeElement?.matches('input,textarea,select,#weekend-run-form button') || $('#dialog').open))
     pendingUpdate = apply;
   else {
     pendingUpdate = null;
@@ -456,8 +459,30 @@ function workoutView(indicator) {
   const chip = '<div class="progress-chip" aria-live="polite"></div>';
   const sync = syncLine(date, true);
   return hero + chip + sync + directive + coachTake(date, date === today() && !!feed.workout) +
-    dailyQuote + brief + '<div class="workout-layout">' + plan + rail + '</div>';
+    dailyQuote + brief + weekendRunView() + '<div class="workout-layout">' + plan + rail + '</div>';
 }
+function weekendRunView() {
+  if (!isWeekend(date)) return '';
+  const run = readWeekendRuns().get(date);
+  const pace = runPace(run?.distance, run?.time);
+  return '<section class="panel weekend-run" aria-labelledby="run-title">' +
+    '<h2 class="panel-title" id="run-title">Weekend run</h2>' +
+    '<p>Run at least 1 mile to earn a ★ on your attendance calendar.</p>' +
+    '<form id="weekend-run-form" novalidate>' +
+    '<div class="run-fields"><label>Distance (mi)<input name="distance" inputmode="decimal" required aria-describedby="run-error" ' +
+    'placeholder="1.5" value="' + esc(run?.distance) + '"></label>' +
+    '<label>Time (optional, mm:ss)<input name="time" inputmode="text" aria-describedby="run-error" placeholder="14:15" value="' +
+    esc(run?.time) + '"></label></div>' +
+    '<p id="run-pace" aria-live="polite">' + (pace ? 'Pace · ' + pace + ' min/mi' : '') + '</p>' +
+    '<label>Notes (optional)<textarea name="notes" maxlength="16000" placeholder="Hills, treadmill…">' +
+    esc(run?.notes) + '</textarea></label>' +
+    '<p id="run-error" role="alert"></p>' +
+    '<div class="run-actions"><button class="primary" type="submit">' + (run ? 'Save changes' : 'Log run') + '</button>' +
+    (run ? button('delete-run', 'Delete run', 'trash', 'secondary delete-control') : '') + '</div>' +
+    (run ? '<p class="run-saved">' + (earnsRunStar(run) ? '★ ' : '') + 'Saved · ' + esc(run.distance) + ' mi</p>' : '') +
+    '</form></section>';
+}
+
 function setSlotCount(ex, log) {
   return Math.min(1000, Math.max(
     isAbsKey(ex.key) ? ex.sets : ex.sets || 1,
@@ -799,9 +824,9 @@ function attendanceView() {
   const now = today();
   const month = attendanceMonth || now.slice(0, 7);
   const name = showDate(month + '-01', { month: 'long', year: 'numeric' });
-  const { current, best, missed, status } = gymAttendance(history, now);
+  const { current, best, missed, status, hasRunStar } = gymAttendance(history, now, readWeekendRuns().values());
   const labels = {
-    gym: 'Workout logged', rest: 'Rest or optional training', missed: 'Missed training',
+    run: 'Weekend run of at least 1 mile', gym: 'Workout logged', rest: 'Rest or optional training', missed: 'Missed training',
     upcoming: 'Upcoming', planned: 'Training today', untracked: 'Before tracking',
   };
   const stats = [[current, 'Current streak'], [best, 'Best streak'], [missed, 'Missed in a row']];
@@ -821,10 +846,12 @@ function attendanceView() {
       const state = status(day);
       return '<td><time class="attendance-day" datetime="' + day + '" data-attendance="' + state + '"' +
         (day === now ? ' aria-current="date"' : '') + '>' + Number(day.slice(-2)) +
-        '<span class="attendance-sr">, ' + labels[state] + '</span></time></td>';
+        (hasRunStar(day) ? '<span class="attendance-star" aria-hidden="true">★</span>' : '') +
+        '<span class="attendance-sr">, ' + labels[state] +
+        (hasRunStar(day) && state !== 'run' ? ', ' + labels.run : '') + '</span></time></td>';
     }).join('') + '</tr>').join('') + '</tbody></table>' +
-    '<ul class="attendance-legend">' + ['gym', 'rest', 'missed'].map(state =>
-      '<li><span data-attendance="' + state + '" aria-hidden="true"></span>' + labels[state] + '</li>').join('') +
+    '<ul class="attendance-legend">' + ['gym', 'run', 'rest', 'missed'].map(state =>
+      '<li><span data-attendance="' + state + '" aria-hidden="true">' + (state === 'run' ? '★' : '') + '</span>' + labels[state] + '</li>').join('') +
     '</ul><p class="attendance-note">' + (best
       ? 'Rest and optional days keep streaks going. A workout on any day counts.'
       : 'Logged workouts will appear here automatically.') + '</p></section>';
@@ -1123,7 +1150,7 @@ function deleteDialog(day, scope, name) {
   const heading = scope.set ? 'Delete set ' + scope.set + '?' : scope.lift ? 'Delete lift?' : 'Delete workout?';
   const summary = scope.set ? 'Remove set ' + scope.set + ' from ' + name + '.' :
     scope.lift ? 'Remove all logged sets and notes for ' + name + '.' :
-      'Remove logged lifts and lift notes for ' + shortDate(day) + '. Your check-in stays.';
+      'Remove logged lifts and lift notes' + (readWeekendRuns().has(day) ? ' and the weekend run' : '') + ' for ' + shortDate(day) + '. Your check-in stays.';
   dialog(heading, '<p>' + esc(summary) + '</p>' + (removal.marksLog ? '<p>' +
     (scope.set ? 'The matching Log row will be marked removed.' : 'Matching Log rows will be marked removed.') +
     '</p>' : '') +
@@ -1172,6 +1199,7 @@ function availableDates() {
         ...(feed.dates?.dates || []),
         feed.meta?.latestWorkoutDate,
         ...sessions.keys(),
+        ...readWeekendRuns().keys(),
       ].filter(validDate),
     ),
   ]
@@ -1215,7 +1243,7 @@ function changeDay(d) {
 }
 function flushUpdate() {
   setTimeout(() => {
-    if (pendingUpdate && !$('#dialog').open && !document.activeElement?.matches('input,textarea,select')) {
+    if (pendingUpdate && !$('#dialog').open && !document.activeElement?.matches('input,textarea,select,#weekend-run-form button')) {
       const update = pendingUpdate;
       pendingUpdate = null;
       update();
@@ -1373,7 +1401,7 @@ function refreshSyncStatus() {
     const local = [...daySession().lifts.values()].map(lift => toLocalRow(date, '', lift)).filter(Boolean);
     progress.textContent = !local.length ? 'No sets logged' :
       local.every(liftIsSynced) ? 'Synced with TITAN' : 'Unsynced sets saved on this device';
-    $('#delete-today').hidden = !daySession().lifts.size && !history.some(row => row.date === date && row.key);
+    $('#delete-today').hidden = !readWeekendRuns().has(date) && !daySession().lifts.size && !history.some(row => row.date === date && row.key);
   }
 }
 function historySyncText(row) {
@@ -1385,12 +1413,31 @@ function historySyncText(row) {
 }
 function syncDialog() {
   const {url,key} = syncSettings();
-  dialog('Sheet sync', '<form id="sync-form"><p>Completed sets and lift notes go to the Log tab. Anyone with access to the sheet can read them.</p>' +
+  dialog('Sheet sync', '<form id="sync-form"><p>Completed sets, lift notes, and weekend runs go to the Log tab. Anyone with access to the sheet can read them.</p>' +
     '<label>Apps Script web app URL<input id="sync-url" type="url" autocomplete="off" value="' + esc(url) + '"></label>' +
     '<label>Shared key<input id="sync-key" type="password" autocomplete="off" value="' + esc(key) + '"></label>' +
     '<p>Clear both fields to pause. Pending sets stay on this device.</p><button class="primary" type="submit">Save settings</button></form>');
 }
 document.addEventListener('submit', e => {
+  if (e.target.id === 'weekend-run-form') {
+    e.preventDefault();
+    const fields = e.target.elements;
+    try {
+      saveWeekendRun(date, {
+        distance: fields.distance.value, time: fields.time.value, notes: fields.notes.value,
+      });
+      render();
+      tell('Weekend run saved.');
+      flushUpdate();
+    } catch (err) {
+      $('#run-error').textContent = err.message;
+      const invalid = err.message.includes('distance') ? fields.distance :
+        err.message.includes('notes') ? fields.notes : fields.time;
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.focus();
+    }
+    return;
+  }
   if (e.target.id !== 'sync-form') return;
   e.preventDefault();
   try {
@@ -1480,6 +1527,14 @@ function writeLift(i, field, value, slot, defaultWeight) {
   scheduleSync(1000);
 }
 function handleInput(e) {
+  if (e.target.closest('#weekend-run-form')) {
+    const fields = e.target.form.elements;
+    const pace = runPace(fields.distance.value, fields.time.value);
+    $('#run-pace').textContent = pace ? 'Pace · ' + pace + ' min/mi' : '';
+    $('#run-error').textContent = '';
+    e.target.removeAttribute('aria-invalid');
+    return;
+  }
   const el = e.target,
     field = el.dataset.field,
     sore = el.closest('[data-sore]');
@@ -1574,6 +1629,18 @@ document.addEventListener('click', async (e) => {
       case 'delete-lift':
         deleteDialog(date, { lift: ex.key }, ex.name);
         break;
+      case 'delete-run': {
+        const day = date;
+        dialog('Delete weekend run?', '<p>Remove the weekend run for ' + esc(shortDate(day)) +
+          '.</p><form method="dialog" class="delete-actions"><button class="secondary" value="cancel" autofocus>Cancel</button>' +
+          '<button class="delete-confirm" value="delete">Delete</button></form>');
+        onDeleteConfirmation($('#dialog'), () => {
+          saveWeekendRun(day, null);
+          render();
+          tell('Weekend run deleted.');
+        });
+        break;
+      }
       case 'delete-day':
         deleteDialog(btn.dataset.date, { wholeWorkout: true });
         break;
@@ -1747,7 +1814,7 @@ async function init() {
     () => {
       if (ready) {
         recompute();
-        if (document.activeElement?.matches('input,textarea,select')) updateProgress();
+        if (document.activeElement?.matches('input,textarea,select,#weekend-run-form button')) updateProgress();
         else {
           setupProgram(false);
           render();
