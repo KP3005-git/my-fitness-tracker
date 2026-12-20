@@ -12,7 +12,7 @@ Persistent project context for My Fitness Tracker, maintained by agents under th
 
 - [log.md](log.md) — append-only chronological log of wiki changes.
 
-_No topic pages yet. Add `wiki/<topic>.md` pages as the project grows, and list each one here with a one-line summary._
+- [weekend-runs.md](weekend-runs.md) — weekend run logging, attendance stars, offline storage, and Sheet sync.
 
 ## Key repo docs
 

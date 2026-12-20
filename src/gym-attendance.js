@@ -1,4 +1,5 @@
 import { absItems, blocksFor, detailsOf, validDate } from './model.js';
+import { earnsRunStar } from './weekend-runs.js';
 import sun from '../data/weekly/sun.json' with { type: 'json' };
 import mon from '../data/weekly/mon.json' with { type: 'json' };
 import tue from '../data/weekly/tue.json' with { type: 'json' };
@@ -30,14 +31,16 @@ export function monthWeeks(month) {
   return Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
 }
 
-export function gymAttendance(history, today) {
+export function gymAttendance(history, today, runs = []) {
   const gymDays = new Set(history
     .filter(row => validDate(row.date) && row.date <= today && detailsOf(row).length)
     .map(row => row.date));
-  const first = [...gymDays].sort()[0];
+  const runDays = new Set([...runs].filter(run => run.date <= today && earnsRunStar(run)).map(run => run.date));
+  const first = [...gymDays, ...runDays].sort()[0];
 
   function status(date) {
     if (gymDays.has(date)) return 'gym';
+    if (runDays.has(date)) return 'run';
     if (date > today) return 'upcoming';
     if (!weeklyTraining[weekday(date)]) return 'rest';
     if (date === today) return 'planned';
@@ -49,6 +52,7 @@ export function gymAttendance(history, today) {
     for (const date = utcDate(first); isoDate(date) <= today; date.setUTCDate(date.getUTCDate() + 1)) {
       switch (status(isoDate(date))) {
         case 'gym':
+        case 'run':
           current++;
           best = Math.max(best, current);
           missed = 0;
@@ -60,5 +64,5 @@ export function gymAttendance(history, today) {
       }
     }
   }
-  return { current, best, missed, status };
+  return { current, best, missed, status, hasRunStar: date => runDays.has(date) };
 }
