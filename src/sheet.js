@@ -141,7 +141,7 @@ function workoutRow(r, catalog) {
   const exercise = r['Exercise ID'] || exerciseId(r.Exercise,catalog);
   const item = {id:r['Item ID'] || (type === 'exercise' ? id : exercise), exerciseId:exercise, name:r.Exercise,
     sets:num(r.Sets), repMin:num(r['Rep Min']), repMax:num(r['Rep Max']), weightLb:loadNumber(r['Weight lb'])};
-  for (const [key,col] of [['weightNote','Weight Note'],['laterality','Laterality'],['rir','RIR'],['cues','Cues'],['swap','Swap'],['lastSession','Last Session'],['goal','Goal'],['demo','Demo']])
+  for (const [key,col] of [['weightNote','Weight Note'],['laterality','Laterality'],['rir','RIR'],['cues','Cues'],['swap','Swap'],['alternatives','Alternatives'],['lastSession','Last Session'],['goal','Goal'],['demo','Demo']])
     if (r[col]) item[key] = r[col];
   const restSec = num(r['Rest Sec']);
   const block = type === 'exercise' ? {...item,type,restSec} : {id,type,rounds:num(r.Rounds),restSec,items:[item]};

@@ -2429,3 +2429,108 @@ dialog {
   width: auto;
   height: auto;
 }
+
+.lift-title,
+.swap-marker,
+#swap-form,
+.swap-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lift-title .lift-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lift-title:has(.swap-btn) .lift-head {
+  padding-right: 0;
+}
+.swap-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  margin-right: 12px;
+  border-radius: 14px;
+  border: 1px solid #91adff75;
+  background: #4169e12b;
+  box-shadow: inset 0 1px #ffffff26;
+  font-size: .87rem;
+  color: #cbd9ff;
+}
+.swap-btn:active,
+.swap-choice:active {
+  background: var(--royal-glass);
+  color: white;
+}
+.swap-marker {
+  justify-content: space-between;
+  padding-inline: 14px;
+  color: var(--portrait-gold);
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+}
+.swap-marker button {
+  color: #becfff;
+  flex: none;
+  min-height: 44px;
+}
+dialog:has(#swap-form) {
+  margin: auto auto 0;
+  width: min(100%, 510px);
+  max-width: 100%;
+  padding: 18px 18px max(14px, env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  overflow-wrap: anywhere;
+}
+#dialog-body:has(#swap-form) {
+  display: flex;
+  flex-direction: column;
+  max-height: 75dvh;
+}
+#dialog-body:has(#swap-form) .dialog-head {
+  margin-bottom: 0;
+}
+.swap-current {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+#swap-form input {
+  min-width: 0;
+  font-size: 1rem;
+  flex: 1;
+  height: 48px;
+}
+#swap-form .primary {
+  width: auto;
+  min-height: 48px;
+}
+#swap-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 10px;
+}
+#swap-list h3 {
+  color: var(--portrait-gold);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 18px 0 8px;
+}
+.swap-choice {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 52px;
+  text-align: left;
+  padding: 12px 14px;
+  background: #b7caff0d;
+  border: 1px solid #cedcff26;
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.swap-choice .icon {
+  color: #a9beff;
+  flex: none;
+}

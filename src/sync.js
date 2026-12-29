@@ -42,11 +42,12 @@ function setPayload(row, set, id, previous) {
     id,
     date: row.date,
     day: original.day,
-    exercise: original.exercise,
+    exercise: row.exerciseEdited ? row.exercise : original.exercise,
     weight: set.weightLb,
     weightNote: original.weightNote || '',
     reps: set.reps ?? 'R: ' + set.right + ' / L: ' + set.left,
-    notes: [row.notes, set.rightNote && 'Right: ' + set.rightNote, set.leftNote && 'Left: ' + set.leftNote]
+    notes: [row.swappedFrom && 'swapped from ' + row.swappedFrom,
+      row.notes, set.rightNote && 'Right: ' + set.rightNote, set.leftNote && 'Left: ' + set.leftNote]
       .filter(Boolean).join(' | '),
   };
 }
@@ -226,6 +227,9 @@ function matchingLog(row, entry) {
 function linkLogRows(day, lifts, entries, observed, programmedKeys) {
   const rows = lifts.map(lift => toLocalRow(day, '', lift)).filter(Boolean);
   for (const row of rows) {
+    // Equal reps and loads under the replacement name could belong to another
+    // lift. A swap keeps the enrolled ID or an already established origin.
+    if (row.exerciseEdited) continue;
     const matches = entries.filter(entry =>
       !(programmedKeys.has(row.key) && programmedKeys.has(entry.key)) && matchingLog(row, entry));
     // The existing key is authoritative. Use matching sets only to unambiguously link an older key.
@@ -296,11 +300,12 @@ export function reconcileEntries(date, program, entries) {
         if (!completeSet(set)) continue;
         const id = writeId(day, row.key, set.set);
         const logged = observed.get(id);
-        if (!logged || logged.row.exerciseId !== row.exerciseId) continue;
+        if (!logged || (!row.exerciseEdited && logged.row.exerciseId !== row.exerciseId)) continue;
         const key = jobKey(day, id), job = records.get(key);
         const revision = Math.max(logged.revision || 0, job?.revision || 0);
         const payload = setPayload(row, set, id, job?.payload);
-        const matches = sameSetDetails(set, logged.set) &&
+        const matches = (!row.exerciseEdited || logged.row.exercise === payload.exercise) &&
+          sameSetDetails(set, logged.set) &&
           (logged.notes ?? logged.row.notes ?? '') === payload.notes &&
           (logged.weightNote ?? logged.row.weightNote ?? '') === payload.weightNote;
         if (job?.removeRequested || job?.payload?.removed) continue;

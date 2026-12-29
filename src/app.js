@@ -1,3 +1,4 @@
+import { changeSwap, sessionExercise, swapChoices, undoSwap } from './exercise-swap.js';
 import { platePlan, plateSizes } from './plates.js';
 import { avatarSummary, progressAvatar } from './progress-avatar.js';
 import { loadAvatarSheets } from './avatar-sheet.js';
@@ -144,7 +145,10 @@ function setupProgram(reset, reconcile = false) {
   if (extraLifts.length) blocks.push({ group: true, type: 'Additional lifts', items: extraLifts });
   const finishers = [...abs, ...extra.filter(ex => isAbsKey(ex.key))];
   if (finishers.length) blocks.push({ group: true, type: 'abs', items: finishers });
-  for (const b of blocks) b.items = b.items.map((ex) => ({ ...stored.get(ex.key)?.meta, ...ex, extra: !keys.has(ex.key) }));
+  for (const block of blocks) {
+    block.items = block.items.map(ex =>
+      sessionExercise({ ...ex, extra: !keys.has(ex.key) }, stored.get(ex.key)));
+  }
   lifts = blocks.flatMap((b) => b.items);
   if (reset) expanded = new Set([lifts[0], ...finishers].filter(Boolean).map(ex => ex.key));
 }
@@ -506,9 +510,16 @@ function exerciseCard(ex, i, indicator) {
     abs ? prescription : prescription + ' reps',
     abs ? 'Optional load' : ex.weightLb == null ? 'Choose load' : ex.weightLb + ' lb',
   ];
-  const loadChange = indicator('today.weight:' + JSON.stringify([date, ex.key]), ex.weightLb);
+  const loadKey = ex.planned ? [date, ex.key, ex.exerciseId] : [date, ex.key];
+  const loadChange = indicator('today.weight:' + JSON.stringify(loadKey), ex.weightLb);
+  const index = 'data-i="' + i + '"';
+  const swap = abs ? '' : button('swap', 'Swap', 'swap', 'swap-btn', index + ' aria-haspopup="dialog"');
+  const marker = ex.planned
+    ? '<div class="swap-marker"><span>Swapped from ' + esc(ex.planned.name) + '</span>' +
+      button('undo-swap', 'Undo swap', '', 'text-btn', index) + '</div>'
+    : '';
   const header =
-    '<button ' +
+    '<div class="lift-title"><button ' +
     attrs('toggle', 'data-i="' + i + '" aria-expanded="' + on + '" aria-controls="lift-' + i + '"') +
     ' class="lift-head"><span class="lift-num">' +
     number +
@@ -518,7 +529,7 @@ function exerciseCard(ex, i, indicator) {
     esc(tags.join('  ·  ')) + loadChange +
     '</span></span><span class="chev">' +
     icon(on ? 'up' : 'down') +
-    '</span></button>';
+    '</span></button>' + swap + '</div>' + marker;
   const cue = ex.cues || (!abs && ex.weightNote) || ex.goal ||
     (abs ? 'Leave load blank for bodyweight.' : 'Log the weight and reps you complete so I can track this lift.');
   const directive = coachMessage('TITAN · Lift directive', coachText(cue) +
@@ -1144,6 +1155,70 @@ function dialog(name, body) {
     '<p id="dialog-status" role="status"></p>';
   if (!$('#dialog').open) $('#dialog').showModal();
 }
+function finishSwap(ex) {
+  $('#dialog').close();
+  recompute();
+  setupProgram(false);
+  render();
+  scheduleSync();
+  const i = lifts.findIndex(item => item.key === ex.key);
+  $('[data-action="swap"][data-i="' + i + '"]')?.focus({ preventScroll: true });
+}
+
+function swapDialog(ex) {
+  const plan = ex.planned || ex;
+  const headings = {
+    recent: 'Your recent swaps', titan: 'TITAN suggests',
+    muscle: 'Same muscle', results: 'Library results',
+  };
+  dialog('Swap exercise', '<p class="swap-current">' + esc(ex.name) + '</p>' +
+    '<form id="swap-form"><input type="search" aria-label="Search exercises or enter a custom name" ' +
+    'placeholder="Search or type a name" autocomplete="off" maxlength="160">' +
+    '<button class="primary" disabled>Custom</button></form><div id="swap-list"></div>');
+  const form = $('#swap-form');
+  const search = form.querySelector('input');
+  const list = $('#swap-list');
+  function showChoices() {
+    const choices = swapChoices(plan, feed.exercises, search.value);
+    form.querySelector('button').disabled = !search.value.trim();
+    list.innerHTML = Object.entries(choices).map(([group, names]) =>
+      names.length ? '<h3>' + headings[group] + '</h3>' +
+        names.map(name => '<button type="button" class="swap-choice">' + esc(name) +
+          icon('swap') + '</button>').join('') : ''
+    ).join('') || '<p>No library matches. Use Custom to log this name.</p>';
+    list.scrollTop = 0;
+  }
+  function choose(name) {
+    if (!name) return;
+    changeSwap(date, { ...plan, split: splitAt(date) }, name, feed.exercises, history);
+    finishSwap(ex);
+  }
+  search.oninput = showChoices;
+  form.onsubmit = event => {
+    event.preventDefault();
+    choose(search.value.trim());
+  };
+  list.onclick = event => {
+    const choice = event.target.closest('.swap-choice');
+    if (choice) choose(choice.textContent);
+  };
+  showChoices();
+  $('#dialog').scrollTop = 0;
+}
+
+function restoreExercise(ex) {
+  const lift = daySession().lifts.get(ex.key);
+  if (undoSwap(date, lift)) return finishSwap(ex);
+  dialog('Undo swap?', '<p>Move the logged sets from ' + esc(ex.name) + ' back to ' +
+    esc(ex.planned.name) + '? Your weights, reps and notes stay with the sets.</p>' +
+    '<form method="dialog" class="delete-actions"><button class="secondary" autofocus>Cancel</button>' +
+    '<button type="button" class="primary" id="confirm-swap">Undo swap</button></form>');
+  $('#confirm-swap').onclick = () => {
+    undoSwap(date, lift, true);
+    finishSwap(ex);
+  };
+}
+
 function deleteDialog(day, scope, name) {
   const removal = deletion(day, logEntries(), scope);
   if (!removal.hasEntries) return;
@@ -1601,6 +1676,12 @@ document.addEventListener('click', async (e) => {
         $('.attendance [data-offset="' + offset + '"]').focus({ preventScroll: true });
         break;
       }
+      case 'swap':
+        swapDialog(ex);
+        break;
+      case 'undo-swap':
+        restoreExercise(ex);
+        break;
       case 'toggle': {
         const opening = !expanded.has(ex.key);
         if (opening) expanded.add(ex.key);
