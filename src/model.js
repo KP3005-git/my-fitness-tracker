@@ -224,6 +224,7 @@ export function toLocalRow(date, split, lift) {
       reps: numeric(s.reps),
       right: numeric(s.right),
       left: numeric(s.left),
+      ...(s.acceptedNotes && { acceptedNotes: s.acceptedNotes }),
       rightNote: s.rightNote || '',
       leftNote: s.leftNote || '',
     }))
@@ -250,7 +251,8 @@ export function toLocalRow(date, split, lift) {
     day: meta.split || split,
     exerciseId: lift.swapTo?.exerciseId ?? meta.exerciseId,
     exercise: lift.swapTo?.name ?? meta.name,
-    exerciseEdited: lift.swapTo !== undefined,
+    // A stored false means undo. Both undo and an active swap supersede the queued name.
+    exerciseEdited: Object.hasOwn(lift, 'swapTo'),
     swappedFrom: lift.swapTo ? meta.name : null,
     weightLb: loads.length === 1 ? loads[0] : null,
     weightNote: meta.weightNote || null,
@@ -284,6 +286,9 @@ export function detailsOf(e) {
   }));
 }
 const total = (s) => s.reps ?? (s.right || 0) + (s.left || 0);
+export function lastLoggedWeight(row) {
+  return detailsOf(row).findLast(set => set.weightLb != null)?.weightLb;
+}
 export function volume(e) {
   const details = detailsOf(e);
   return details.length && details.every((s) => s.weightLb != null)

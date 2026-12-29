@@ -47,7 +47,7 @@ function setPayload(row, set, id, previous) {
     weightNote: original.weightNote || '',
     reps: set.reps ?? 'R: ' + set.right + ' / L: ' + set.left,
     notes: [row.swappedFrom && 'swapped from ' + row.swappedFrom,
-      row.notes, set.rightNote && 'Right: ' + set.rightNote, set.leftNote && 'Left: ' + set.leftNote]
+      set.acceptedNotes, row.notes, set.rightNote && 'Right: ' + set.rightNote, set.leftNote && 'Left: ' + set.leftNote]
       .filter(Boolean).join(' | '),
   };
 }
@@ -152,6 +152,35 @@ function logSets(entries) {
   return new Map(entries.filter(row => row.key).flatMap(row => detailsOf(row).map(set => [
     setId(row.date, row.key, set.set), { row, set, ...row.setWrites?.[set.set] },
   ])));
+}
+
+// An explicit swap also edits tracker-owned Log sets from another device.
+// Preserve each accepted set's values and revision. A local draft or deletion wins.
+export function enrollSwapSets(date, plan, lift, history) {
+  const updates = [];
+  const local = lift && toLocalRow(date, '', lift);
+  for (const set of local?.setDetails || []) updates.push(...enrollSet(date, plan.key, set.set - 1));
+  const logged = history.find(row => row.date === date && row.key === plan.key && row.setWrites);
+  if (!logged) return updates;
+  for (const set of detailsOf(logged)) {
+    const slot = String(set.set - 1);
+    const accepted = logged.setWrites[set.set];
+    const id = writeId(date, plan.key, set.set);
+    const key = jobKey(date, id);
+    if (!accepted || !completeSet(set) || records.get(key) || lift?.slots[slot]) continue;
+    const notes = accepted.notes || '';
+    const marker = 'swapped from ' + plan.name;
+    const userNotes = notes === marker ? '' : notes.startsWith(marker + ' | ')
+      ? notes.slice(marker.length + 3) : notes;
+    const fields = { weight: set.weightLb ?? '', reps: set.reps, right: set.right, left: set.left,
+      acceptedNotes: userNotes };
+    for (const [field, value] of Object.entries(fields)) {
+      if (value != null) updates.push([fieldKey(date, 'lift', plan.key, field, slot), String(value)]);
+    }
+    const payload = setPayload({ ...logged, notes, weightNote: accepted.weightNote }, set, id);
+    updates.push([key, { state: 'synced', payload, revision: accepted.revision }]);
+  }
+  return updates;
 }
 
 function moveLift(date, lift, target, destination, observed) {

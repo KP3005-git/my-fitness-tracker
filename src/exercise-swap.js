@@ -1,6 +1,6 @@
-import { enrollSet } from './sync.js';
+import { enrollSwapSets } from './sync.js';
 import { fieldKey, readSessions, save } from './storage.js';
-import { detailsOf, isAbsKey, toLocalRow, lookup, normalize } from './model.js';
+import { isAbsKey, lastLoggedWeight, lookup, normalize, toLocalRow } from './model.js';
 
 const recentKey = plan => 'mft:swaps:' + (plan.exerciseId || normalize(plan.name));
 
@@ -52,6 +52,7 @@ export function swapChoices(plan, catalog = {}, query = '') {
     recent: distinct(pastSwaps(plan)),
     titan: distinct(suggestions.map(name => lookup({ name }, catalog).name || name)),
     muscle: distinct(library.filter(ex => muscle && ex.primaryMuscle === muscle).map(ex => ex.name)),
+    library: distinct(library.map(ex => ex.name)),
   };
 }
 
@@ -62,24 +63,22 @@ export function sessionExercise(plan, lift) {
   return {
     ...planned, ...lift.swapTo, planned,
     demoOverride: lift.swapTo.demo,
-    cues: '', goal: '', lastSession: '', sideNote: '',
+    weightNote: '', cues: '', goal: '', lastSession: '', sideNote: '',
   };
 }
 
 export function changeSwap(date, plan, name, catalog, history) {
   const metaKey = fieldKey(date, 'lift', plan.key, 'meta');
-  const fields = [];
   const lift = readSessions().get(date)?.lifts.get(plan.key);
+  const fields = enrollSwapSets(date, plan, lift, history);
   if (!lift?.meta) fields.push([metaKey, plan]);
-  const logged = lift && toLocalRow(date, '', lift);
-  for (const set of logged?.setDetails || []) fields.push(...enrollSet(date, plan.key, set.set - 1));
   const ref = lookup({ name }, catalog);
   const replacement = ref.name || name;
   const normalizedName = normalize(replacement);
   const last = history.findLast(row => row.date < date && !isAbsKey(row.key) &&
     (row.exerciseId === ref.id || normalize(row.exercise) === normalizedName) &&
-    detailsOf(row).some(set => set.weightLb != null));
-  const weightLb = last && detailsOf(last).findLast(set => set.weightLb != null).weightLb;
+    lastLoggedWeight(row) != null);
+  const weightLb = last && lastLoggedWeight(last);
   fields.push([fieldKey(date, 'lift', plan.key, 'swapTo'), {
     name: replacement, exerciseId: ref.id, demo: ref.demo, weightLb: weightLb ?? plan.weightLb,
   }]);

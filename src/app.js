@@ -17,6 +17,7 @@ import {
   toLocalRow,
   mergeHistory,
   detailsOf,
+  lastLoggedWeight,
   volume,
   peak,
   repText,
@@ -546,7 +547,7 @@ function exerciseCard(ex, i, indicator) {
     ['RIR', ex.rir ?? '—', ''],
   ];
   const previous = history.findLast((r) => r.date < date && r.exerciseId === ex.exerciseId && isAbsKey(r.key) === abs);
-  const previousLoad = previous && detailsOf(previous).findLast((set) => set.weightLb != null)?.weightLb;
+  const previousLoad = previous && lastLoggedWeight(previous);
   const gridClass = (uni ? ' uni' : '') + (hasTimer ? ' has-timer' : '');
   const last = ex.lastSession || (previous ? weightText(previous) + ' lb · ' + repText(previous) : '—');
   const info = [
@@ -1169,7 +1170,7 @@ function swapDialog(ex) {
   const plan = ex.planned || ex;
   const headings = {
     recent: 'Your recent swaps', titan: 'TITAN suggests',
-    muscle: 'Same muscle', results: 'Library results',
+    muscle: 'Same muscle', library: 'Exercise library', results: 'Library results',
   };
   dialog('Swap exercise', '<p class="swap-current">' + esc(ex.name) + '</p>' +
     '<form id="swap-form"><input type="search" aria-label="Search exercises or enter a custom name" ' +

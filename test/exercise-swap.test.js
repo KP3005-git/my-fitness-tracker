@@ -86,7 +86,7 @@ test('undo is immediate before reps and requires approval after logging', t => {
   assert.equal(toLocalRow(date, '', stored()).exercise, 'Bench press');
 });
 
-test('sync rewrites the same enrolled set on swap, note edit and undo', async t => {
+function writer(t) {
   t.mock.timers.enable({apis:['setTimeout']});
   t.after(() => records.clear());
   const original = Object.getOwnPropertyDescriptor(navigator, 'onLine');
@@ -102,20 +102,31 @@ test('sync rewrites the same enrolled set on swap, note edit and undo', async t 
     return Response.json({ ok:true, id:set.id, revision });
   });
   configureSync('https://script.google.com/macros/s/test/exec','fixture');
+  return writes;
+}
+
+test('sync keeps the original Set ID through key migration, swap, note edits and undo', async t => {
+  const writes = writer(t);
   save([[fieldKey(date,'lift',plan.key,'meta'),plan], [fieldKey(date,'lift',plan.key,'reps','0'),'8'],
     [fieldKey(date,'lift',plan.key,'notes'),'Paused'], ...enrollSet(date,plan.key,0)]);
   await syncNow(date);
-  changeSwap(date,plan,'Incline DB',catalog,[]);
+  const updated = { ...plan, key: '["new","press"]' };
+  reconcileEntries(date, [updated], []);
+  changeSwap(date, updated, 'Incline DB', catalog, []);
   await syncNow(date);
-  save([[fieldKey(date,'lift',plan.key,'notes'),'Paused 2s']]);
+  save([[fieldKey(date, 'lift', updated.key, 'notes'), 'Paused 2s']]);
   await syncNow(date);
-  undoSwap(date, stored(), true);
+  save([[fieldKey(date, 'lift', updated.key, 'notes'), '']]);
+  changeSwap(date, updated, 'Floor press', catalog, []);
+  await syncNow(date);
+  undoSwap(date, readSessions().get(date).lifts.get(updated.key), true);
   await syncNow(date);
   assert.deepEqual(writes.map(set => [set.exercise, set.notes]), [
     ['Bench press','Paused'],
     ['Incline press','swapped from Bench press | Paused'],
     ['Incline press','swapped from Bench press | Paused 2s'],
-    ['Bench press','Paused 2s'],
+    ['Floor press', 'swapped from Bench press'],
+    ['Bench press', ''],
   ]);
   assert.ok(writes.every(set => set.id === 'titan:' + JSON.stringify([date,plan.key,1]) && set.weight === 100));
 });
@@ -131,4 +142,27 @@ test('sets recorded before writeback enrollment join the queue on explicit swap'
 test('library search includes aliases from the catalog lookup table', () => {
   const library = { ...catalog, lookup: { 'scott curl': 'curl' } };
   assert.deepEqual(swapChoices(plan, library, 'Scott').results, ['Cable curl']);
+});
+
+test('an untagged exercise without suggestions still offers one-tap choices', () => {
+  const missing = { name: 'Rack press' };
+  assert.ok(swapChoices(missing, catalog).library.includes('Cable fly'));
+});
+
+test('a previously acknowledged Log set without a device copy keeps its values and requires undo confirmation', async t => {
+  const writes = writer(t);
+  const accepted = {
+    date, key: plan.key, exercise: plan.name, exerciseId: 'bench', day: 'Push',
+    reps: [10], weightLb: 85, setWrites: { 1: { revision: 250, notes: 'Tempo', weightNote: 'lb' } },
+  };
+  changeSwap(date, plan, 'Incline press', catalog, [accepted]);
+  await syncNow(date);
+  assert.equal(undoSwap(date, stored()), false);
+  undoSwap(date, stored(), true);
+  await syncNow(date);
+  assert.deepEqual(writes.map(set => [set.exercise, set.notes]), [
+    ['Incline press', 'swapped from Bench press | Tempo'],
+    ['Bench press', 'Tempo'],
+  ]);
+  assert.ok(writes.every(set => set.weight === 85 && set.reps === 10 && set.weightNote === 'lb'));
 });
