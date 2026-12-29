@@ -12,6 +12,7 @@ Persistent project context for My Fitness Tracker, maintained by agents under th
 
 - [log.md](log.md) — append-only chronological log of wiki changes.
 
+- [exercise-swap.md](exercise-swap.md) — session swaps on Today, TITAN suggestions, undo and Log updates.
 - [weekend-runs.md](weekend-runs.md) — weekend run logging, attendance stars, offline storage, and Sheet sync.
 
 ## Key repo docs

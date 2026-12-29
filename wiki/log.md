@@ -12,3 +12,8 @@ Append-only. Newest entries go at the bottom. Format: `## [YYYY-MM-DD] <operatio
 - Added the weekend Today logger, attendance star and streak credit at 1.0 mi, and offline-first storage.
 - Reused Log writeback and revisioned removal; added CSV run hydration with exclusion from lift and avatar calculations.
 - Documented the behavior in [weekend-runs.md](weekend-runs.md).
+
+## [2026-12-29] ingest | Exercise swap (issue #88)
+
+- Added the Today picker, device suggestions and undo for one session lift at a time.
+- Documented [exercise swaps](exercise-swap.md), the optional Workouts column and Set ID reuse on Log edits.
